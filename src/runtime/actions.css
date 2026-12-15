@@ -1,0 +1,15 @@
+/* Timeline actions share one baseline; the overflow panel opens above its anchor. */
+.folia-timeline-slots{align-items:center;gap:20px}
+.folia-timeline-slots>#foliaMoreBtn{width:36px;height:36px;padding:0;flex:none;color:var(--text-sub)}
+#foliaMoreBtn svg{width:18px;height:18px}
+.folia-timeline-slots>.folia-actions{position:absolute;inset:auto 0 calc(100% + 12px) auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:352px;max-width:calc(100vw - 48px);max-height:min(60vh,420px);overflow:auto;padding:10px;border-radius:16px;background:rgb(var(--theme-canvas)/.97);--text-main:#f4f5f0;--text-sub:#f4f5f080;color:var(--text-main);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity var(--motion-control),transform var(--motion-panel),visibility var(--motion-control)}
+.folia-timeline-slots>.folia-actions.expanded{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.folia-timeline-slots>.folia-actions .folia-primary-actions,.folia-timeline-slots>.folia-actions .folia-secondary-actions{display:contents;position:static;max-width:none!important;opacity:1;visibility:inherit;background:none;padding:0;transform:none}
+.folia-timeline-slots>.folia-actions .icon-btn{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:auto;height:44px;padding:0 12px;border-radius:8px;letter-spacing:0;color:var(--text-main);font-size:12px;text-align:left;opacity:.78;transform:none}
+.folia-timeline-slots>.folia-actions .icon-btn:hover,.folia-timeline-slots>.folia-actions .icon-btn:focus-visible{opacity:1;background:#ffffff09}
+.folia-actions .folia-action-label{font-size:12px;letter-spacing:0;line-height:1.3}
+.folia-timeline-slots>.folia-actions .folia-volume{grid-column:1/-1;display:flex!important;flex-direction:row;gap:12px;padding:4px 12px;margin-top:2px}
+.folia-timeline-slots>.folia-actions .folia-volume #volIcon{width:20px;height:36px;flex:none}
+.folia-timeline-slots>.folia-actions .folia-volume input{order:3;flex:1;min-width:40px;width:100%;opacity:.7;margin-left:auto}
+.folia-volume-label{order:2;font-size:12px;opacity:.6}
+@media(max-width:760px){.controls-row{height:100px}.folia-timeline-slots{inset:auto 24px 96px 24px;justify-content:flex-end;gap:20px}.folia-timeline-slots>.folia-actions{inset:auto 0 calc(100% + 12px) auto;width:342px;padding:10px;opacity:0}.folia-timeline-slots>.folia-actions.expanded{opacity:1}.folia-timeline-slots>.folia-actions .icon-btn{min-height:44px}.folia-timeline-slots>.folia-actions .folia-volume input{width:100%}}

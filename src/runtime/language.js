@@ -1,0 +1,6 @@
+/* Language conversion applies to interface labels, preserving source lyrics and metadata. */
+(() => {
+ const F=Folia,originals=new WeakMap();let converter=null;
+ const apply=()=>{const language=F.store.get('interfaceLanguage','zh-Hant');document.documentElement.lang=language;if(typeof OpenCC==='undefined')return;converter??=OpenCC.Converter({from:'tw',to:'cn'});for(const root of document.querySelectorAll('#settingsDrawer,#foliaInspector,.folia-overlay-head,.folia-nav,.folia-actions,.folia-nav-help,.folia-empty-actions,.hero-sub,.folia-mode-label')){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){if(!/[\u3400-\u9fff]/.test(node.nodeValue))continue;if(!originals.has(node))originals.set(node,node.nodeValue);const source=originals.get(node);node.nodeValue=language==='zh-Hans'?converter(source):source;}for(const node of root.querySelectorAll('[aria-label],[title]'))for(const attr of ['aria-label','title'])if(node.hasAttribute(attr)){let record=originals.get(node);if(!record){record={};originals.set(node,record);}record[attr]??=node.getAttribute(attr);node.setAttribute(attr,language==='zh-Hans'?converter(record[attr]):record[attr]);}}};
+ F.on('language',apply);F.on('mode',()=>requestAnimationFrame(apply));window.addEventListener('DOMContentLoaded',apply);F.language={apply};
+})();

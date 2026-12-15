@@ -1,0 +1,20 @@
+﻿const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const fixture=JSON.parse(fs.readFileSync('tests/fixtures/hi-music-lyric.json','utf8'));
+let calls=[],handler;
+const context={Folia:{},location:{protocol:'http:',hostname:'localhost',origin:'http://localhost:8765'},URLSearchParams,AbortController,DOMException,setTimeout,clearTimeout,Date,fetch:async(url,opts)=>{calls.push({url,opts});return handler(url,opts);}};
+for(const path of ['src/runtime/music/music-service.js','src/runtime/music/lyrics-resolver.js'])vm.runInNewContext(fs.readFileSync(path,'utf8'),context);
+const F=context.Folia,music=F.music,song={id:'kuwo:123',providerSongId:'123',title:'Song',artist:'Artist',duration:30,resolver:{time:100,sign:'original'}};
+(async()=>{
+  let data=F.normalizeLyrics(song,fixture.data);assert.equal(fixture.code,0);assert.equal(typeof fixture.data,'string');assert.equal(data.synced,true);assert.ok(data.lines.length>0);assert.equal(data.lines[0].words,null);
+  data=F.normalizeLyrics(song,'\ufeff[ar:A]\r\n[ti:B]\r\n[offset:500]\r\n[00:12.34][00:20.340] First \r\n[00:12.34] First\r\n[00:61.00]bad\r\n[00:22.00] Second\r\n[00:23.00]');
+  assert.equal(data.lines.length,3);assert.equal(data.lines[0].startTime,12.84);assert.equal(data.lines[0].endTime,20.84);assert.equal(data.lines[2].endTime,30);assert.equal(data.lines[0].text,'First');
+  data=F.normalizeLyrics(song,'[00:01.00]<00:01.00>Hi<00:01.50>!');assert.equal(data.lines[0].words[0].endTime,1.5);
+  assert.equal(F.normalizeLyrics(song,'').instrumental,true);assert.equal(F.normalizeLyrics(song,'plain text').synced,false);assert.equal(F.lyricsToTimeline(F.normalizeLyrics(song,'plain text'))[0].type,'static');
+  handler=async()=>({ok:true,json:async()=>fixture});data=await music.resolveLyrics(song);assert.equal(calls.length,1);assert.equal(calls[0].opts.body.get('platform'),'kuwo');assert.equal(calls[0].opts.body.get('songid'),'123');assert.equal(calls[0].opts.body.get('time'),'100');assert.equal(calls[0].opts.body.get('sign'),'original');await music.resolveLyrics(song);assert.equal(calls.length,1);
+  calls=[];let i=0;handler=async(url)=>({ok:true,json:async()=>{if(url.endsWith('/getLyric'))return ++i===1?{code:1}:{code:0,data:'[00:01.00]ok'};return {code:0,data:{list:[{id:'456',name:'Other',artist:'Artist',duration:30,minfo:[],time:200,sign:'fresh'}],total:1}};}});
+  data=await music.resolveLyrics({...song,id:'kuwo:456',providerSongId:'456',title:'Other'});assert.equal(data.lines[0].text,'ok');assert.equal(calls.length,3);assert.equal(calls[2].opts.body.get('sign'),'fresh');
+  calls=[];handler=async()=>({ok:true,json:async()=>({code:1})});await assert.rejects(music.resolveLyrics({...song,id:'kuwo:789',providerSongId:'789'}));assert.equal(calls.length,2);
+  calls=[];handler=async()=>{await new Promise(r=>setTimeout(r,10));return {ok:true,json:async()=>fixture}};await Promise.all([music.resolveLyrics({...song,id:'kuwo:dedup'}),music.resolveLyrics({...song,id:'kuwo:dedup'})]);assert.equal(calls.length,1);
+  const controller=new AbortController();controller.abort();await assert.rejects(music.resolveLyrics({...song,id:'kuwo:999'}, {signal:controller.signal}),e=>e.name==='AbortError');
+  console.log('Lyrics resolver: fixture, LRC, timing, request, cache, retry, empty, unsynced and abort passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

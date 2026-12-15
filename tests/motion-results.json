@@ -1,0 +1,162 @@
+{
+  "regression": {
+    "passed": 24,
+    "failed": [],
+    "errors": []
+  },
+  "motion": {
+    "passed": 11,
+    "failed": [],
+    "metrics": {
+      "diorama": {
+        "steadyFrameCalls": {
+          "getUniformLocation": 0,
+          "getAttribLocation": 0,
+          "bufferData": 0,
+          "bufferSubData": 0
+        },
+        "cpuMedianMs": 0,
+        "cpuP95Ms": 0.10000000894069672
+      },
+      "lumiere": {
+        "steadyFrameCalls": {
+          "getUniformLocation": 0,
+          "getAttribLocation": 0,
+          "bufferData": 0,
+          "bufferSubData": 0
+        },
+        "cpuMedianMs": 0,
+        "cpuP95Ms": 0.09999999403953552
+      }
+    }
+  },
+  "home": {
+    "passed": 13,
+    "failed": [],
+    "contracts": [
+      "depth changes presentation without changing idle geometry",
+      "one stage environment owns atmosphere, with independent lyrics behind cards",
+      "attention reveals shade, title, artist and actions in separate stages without fetching",
+      "full bleed cover is default for tracks and collections, playing card has a thin progress edge",
+      "full-bleed artwork is default and complete cover is a separate persistent appearance option",
+      "first activation selects, second activation opens; artwork swaps at flip midpoint on the same node",
+      "filter, grid and appearance changes retain camera navigation and card identities",
+      "integer spans tessellate with exact seams and no overlapping occupancy",
+      "five thousand items update only viewport plus overscan and do not run per-frame filters",
+      "wall has no context toolbar or reserved lane while playback retains viewport ownership",
+      "recomposition preserves all nodes and moves only slots in the affected block",
+      "flip wave swaps each changed tile at its own midpoint while unchanged content stays still",
+      "finite fallback zoom preserves real poster count, identities and uniform tile geometry"
+    ],
+    "metrics": {
+      "largeWall": {
+        "items": 5000,
+        "updatedCards": 30,
+        "visitedCells": 126
+      },
+      "mobile": {
+        "columns": 4,
+        "cell": 112,
+        "maxTileWidth": 112
+      }
+    }
+  },
+  "interaction": {
+    "passed": 6,
+    "failed": [],
+    "contracts": [
+      "global playback has viewport ownership and no world ancestor",
+      "HUD rectangle remains fixed through camera, zoom, focus, inertia and spring",
+      "active panning suppresses lift, parallax, dwell and hover information",
+      "didDrag suppresses poster activation on release click",
+      "small camera motion reuses overscan instead of reculling each pixel",
+      "bottom poster actions and every menu row stay above the playback HUD at different zoom levels"
+    ]
+  },
+  "stage": {
+    "passed": 6,
+    "failed": [],
+    "contracts": [
+      "zero, three, four, five and dense libraries keep a full viewport stage including below HUD",
+      "four edge color fields, soft fog and grain remain when content is empty",
+      "ghost mosaic is inert decoration with no metadata, controls or slots",
+      "playing and selected artwork dissolve with retained outgoing material and bounded layers",
+      "sparse toggle changes only material, retaining tile rectangles, seam and HUD ownership",
+      "reduced motion settles material immediately without changing layout"
+    ],
+    "metrics": {
+      "counts": [
+        0,
+        3,
+        4,
+        5,
+        40
+      ],
+      "canvas": "rgb(30, 29, 29)"
+    }
+  },
+  "playerUI": {
+    "passed": 6,
+    "failed": [],
+    "contracts": [
+      "player tabs, appearance, options and accessibility labels are Traditional Chinese",
+      "all fifteen mode settings, image sources and preview titles are localized",
+      "removed bottom subtitle controls are absent and Chinese motion settings preserve values",
+      "background gallery labels and corner guide are localized",
+      "volume slider shares the transport row and preserves volume, mute and keyboard controls",
+      "revealed corner guide and discovery target do not overlap either action button"
+    ]
+  },
+  "deletion": {
+    "passed": 5,
+    "failed": [],
+    "contracts": [
+      "opening and dismissing the Chinese menu does not delete records",
+      "one menu click deletes immediately without a dialog and cleans saved references",
+      "playlist deletion removes only the playlist and retains its songs",
+      "album and artist group deletion removes only the requested group tracks",
+      "queue removal targets one occurrence and never deletes its library record"
+    ]
+  },
+  "composition": {
+    "passed": 8,
+    "failed": [],
+    "contracts": [
+      "one real song produces exactly one real poster without generated copies",
+      "natural placement joins shared edges without an enclosing rectangle",
+      "camera stays near actual posters with a small edge buffer and settles back on release",
+      "zoom is independent of the song count and retains the chosen scale",
+      "empty library has a complete stage and import/search but no leftover lyrics or posters",
+      "random arrangement stays fixed while panning and history restores its exact slots",
+      "shuffle changes only actual poster placement and retains all data identities",
+      "five thousand actual songs use local culling with no generated extension"
+    ],
+    "metrics": {
+      "largeWall": {
+        "items": 5000,
+        "updatedCards": 68,
+        "visitedCells": 154
+      }
+    }
+  },
+  "native": [
+    "desktop/mobile collapsible volume order, right alignment and mute",
+    "desktop/mobile bottom poster actions avoid HUD and menu option is clickable",
+    "keyboard focus",
+    "mouse jitter click",
+    "cumulative mouse drag",
+    "stale release",
+    "HUD isolation",
+    "desktop hotspots",
+    "desktop queue/panel click",
+    "mobile queue/panel click",
+    "menu pointer traversal to all four actions",
+    "menu stays open on hover outside",
+    "menu closes on outside click or Escape",
+    "mobile micro-grid",
+    "mobile sparse thresholds",
+    "touch guide",
+    "touch wall navigation",
+    "immediate long-press menu action"
+  ]
+}

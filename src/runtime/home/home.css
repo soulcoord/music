@@ -1,0 +1,129 @@
+/* Artwork world: geometry, content and interaction have separate lifecycles. */
+.wall-slot{position:absolute;overflow:visible;transform-style:preserve-3d;transform-origin:0 0}
+.wall-slot-plate{position:absolute;inset:0;background:var(--plate-color,rgb(var(--theme-surface)));opacity:.88;pointer-events:none}
+.folia-home .wall-slot>.wall-poster{inset:0;width:100%;height:100%}
+.folia-home .wall-poster[data-depth=near] .wall-card-body{filter:brightness(1) saturate(1)}
+.folia-home .wall-poster[data-depth=mid] .wall-card-body{filter:brightness(.9) saturate(.9)}
+.folia-home .wall-poster[data-depth=far] .wall-card-body{filter:brightness(.8) saturate(.78)}
+.folia-home .wall-poster.is-hovered .wall-card-body,.folia-home .wall-poster.is-focused .wall-card-body{filter:brightness(1.06) saturate(1.08)}
+.folia-home .wall-poster[data-card-style=polaroid] .wall-card-body{box-shadow:none;border-radius:0}
+.folia-home .wall-poster[data-card-style=polaroid] .wall-copy strong,.folia-home .wall-poster[data-card-style=polaroid] .wall-copy span{opacity:0}
+.folia-home .wall-poster[data-card-style=polaroid].reveal-title .wall-copy strong{opacity:1}
+.folia-home .wall-poster[data-card-style=polaroid].reveal-artist .wall-copy span{opacity:.7}
+.home-info-strip .home-info-title{display:flex;gap:12px;align-items:baseline;min-width:0}
+.home-info-strip .home-info-title strong{font-size:17px}
+.home-info-strip .home-info-title span{margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-info-strip.has-selection .home-info-title{display:block}
+.home-info-strip.has-selection .home-info-title span{margin-top:4px}
+.folia-home .home-now-playing small,.folia-home .home-now-art{display:none}
+.folia-home .wall-tools{bottom:5px}
+.folia-home.wall-grid .wall-world{gap:2px}
+.wall-grid .wall-slot{position:relative;left:auto!important;top:auto!important;width:auto!important;height:250px!important}
+.folia-home.wall-grid .wall-slot>.wall-poster{position:absolute;inset:0!important;width:100%!important;height:100%!important}
+#foliaLibraryClose{display:none}
+.folia-home:not(.wall-grid),.bravais-view.wall-space,.lattice-view.wall-space{overflow:clip}
+/* Opening visibility must be immediate so keyboard focus can enter the wall. */
+.wall-space.open{transition-property:opacity,transform}
+.folia-home{background:rgb(var(--theme-canvas));perspective:1200px;perspective-origin:50% 45%;isolation:isolate}
+.home-wall-lyrics{position:absolute;inset:0;pointer-events:none}
+.home-wall-lyrics{z-index:1;display:grid;place-items:center;opacity:.065;filter:blur(5px);transition:opacity .8s ease,filter .8s ease;overflow:hidden}
+.wall-lyric-frame{position:absolute;left:-8%;right:-8%;top:30%;text-align:center;line-height:1.03;color:rgb(var(--theme-foreground));font-weight:650;letter-spacing:-.045em}
+.wall-lyric-current{font-size:clamp(72px,10vw,180px);overflow-wrap:anywhere}.wall-lyric-next{font-size:clamp(40px,6vw,100px);opacity:.4;margin-top:.25em}
+.home-card-world{z-index:5;transform-style:preserve-3d}.wall-attention .home-wall-lyrics{opacity:.14;filter:blur(2px)}.wall-playing-focus .home-wall-lyrics{opacity:.2}
+.folia-home .wall-poster{outline:0;position:absolute;cursor:pointer;contain:layout style;transform-origin:center;will-change:transform;transition:none;scale:1;transform-style:preserve-3d}
+.wall-card-body{position:absolute;inset:0;overflow:hidden;border-radius:0;backface-visibility:hidden;transform-origin:center;transition:box-shadow .42s,filter .42s;border:0;box-shadow:none;background:rgb(var(--theme-surface))}
+.folia-home .wall-art{position:absolute;inset:0;background-size:cover;background-position:center;border-radius:0;will-change:transform}
+.wall-card-shade{position:absolute;inset:0;background:linear-gradient(transparent 58%,rgba(0,0,0,.1) 76%,rgba(0,0,0,.48) 100%);opacity:.12;transition:opacity .35s .08s}
+.folia-home .wall-copy{position:absolute;left:0;right:0;bottom:0;padding:35px 17px 57px;display:flex;flex-direction:column;gap:6px;background:none;color:#fff;pointer-events:none}
+.folia-home .wall-copy small{display:none}.folia-home .wall-copy strong{font-size:clamp(16px,1.5vw,23px);font-weight:500;line-height:1.16;opacity:0;translate:0 8px;transition:opacity .2s,translate .4s;overflow-wrap:anywhere}
+.folia-home .wall-copy span{font-size:11px;line-height:1.35;opacity:0;translate:0 6px;transition:opacity .2s,translate .4s}
+.wall-card-actions{position:absolute;right:12px;bottom:12px;display:flex;gap:5px;opacity:0;translate:0 7px;visibility:hidden;transition:opacity .18s,translate .3s,visibility .18s}
+.wall-card-actions button{width:34px;height:34px;border-radius:50%;background:#0006;backdrop-filter:blur(8px);font-size:14px;display:grid;place-items:center;color:#fff}
+.reveal-shade .wall-card-shade{opacity:1}.reveal-title .wall-copy strong{opacity:1;translate:0 0;transition-duration:.28s,.4s}.reveal-artist .wall-copy span{opacity:.7;translate:0 0}.reveal-actions .wall-card-actions{opacity:1;translate:0 0;visibility:visible}
+.folia-home .wall-poster.wall-selected{outline:0;outline-offset:0}.folia-home .wall-poster.wall-expanded{scale:1}
+.is-hovered .wall-card-body{box-shadow:0 14px 42px #0005}.is-focused .wall-card-body{box-shadow:0 20px 60px #0006}
+.folia-home .wall-poster:focus-visible,.wall-card-actions button:focus-visible{outline:1px solid rgb(var(--theme-accent));outline-offset:5px}
+.wall-poster.wall-playing:before{content:'';position:absolute;inset:-15px;background:radial-gradient(ellipse,rgb(var(--theme-accent)/.45),transparent 72%);filter:blur(18px);pointer-events:none}
+.folia-home .wall-playing .wall-art:before{display:none}.wall-progress-edge{position:absolute;left:0;right:0;top:0;height:2px;background:rgb(var(--theme-accent));transform:scaleX(0);transform-origin:left;opacity:0;pointer-events:none}.wall-playing .wall-progress-edge{opacity:.95}
+.wall-poster[data-card-style=polaroid] .wall-card-body{background:rgba(235,235,230,.9);border-radius:4px;box-shadow:0 24px 70px #0005}
+.wall-poster[data-card-style=polaroid] .wall-art{inset:10px 10px 63px}.wall-poster[data-card-style=polaroid] .wall-card-shade{display:none}.wall-poster[data-card-style=polaroid] .wall-copy{padding:10px 15px 13px;color:#24272b;min-height:63px}.wall-poster[data-card-style=polaroid] .wall-copy strong{font-size:17px;opacity:.65;translate:0 0}.wall-poster[data-card-style=polaroid] .wall-copy span{opacity:.4;translate:0 0}.wall-poster[data-card-style=polaroid] .wall-card-actions{bottom:75px}.wall-poster[data-card-style=polaroid].reveal-title .wall-copy strong{opacity:1}
+.wall-hints .wall-copy small{display:block;font-size:9px;opacity:.4}
+.home-top-chrome{position:absolute;inset:0 28px auto;height:70px;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;pointer-events:none}.home-top-chrome strong{font-size:17px;letter-spacing:.35em;font-weight:600}.home-space-name{font-size:10px;letter-spacing:.15em;opacity:.45}.home-top-chrome>div{justify-self:end;display:flex;gap:16px}.home-top-chrome button{pointer-events:auto;font-size:12px;padding:8px}
+.folia-home .home-info-strip{position:absolute;z-index:8;left:28px;right:28px;bottom:56px;max-width:none;min-height:60px;display:grid;grid-template-columns:28px 70px 1fr auto;gap:20px;align-items:center;padding:10px;border-radius:0;border-top:1px solid #ffffff16;border-bottom:1px solid #ffffff16;cursor:auto}
+.home-info-strip[data-surface=translucent]{background:linear-gradient(90deg,transparent,rgb(var(--theme-canvas)/.62),transparent);backdrop-filter:blur(12px)}.home-info-strip[data-surface=solid]{background:rgb(var(--theme-canvas))}.home-info-strip[data-surface=transparent]{background:none}
+.home-info-strip>button{align-self:center;padding:8px 0;font-size:16px}.home-info-strip>small{font-size:9px;letter-spacing:.12em;opacity:.4;overflow-wrap:anywhere}.home-info-copy{justify-self:start;justify-items:start;min-width:0;max-width:100%;text-align:left}.home-info-title{max-width:100%}.home-info-title strong{display:block;font-size:22px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-info-title span{display:block;font-size:11px;opacity:.5;margin-top:7px}.home-info-strip .wall-info-actions{display:flex;gap:24px;margin:0;align-items:center}.home-info-strip .wall-info-actions button{font-size:11px;white-space:nowrap;padding:10px 0}
+.home-now-playing{position:absolute;z-index:10;bottom:8px;left:32px;display:flex;align-items:center;gap:12px;max-width:70%;height:36px}.home-now-art{width:24px;height:24px;background:center/cover;border-radius:3px}.home-now-playing strong{display:block;font-size:12px;font-weight:500}.home-now-playing small{display:block;font-size:10px;opacity:.45;margin-top:4px}.home-now-playing button{font-size:14px;width:36px;height:36px;margin-left:12px}
+.home-card-menu{position:absolute;z-index:15;background:rgb(var(--theme-surface)/.96);backdrop-filter:blur(20px);border:1px solid #ffffff12;border-radius:12px;padding:8px;min-width:160px;box-shadow:0 20px 60px #0005}.home-card-menu button{display:block;text-align:left;width:100%;padding:12px;font-size:12px;border-radius:8px}.home-card-menu button:hover{background:#ffffff0a}
+.home-wall-setting{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px;font-size:11px;flex-wrap:wrap}.home-wall-setting input[type=range]{width:100%}.home-wall-setting select{font-size:11px;background:rgb(var(--theme-canvas));border:0;padding:5px;border-radius:4px;color:inherit}
+.folia-home .wall-tools{z-index:12}.folia-home .wall-tool-menu{max-height:70vh;overflow:auto;min-width:250px}.wall-info.home-info-strip.wall-info-top{top:88px;bottom:auto}.wall-space .wall-category{top:63px;right:50%;translate:50% 0;z-index:10}
+body.bravais-open .folia-nav,body.lattice-open .folia-nav{display:none!important}.wall-grid .home-card-world{transform-style:flat}.wall-grid .home-info-strip,.wall-grid .home-top-chrome,.wall-grid .home-now-playing{position:fixed}.wall-grid .wall-poster{contain:layout style}
+.wall-poster.dragging{opacity:.4!important}.wall-poster.drop-target{outline:1px solid rgb(var(--theme-accent))!important}
+@media(max-width:650px){.home-top-chrome{left:20px;right:20px;height:64px}.home-space-name{font-size:8px}.home-top-chrome strong{font-size:14px}.home-top-chrome>div{gap:5px}.home-top-chrome button{font-size:10px}.wall-space .wall-category{top:58px;right:50%}.folia-home .home-info-strip{left:16px;right:16px;bottom:48px;padding:10px 4px;gap:10px;grid-template-columns:22px 1fr auto}.home-info-strip>small{display:none}.home-info-title strong{font-size:16px;max-width:42vw}.home-info-title span{font-size:10px;max-width:43vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.home-info-strip .wall-info-actions{gap:12px}.home-info-strip .wall-info-actions button{font-size:10px}.home-info-strip .wall-info-actions button:last-child{display:none}.home-now-playing{left:20px;bottom:6px}.folia-home.wall-touch .home-wall-lyrics,.folia-home .home-wall-lyrics{opacity:.1;filter:blur(3px)}.wall-lyric-frame{top:32%}.wall-lyric-current{font-size:clamp(72px,16vw,120px)}.folia-home .wall-copy strong{font-size:16px}.folia-home .wall-copy span{font-size:10px}.wall-poster[data-card-style=polaroid] .wall-copy strong{font-size:14px}.wall-card-actions button{width:32px;height:32px}}
+
+/* V11: structural lane, inline artwork plates and restrained tile attention. */
+.wall-block-plate{position:absolute;overflow:hidden;background:rgb(var(--theme-surface));pointer-events:none;z-index:0}
+.wall-slot-plate{overflow:hidden;opacity:1}
+.wall-slot-plate:before,.wall-block-plate:before{content:'';position:absolute;inset:-24px;background-image:var(--plate-art);background-position:center;background-size:cover;filter:blur(24px) brightness(.35);transform:scale(1.1)}
+.folia-home .wall-poster[data-depth=mid] .wall-card-body{filter:brightness(.84) saturate(.88)}
+.folia-home .wall-poster[data-depth=far] .wall-card-body{filter:brightness(.68) saturate(.72)}
+.is-hovered .wall-card-body{box-shadow:0 14px 42px #0005}.is-focused .wall-card-body{box-shadow:0 20px 60px #0006}
+.folia-home .wall-copy strong{font-size:clamp(14px,1.2vw,18px)}
+.wall-seam{position:absolute;z-index:30;background:rgb(var(--theme-canvas));border-top:1px solid rgb(var(--theme-foreground)/.14);border-bottom:1px solid rgb(var(--theme-foreground)/.14);cursor:auto;transform-style:flat}
+.folia-home .wall-seam>.wall-seam-content{position:relative;inset:auto;width:100%;height:100%;min-height:0;max-width:none;border:0;border-radius:0;grid-template-columns:24px 62px minmax(0,1fr) auto auto;gap:16px;padding:8px 22px;background:transparent;backdrop-filter:none}
+.wall-seam-content .home-info-title{display:flex;gap:12px;align-items:baseline;max-width:100%;white-space:nowrap}
+.wall-seam-content .home-info-title strong{font-size:16px;flex-shrink:1;min-width:0}
+.wall-seam-content .home-info-title span{font-size:11px;margin:0;min-width:0}
+.wall-seam-content .home-info-copy{display:grid;width:100%}
+.seam-playback{display:flex;align-items:center;gap:12px}.seam-playback small{font-size:10px;opacity:.55;font-variant-numeric:tabular-nums}.seam-playback input{width:110px;height:2px;cursor:pointer}
+.wall-seam-content .wall-info-actions{gap:22px}.wall-seam-content .wall-info-actions button{font-size:11px}
+.home-top-chrome{height:54px}.home-top-chrome .home-brand{justify-self:center;pointer-events:auto;letter-spacing:.32em;font-size:11px;font-weight:500;opacity:.6}
+.home-top-chrome>div{gap:12px}.home-space-name{opacity:.22;font-size:8px}
+.wall-space .wall-category{top:46px;opacity:0;visibility:hidden;pointer-events:none;translate:50% -6px;transition:opacity .22s,translate .22s,visibility .22s;background:rgb(var(--theme-canvas)/.8);backdrop-filter:blur(14px);padding:0 8px}
+.wall-space:has(.home-top-chrome:hover) .wall-category,.wall-space:has(.home-top-chrome:focus-within) .wall-category,.wall-space .wall-category:hover,.wall-space .wall-category:focus-within,.wall-space.home-navigation-open .wall-category{opacity:1;visibility:visible;pointer-events:auto;translate:50% 0}
+.folia-home .wall-tools{top:0;bottom:auto;right:20px}.folia-home .wall-tools>summary{display:none}.folia-home .wall-tool-menu{top:54px;bottom:auto}
+.wall-grid .wall-block-plate{display:none}.wall-grid .wall-seam{position:fixed;left:16px!important;right:16px;top:auto!important;bottom:16px;width:auto!important;height:56px!important}
+@media(max-width:650px){
+ .home-top-chrome{height:48px;left:14px;right:14px}.home-space-name{display:none}.home-top-chrome{grid-template-columns:1fr auto}.home-top-chrome .home-brand{justify-self:start}.wall-space .wall-category{top:44px;white-space:nowrap}
+ .folia-home .wall-seam>.wall-seam-content{padding:7px 10px;gap:8px;grid-template-columns:18px minmax(0,1fr) auto auto}
+ .wall-seam-content>small{display:none}.wall-seam-content .home-info-title{display:block}.wall-seam-content .home-info-title strong{font-size:13px;max-width:none}.wall-seam-content .home-info-title span{font-size:9px;max-width:none;opacity:.45;margin-top:2px}
+ .wall-seam-content .wall-info-actions{gap:10px}.wall-seam-content .wall-info-actions button{font-size:10px}.seam-playback{gap:5px}.seam-playback input{width:52px}.seam-playback small{font-size:9px}.wall-seam-content[data-context=playing] .home-info-title span{display:none}
+ .folia-home .wall-copy{padding:18px 9px 44px;gap:3px}.folia-home .wall-copy strong{font-size:12px}.folia-home .wall-copy span{font-size:9px}.wall-card-actions{bottom:8px;right:8px;gap:3px}.wall-card-actions button{width:28px;height:28px;font-size:12px}
+}
+
+/* World and viewport ownership are separate DOM branches. */
+.home-chrome,.home-overlays{position:absolute;inset:0;pointer-events:none}
+.home-chrome{z-index:40}.home-overlays{z-index:60}.home-chrome .wall-tools,.home-overlays .home-card-menu,.home-overlays .wall-filter{pointer-events:auto}
+.folia-home .wall-seam>.wall-seam-content{grid-template-columns:24px 62px minmax(0,1fr) auto}
+.home-player-bar{position:absolute;left:26px;right:26px;bottom:14px;height:48px;display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(140px,1.5fr) 90px 30px;align-items:center;gap:18px;padding:7px 12px;pointer-events:auto;background:rgb(var(--theme-canvas)/.28);backdrop-filter:blur(14px);border:1px solid rgb(var(--theme-foreground)/.06);border-radius:5px;color:rgb(var(--theme-foreground))}
+.home-player-track{display:flex;align-items:center;gap:10px;min-width:0;text-align:left;padding:0}
+.home-player-art{width:30px;height:30px;flex-shrink:0;background:center/cover no-repeat;border-radius:2px}
+.home-player-copy{display:block;min-width:0}.home-player-copy strong,.home-player-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.home-player-copy strong{font-size:11px;font-weight:500}.home-player-copy small{font-size:9px;opacity:.5;margin-top:3px}
+.home-player-transport{display:flex;gap:8px;align-items:center}.home-player-transport button,.home-player-open{width:28px;height:30px;display:grid;place-items:center;font-size:14px;padding:0}
+.home-player-skip{opacity:.55}.home-player-timeline{display:flex;align-items:center;gap:10px;min-width:0}.home-player-timeline small{font-size:9px;font-variant-numeric:tabular-nums;opacity:.5;white-space:nowrap}
+.home-player-bar input[type=range]{appearance:none;-webkit-appearance:none;background:transparent;height:22px;margin:0;min-width:0;cursor:pointer}
+.home-player-bar input[type=range]::-webkit-slider-runnable-track{height:1px;background:rgb(var(--theme-foreground)/.3)}
+.home-player-bar input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:6px;height:6px;border-radius:50%;margin-top:-2.5px;background:rgb(var(--theme-foreground))}
+.home-player-bar input[type=range]::-moz-range-track{height:1px;background:rgb(var(--theme-foreground)/.3)}.home-player-bar input[type=range]::-moz-range-thumb{width:6px;height:6px;border:0;border-radius:50%;background:rgb(var(--theme-foreground))}
+.home-player-timeline input{width:100%}.home-player-volume{display:flex;align-items:center;gap:8px}.home-player-volume span{font-size:12px;opacity:.5}.home-player-volume input{width:65px}
+.folia-home:active{cursor:grab}.folia-home.panning,.folia-home.panning *{cursor:grabbing!important}.panning .wall-poster{pointer-events:none}.panning .wall-card-actions{pointer-events:none!important}
+.panning .wall-card-body{box-shadow:none!important}.panning .wall-copy strong,.panning .wall-copy span,.panning .wall-card-actions{opacity:0!important}
+/* Preserve the whole artwork in any slot aspect ratio; the rear image fills the tile. */
+.folia-home .wall-art{filter:none;pointer-events:none}
+.wall-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;user-select:none}
+.folia-home[data-artwork-fit=contain] .wall-art{filter:blur(20px) brightness(.6)}
+.folia-home[data-artwork-fit=contain] .wall-cover-image{object-fit:contain}
+.home-empty-composition{position:absolute;left:24px;right:24px;top:48%;translate:0 -50%;display:grid;justify-items:center;text-align:center;pointer-events:auto}
+.home-empty-composition>small{font-size:10px;letter-spacing:.22em;opacity:.5}.home-empty-composition h1{font-size:clamp(24px,3vw,38px);font-weight:500;margin:18px 0 10px}.home-empty-composition p{font-size:13px;opacity:.5}.home-empty-composition>div{display:flex;gap:12px;margin-top:24px}.home-empty-composition button{padding:11px 20px;border:1px solid rgb(var(--theme-foreground)/.18);border-radius:4px;background:rgb(var(--theme-surface)/.4);font-size:12px}
+.home-empty .home-wall-lyrics{display:none}.home-few .home-wall-lyrics,.home-few.wall-attention .home-wall-lyrics{opacity:.026}
+.wall-card-actions button{border-radius:3px;background:rgb(var(--theme-canvas)/.25);backdrop-filter:blur(8px)}
+@media(max-width:650px){.home-empty-composition{top:43%}.home-few .home-wall-lyrics{opacity:.04}}
+.wall-poster[data-card-style=polaroid] .wall-cover-image{left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 73px)}
+.home-card-menu .home-menu-danger{color:#f3a09a;border-top:1px solid rgb(var(--theme-foreground)/.09);border-radius:0;margin-top:5px}
+/* Keep poster actions above the viewport HUD without moving its tile or camera. */
+.folia-home .wall-card-actions,.folia-home .wall-copy{transform:translateY(calc(-1 * var(--card-controls-inset,0px)))}
+.home-card-menu{overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:650px){
+ .home-player-bar{left:12px;right:12px;bottom:12px;height:48px;padding:7px 8px;gap:8px;grid-template-columns:minmax(100px,1fr) 28px minmax(40px,.5fr) 24px}
+ .home-player-transport{gap:0}.home-player-skip,.home-player-volume,.home-player-timeline small{display:none!important}.home-player-art{width:28px;height:28px}.home-player-track{gap:7px}.home-player-copy strong{font-size:10px}.home-player-copy small{font-size:8px}.home-player-timeline{gap:0}
+ .folia-home .wall-seam>.wall-seam-content{grid-template-columns:18px minmax(0,1fr) auto}
+}

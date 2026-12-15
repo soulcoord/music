@@ -1,0 +1,12 @@
+/* TYPOGRAPHY — one line-breaking and composition policy for DOM, Canvas and GL. */
+(() => {
+  const F=Folia,NO_START=/^[，。！？、；：）》」』】〉…,.!?;:)]/,NO_END=/[「『《（【〈(]$/;
+  class TextLayout {
+    static tokens(text){if(typeof Intl!=='undefined'&&Intl.Segmenter)return [...new Intl.Segmenter(undefined,{granularity:'word'}).segment(String(text))].map(s=>s.segment);return String(text).match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*|\s+|[^\s]/gu)||[];}
+    static wrap(ctx,text,width){const rows=[];let current='';for(let token of this.tokens(text).flatMap(t=>ctx.measureText(t).width>width?Array.from(t):[t])){if(!current&&/^\s+$/.test(token))continue;if(current&&ctx.measureText(current+token).width>width&&!NO_START.test(token)){if(NO_END.test(current)){token=current.at(-1)+token;current=current.slice(0,-1);}if(current)rows.push(current.trimEnd());current=token.trimStart();}else current+=token;}if(current)rows.push(current.trimEnd());return rows.length?rows:[''];}
+    static fit(ctx,text,width,height,{size=64,weight=500,maxLines=3,font='var(--font-main)'}={}){let rows=[],actual=size;const family=font.startsWith('var(')?F.fontFamily:font;for(;actual>=12;actual-=2){ctx.font=`${weight} ${actual}px ${family}`;rows=this.wrap(ctx,text,width);if(rows.length<=maxLines&&rows.length*actual*1.3<=height&&rows.every(r=>ctx.measureText(r).width<=width*1.02))break;}return {rows,size:Math.max(12,actual),lineHeight:Math.max(12,actual)*1.3};}
+    static draw(ctx,text,x,y,width,height,options={}){const layout=this.fit(ctx,text,width,height,options);ctx.textBaseline='middle';ctx.textAlign=options.align||'center';layout.rows.forEach((row,i)=>ctx.fillText(row,x,y+(i-(layout.rows.length-1)/2)*layout.lineHeight));return layout;}
+    static choreography(text){const chars=Array.from(text),length=chars.length,family=length<=4?'hero':length<=9?'horizontal':length<=16?'paired':'paragraph';const seed=F.hash(text);return {family,chars:chars.map((text,i)=>({text,index:i,x:(i%5)*.025,y:family==='paired'?Math.floor(i/Math.ceil(length/2))*.22:Math.sin(i*1.4+seed%7)*.09,rotation:((F.hash(seed+':'+i)%9)-4)*.7,scale:length<=4?1.1:1+(F.hash(text+i)%5)*.025,weight:i%4===0?700:500,group:family==='paired'?Math.floor(i/Math.ceil(length/2)):Math.floor(i/3)}))};}
+  }
+  F.fontFamily="Inter, 'Segoe UI', 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans CJK TC', 'Yu Gothic', system-ui, sans-serif";F.TextLayout=TextLayout;
+})();

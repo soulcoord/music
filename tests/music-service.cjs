@@ -1,0 +1,11 @@
+﻿const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const raw={id:'123',name:'Song',artist:'Artist',album_name:'Album',duration:'180',pic_url:'cover',minfo:[{level:'ff',format:'flac',bitrate:'2000'},{level:'p',format:'mp3',bitrate:'320'},{level:'h',format:'mp3',bitrate:'128'}],time:123,sign:'sig'};
+let calls=[], reply={code:0,data:{list:[raw],total:1}};
+const context={Folia:{},location:{protocol:'http:',hostname:'localhost',origin:'http://localhost:8765'},URLSearchParams,AbortController,setTimeout,clearTimeout,Date,fetch:async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>reply};}};
+vm.runInNewContext(fs.readFileSync('src/runtime/music/music-service.js','utf8'),context);
+(async()=>{const music=context.Folia.music;let {songs,total}=await music.search('中文 & English',{page:2,size:3});let song=songs[0];assert.equal(song.id,'kuwo:123');assert.equal(song.cover,'cover');assert.equal(song.resolver.sign,'sig');assert.equal(total,1);assert.equal(calls[0].opts.body.get('keyword'),'中文 & English');assert.equal(calls[0].opts.body.get('page'),'2');
+for(const [pref,bitrate] of [['auto',2000],['high',320],['data-saver',128]])assert.equal(context.Folia.selectMusicQuality(song,pref).bitrate,bitrate);
+assert.equal(context.Folia.selectMusicQuality({qualities:[]}),null);assert.equal(context.Folia.selectMusicQuality({}),null);assert.equal(context.Folia.selectMusicQuality({qualities:[{format:'ogg',bitrate:96}]}).bitrate,96);
+reply={code:0,data:{url:'https://example.com/a'}};let media=await music.resolve(song);assert.equal(media.url,'https://example.com/a');assert.equal(calls.at(-1).opts.body.get('sign'),'sig');assert.equal(calls.at(-1).opts.body.get('format'),'flac');
+reply={code:1};await assert.rejects(music.resolve(song),e=>e.code==='RESOLVE_FAILED');reply={code:0,data:{}};await assert.rejects(music.resolve(song),e=>e.code==='RESOLVE_FAILED');await assert.rejects(music.resolve({qualities:[]}),e=>e.code==='NO_QUALITY');
+reply={code:0,data:{list:[{...raw,time:456,sign:'new'}],total:1}};assert.equal((await music.refreshSong(song)).resolver.sign,'new');reply={code:0,data:{list:[],total:0}};await assert.rejects(music.refreshSong(song),e=>e.code==='SONG_NOT_FOUND');console.log('Music service checks passed');})().catch(e=>{console.error(e);process.exitCode=1});
