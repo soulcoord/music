@@ -74,6 +74,10 @@ class BridgeTests(unittest.TestCase):
         with patch('http.server.SimpleHTTPRequestHandler.handle', side_effect=ConnectionAbortedError()):
             handler = bridge.Handler.__new__(bridge.Handler)
             handler.handle()
+        try:
+            raise ConnectionAbortedError()
+        except ConnectionAbortedError:
+            self.server.handle_error(None, ('127.0.0.1', 0))
 
 
 if __name__ == '__main__':
