@@ -15,30 +15,60 @@
     init() {
       const gl = this.gl;
       const vertex = `attribute vec3 position;attribute vec2 uv;
-        uniform vec3 camera;uniform vec2 aim;uniform float aspect;uniform mediump float pulse;
-        varying vec2 tex;varying float distance;
+        uniform vec3 camera;uniform vec2 aim;uniform float aspect;
+        uniform mediump float pulse,phase,fracture,shards;
+        varying mediump vec2 tex;varying mediump float distance;
         void main(){
-          vec3 p=position-camera;float a=aim.x,b=aim.y;
+          vec3 p=position-camera;
+          if(shards>.5){
+            float resonance=sin(position.z*.62-phase);
+            float nearField=1.-smoothstep(0.,19.,p.z);
+            p.xy*=1.+nearField*(pulse*.024*resonance+fracture*.16);
+            p.z+=nearField*(pulse*.12*resonance+fracture*.48);
+          }
+          float a=aim.x,b=aim.y;
           float x=p.x*cos(a)-p.z*sin(a),z=p.x*sin(a)+p.z*cos(a);
           float y=p.y*cos(b)-z*sin(b);z=p.y*sin(b)+z*cos(b);
-          gl_Position=vec4(x/aspect*1.7,y*1.7+.13*z,z-.16,z);
+          gl_Position=vec4(x/aspect*1.7,y*1.7+.13*z,z-.65,z);
           tex=uv;distance=z;gl_PointSize=clamp(24./max(z,.1),1.,4.)*(1.+pulse);
         }`;
-      const fragment = `precision mediump float;varying vec2 tex;varying float distance;
-        uniform sampler2D image;uniform vec3 tint,secondary,bodyColor;uniform float textured,opacity,pulse,phase;
+      const fragment = `#extension GL_OES_standard_derivatives : enable
+        precision mediump float;varying vec2 tex;varying float distance;
+        uniform sampler2D image;uniform vec3 tint,secondary,bodyColor;
+        uniform vec2 viewport;
+        uniform float textured,opacity,pulse,phase,shards;
         void main(){
           float fog=exp(-max(0.,distance-4.)*.056);
           if(textured>.5){
             vec4 col=texture2D(image,tex);gl_FragColor=vec4(bodyColor,col.a*opacity*fog);
+          }else if(shards>.5){
+            vec3 bary=vec3(tex,1.-tex.x-tex.y);
+            vec3 pixels=bary/max(fwidth(bary),vec3(.0001));
+            float edge=min(pixels.x,min(pixels.y,pixels.z));
+            float rim=1.-smoothstep(.15,1.6,edge);
+            float dispersion=smoothstep(.8,1.7,edge)*(1.-smoothstep(2.,4.2,edge));
+            float bevel=1.-smoothstep(0.,.14,min(bary.x,min(bary.y,bary.z)));
+            float glint=pow(.5+.5*cos(distance*.64+tex.x*4.+tex.y*2.-phase),6.);
+            vec3 glass=mix(tint,secondary,clamp(tex.y*.7+dispersion*.28,0.,1.));
+            vec3 ink=mix(glass*.54,mix(glass,vec3(.92,.96,1.),.79),rim*(.48+glint*.52));
+            vec2 screen=gl_FragCoord.xy/viewport-vec2(.5,.565);
+            float clearance=mix(.14,1.,smoothstep(.55,1.15,length(screen/vec2(.38,.18))));
+            float coverage=.022+bevel*.055+dispersion*.085+rim*(.27+glint*(.36+pulse*.18));
+            gl_FragColor=vec4(ink,coverage*fog*clearance*smoothstep(.35,1.5,distance));
           }else{
             float shine=pow(.5+.5*cos(distance*.81-phase+tex.x),5.);
             vec3 ink=mix(tint,secondary,tex.y)*(.62+shine*.29);
-            gl_FragColor=vec4(ink,opacity*fog*(.48+shine*.48+pulse*.35));
+            float point=1.-smoothstep(.1,.5,length(gl_PointCoord-.5));
+            gl_FragColor=vec4(ink,point*opacity*fog*(.48+shine*.48+pulse*.35));
           }
         }`;
-      this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, fragment);
+      const derivatives = gl.getExtension('OES_standard_derivatives');
+      const glassFragment = derivatives ? fragment : fragment
+        .replace('#extension GL_OES_standard_derivatives : enable', '')
+        .replace('max(fwidth(bary),vec3(.0001))', 'vec3(.008)');
+      this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, glassFragment);
       this.loc = { position: gl.getAttribLocation(this.program, 'position'), uv: gl.getAttribLocation(this.program, 'uv') };
-      for (const name of ['camera','aim','aspect','image','tint','secondary','bodyColor','textured','opacity','pulse','phase']) this.loc[name] = gl.getUniformLocation(this.program, name);
+      for (const name of ['camera','aim','aspect','image','tint','secondary','bodyColor','textured','opacity','pulse','phase','shards','fracture','viewport']) this.loc[name] = gl.getUniformLocation(this.program, name);
       this.buffers = Object.fromEntries(['geometry','particles','lyrics'].map(name => [name,{handle:gl.createBuffer(),capacity:0,count:0}]));
       this.sceneCache = new Map(); this.boundBatch = null; this.available = true;
     }
@@ -56,6 +86,7 @@
         gl.enableVertexAttribArray(this.loc.uv);gl.vertexAttribPointer(this.loc.uv,2,gl.FLOAT,false,20,12);this.boundBatch=name;
       }
       gl.uniform1f(this.loc.textured,texture?1:0);gl.uniform1f(this.loc.opacity,opacity);
+      gl.uniform1f(this.loc.shards,name==='geometry'?1:0);
       if(texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);}gl.drawArrays(kind,first,count);
     }
     prepareScene(state,n) {
@@ -63,19 +94,31 @@
       if(this.sceneCache.has(key))return this.sceneCache.get(key);
       const geometry=[],particles=[],quads=[],draws=[];
       for(const segment of this.segments){
-        for(let i=Math.max(0,Math.floor(n)-2);i<Math.floor(n)+15;i++){
-          // Faceted portals share a vanishing point. Depth pulses run entirely on the GPU.
-          const p=this.anchor(i,segment.origin),next=this.anchor(i+1,segment.origin);
-          const vertex=(pos,n,k)=>{
-            const a=n*Math.PI/6+k*.14;
-            return [pos[0]+Math.cos(a)*(state.mobile?1.24:3.68),pos[1]+Math.sin(a)*2.1,pos[2],n*.32,n%2];
-          };
-          for(let j=0;j<12;j++){
-            const a=vertex(p,j,i),b=vertex(p,(j+1)%12,i);
-            geometry.push(...a,...b,...a,...vertex(next,j,i+1));
-            if(j%2===0)geometry.push(...a,...vertex(next,j+1,i+1));
+        const facets=state.preview?7:Math.round(9+state.quality.count*3);
+        for(let i=Math.floor(n)+(state.preview?8:12);i>=Math.max(-2,Math.floor(n)-2);i--){
+          const p=this.anchor(i,segment.origin);
+          const random=F.random(F.hash(segment.id+i));
+          const radiusX=state.mobile?2.15:5.1;
+          for(let layer=1;layer>=0;layer--){
+            const ring=[];
+            const rotation=random()*Math.PI*2;
+            for(let j=0;j<facets;j++){
+              const angle=rotation+(j+random()*.62)*Math.PI*2/facets;
+              const point=(radius,offset,z)=>[
+                p[0]+Math.cos(angle+offset)*radiusX*radius,
+                p[1]+Math.sin(angle+offset)*3.4*radius,
+                p[2]+layer*3.5+(random()-.5)*z
+              ];
+              ring.push([point(.42+random()*.42,.16,1.6),point(.93+random()*.8,0,2.6)]);
+            }
+            for(let j=0;j<facets;j++){
+              const [tip,outer]=ring[j],[nextTip,nextOuter]=ring[(j+1)%facets];
+              // Shared vertices form connected cracks, with occasional gaps between sections.
+              if(random()>.18)geometry.push(...tip,0,0,...outer,1,0,...nextOuter,0,1);
+              if(random()>.42)geometry.push(...tip,0,0,...nextOuter,1,0,...nextTip,0,1);
+            }
           }
-          const random=F.random(F.hash(segment.id+i));for(let j=0;j<(!state.reduced&&!state.preview?8*state.quality.count:0);j++)particles.push(p[0]+(random()-.5)*10,(random()-.5)*6,p[2]+random()*7,0,0);
+          for(let j=0;j<(!state.reduced&&!state.preview?4*state.quality.count:0);j++)particles.push(p[0]+(random()-.5)*10,p[1]+(random()-.5)*6,p[2]+random()*7,0,0);
         }
         for(let i=Math.max(0,Math.floor(n)-1);i<Math.min(segment.lines.length,Math.floor(n)+7);i++){
           const p=this.anchor(i,segment.origin),rw=state.mobile?1.52:3.6,rh=rw/3,first=quads.length/5;
@@ -134,8 +177,13 @@
         this.segments.push(segment); this.segments = this.segments.slice(-2); this.segment = segment; this.song = song;
         if (this.camera && !state.reduced) this.flight = { from: [...this.camera], started: state.now };
       }
-      const n = state.hasLyrics ? Math.max(0,index) : state.time / 6;
-      const at = this.anchor(n, this.segment.origin), target = [at[0], at[1] + .1, at[2] - 5.4 / (.7 + state.settings.depth * .3) + (state.lyricRuntime.visualProgress ?? state.lyricRuntime.progress) * .5];
+      const n = state.hasLyrics ? Math.max(0,index) : state.reduced ? 0 : state.time / 6;
+      const at = this.anchor(n, this.segment.origin);
+      const progress = F.clamp(state.lyricRuntime.visualProgress ?? state.lyricRuntime.progress ?? 0);
+      const approach = state.hasLyrics&&!state.reduced ? progress*1.65 : 0;
+      const target = [at[0], at[1] + .1, at[2] - Math.max(2.6,5.4 / (.7 + state.settings.depth * .3)-approach)];
+      if(state.reduced||state.seek||this.flight)this.fractureStarted=undefined;
+      else if(state.hasLyrics&&n===this.lastIndex+1)this.fractureStarted=state.now;
       if (!this.camera || state.seek || state.reduced || Math.abs(n - (this.lastIndex ?? n)) > 3) {
         this.camera = [...target];
         if(this.flight){this.flight=null;this.segments=[this.segment];}
@@ -149,10 +197,16 @@
       this.lastIndex = n;
       const gl = this.gl, dpr = F.lyricDpr(state,1.3), w = Math.round(state.width * dpr), h = Math.round(state.height * dpr);
       if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.program);
+      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(this.program);
       gl.uniform3fv(this.loc.camera, this.camera);
-      gl.uniform1f(this.loc.pulse,F.stagePulse(state));
-      gl.uniform1f(this.loc.phase,state.reduced?0:state.time*1.65);
+      const elapsed=state.now-(this.fractureStarted??-Infinity);
+      const fracture=!state.reduced&&!state.seek&&elapsed<690 ? Math.sin(Math.PI*F.clamp(elapsed/690)) : 0;
+      gl.uniform1f(this.loc.pulse,state.reduced?0:F.stagePulse(state));
+      gl.uniform1f(this.loc.phase,state.reduced?0:(state.time*1.65)%(Math.PI*2));
+      gl.uniform1f(this.loc.fracture,fracture);
+      gl.uniform2f(this.loc.viewport,w,h);
       const distance = Math.max(.5, at[2] - this.camera[2]);
       gl.uniform2f(this.loc.aim, Math.atan2(at[0] - this.camera[0], distance), Math.atan2(at[1] - this.camera[1], distance));
       gl.uniform1f(this.loc.aspect, state.width / state.height); gl.uniform1i(this.loc.image, 0); const {accent,secondary,lyricActive}=F.lyricPalette(state.theme);
@@ -161,10 +215,14 @@
       gl.uniform3f(this.loc.bodyColor,lyricActive[0]/255,lyricActive[1]/255,lyricActive[2]/255);
       const scene=this.prepareScene(state,n);
       for(const name of ['geometry','particles','lyrics'])this.uploadBatch(name,scene[name],scene.key);
-      this.mesh('geometry',gl.LINES,null,.60);if(scene.particles.length)this.mesh('particles',gl.POINTS,null,.72);
-      if(state.playerUI.showText)for(const draw of scene.draws){
-        const active=draw.segment===this.segment&&draw.index===index;
-        this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index,active),active?1:.18,draw.first,6);
+      this.mesh('geometry',gl.TRIANGLES,null,1);if(scene.particles.length)this.mesh('particles',gl.POINTS,null,.33);
+      if(state.playerUI.showText){
+        let active;
+        for(const draw of scene.draws){
+          if(draw.segment===this.segment&&draw.index===index){active=draw;continue;}
+          this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index,false),.12,draw.first,6);
+        }
+        if(active)this.mesh('lyrics',gl.TRIANGLES,this.texture(active.line,state,active.segment,active.index,true),1,active.first,6);
       }
       if(state.playerUI.showText&&!state.preview&&!state.seek&&F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time)){
         this.prepareScene(state,n+1);const next=state.lyricRuntime.upcomingLineIndex;

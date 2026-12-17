@@ -41,8 +41,13 @@
 .cadenza-cloud .folia-glow-word{max-width:none;white-space:pre;z-index:1;color:var(--lyric-fg-dim);line-height:1.25}
 .cadenza-cloud .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo),0 0 6px var(--lyric-accent-soft)}
 .cadenza-cloud .folia-glow-word[data-state=active]::before{display:none}
-.cadenza-trace,.claddagh-dial{position:absolute;inset:0;height:100%;width:100%}
-.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft)}
+.claddagh-dial{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.cadenza-trace{position:absolute;pointer-events:none;z-index:0}
+.cadenza-cloud .folia-glow-word{will-change:translate,scale;transition-property:opacity,filter}
+.claddagh-ring-line{will-change:transform,opacity,filter;transform-origin:50% 50%}
+.claddagh-ring-line.current .folia-glow-word{filter:none}
+@media (prefers-reduced-motion:reduce){.cadenza-cloud .folia-glow-word{will-change:auto}.claddagh-ring-line{will-change:auto;filter:none!important}}
+.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft);opacity:.35}
 .claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,var(--lyric-accent-soft),transparent)}
 .claddagh-ring-line{color:var(--lyric-fg-muted)}
 .claddagh-ring-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo);z-index:2}

@@ -747,8 +747,13 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 .cadenza-cloud .folia-glow-word{max-width:none;white-space:pre;z-index:1;color:var(--lyric-fg-dim);line-height:1.25}
 .cadenza-cloud .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo),0 0 6px var(--lyric-accent-soft)}
 .cadenza-cloud .folia-glow-word[data-state=active]::before{display:none}
-.cadenza-trace,.claddagh-dial{position:absolute;inset:0;height:100%;width:100%}
-.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft)}
+.claddagh-dial{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.cadenza-trace{position:absolute;pointer-events:none;z-index:0}
+.cadenza-cloud .folia-glow-word{will-change:translate,scale;transition-property:opacity,filter}
+.claddagh-ring-line{will-change:transform,opacity,filter;transform-origin:50% 50%}
+.claddagh-ring-line.current .folia-glow-word{filter:none}
+@media (prefers-reduced-motion:reduce){.cadenza-cloud .folia-glow-word{will-change:auto}.claddagh-ring-line{will-change:auto;filter:none!important}}
+.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft);opacity:.35}
 .claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,var(--lyric-accent-soft),transparent)}
 .claddagh-ring-line{color:var(--lyric-fg-muted)}
 .claddagh-ring-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo);z-index:2}
@@ -5191,7 +5196,15 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.line.classList.add('cadenza-cloud');
       const {w,h,cols,rows}=this.field;
       this.line.style.width=w+'px';this.line.style.height=h+'px';
-      this.sky=F.el('canvas',{class:'cadenza-trace',width:Math.round(w),height:Math.round(h),'aria-hidden':'true'},this.line);
+      const dpr=this.dpr=Math.min(state.dpr||1,1.5),pad=this.pad={x:w*.14,y:h*.3};
+      this.cw=w+pad.x*2;this.ch=h+pad.y*2;
+      this.sky=F.el('canvas',{class:'cadenza-trace',width:Math.round(this.cw*dpr),height:Math.round(this.ch*dpr),'aria-hidden':'true'},this.line);
+      Object.assign(this.sky.style,{left:-pad.x+'px',top:-pad.y+'px',width:this.cw+'px',height:this.ch+'px',inset:'auto'});
+      this.sky.style.left=-pad.x+'px';this.sky.style.top=-pad.y+'px';
+      let seed=0;for(const ch of line.text||'')seed=(seed*31+ch.charCodeAt(0))>>>0;
+      const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
+      const area=this.cw*this.ch,count=Math.max(26,Math.min(70,Math.round(area/9000)));
+      this.motes=Array.from({length:count},()=>{const z=rnd();return {x:rnd(),y:rnd(),z,r:z<.3?2.2+rnd()*5:z<.75?1+rnd()*1.6:.5+rnd()*.8,ph:rnd()*6.28,sp:.2+rnd()*.6,ink:rnd()<.22};});
       for(const word of this.words){
         const size=Math.min(62,state.width*.079)*state.playerUI.typography.lyricScale*state.settings.lyricScale;
         word.root.style.fontSize=Math.min(size,h/rows*.39,w/cols*.67/Math.max(1,F.graphemes(word.word.text).length))+'px';
@@ -5199,27 +5212,61 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
     animate(line,s){
       if(!line)return;
-      const c=this.sky.getContext('2d'),{w,h}=this.field,p=F.lineFraction(s,line),beat=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
-      c.clearRect(0,0,w,h);
-      const points=this.words.map((word,i)=>{
-        const t=s.reduced?0:p*5;
-        const dx=s.reduced?0:Math.sin(t+i*2)*5,dy=s.reduced?0:Math.cos(t+i)*7;
-        word.root.style.setProperty('--cloud-dx',dx+'px');word.root.style.setProperty('--cloud-dy',dy+'px');
-        return [w/2+word.config.x+dx,h/2+word.config.y+dy];
-      });
-      points.forEach(([x,y],i)=>{
-        const word=this.words[i],on=word.root.dataset.state==='active';
-        if(i){
-          const [a,b]=points[i-1],g=c.createLinearGradient(a,b,x,y);
-          g.addColorStop(0,F.rgb(ac,0));g.addColorStop(.35,F.rgb(ac,.4));g.addColorStop(.65,F.rgb(fg,.55));g.addColorStop(1,F.rgb(ac,0));
-          c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();
-          const k=word.word.lineTimed?p:word.wordProgress;
-          c.fillStyle=F.rgb(fg,.9);c.beginPath();c.arc(a+(x-a)*k,b+(y-b)*k,2.4,0,7);c.fill();
+      const c=this.sky.getContext('2d'),{w,h}=this.field,{x:px,y:py}=this.pad,dpr=this.dpr,cw=this.cw,ch=this.ch;
+      const p=F.lineFraction(s,line),beat=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
+      const rd=s.reduced,T=rd?0:s.lyricRuntime.time,au=s.audio||{},bass=rd?0:au.bass||0,mid=rd?0:au.mid||0;
+      const age=Math.max(0,s.lyricRuntime.time-line.start),sm=x=>{x=F.clamp(x);return x*x*(3-2*x)};
+      const out=rd?0:sm((p-.86)/.14);
+      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
+      c.lineCap='round';
+      // flow-field ink strands + bokeh motes, far to near
+      c.lineWidth=1;
+      for(let k=0;k<4;k++){
+        c.strokeStyle=F.rgb(k%2?fg:ac,.05+.05*(k/3)+mid*.05);c.beginPath();
+        for(let j=0;j<=24;j++){
+          const u=j/24,x=u*cw,y=ch*(.2+k*.2)+Math.sin(u*5+k*1.7+T*.22*(1+k*.3))*ch*.07*(1+bass*.8)+Math.sin(u*11-T*.3+k)*ch*.02;
+          j?c.lineTo(x,y):c.moveTo(x,y);
         }
-        const r=Math.min(w/this.field.cols*.38,parseFloat(word.root.style.fontSize)*1.3);
-        c.save();c.translate(x,y);c.rotate(-.32);
-        c.strokeStyle=on?F.rgb(fg,.65):F.rgb(ac,.26);c.beginPath();c.ellipse(0,0,r*1.15,r*.69,0,0,7);c.stroke();
-        if(on){const a=p*6+i;c.fillStyle=F.rgb(fg,.95);c.shadowColor=F.rgb(ac,.5);c.shadowBlur=5;c.beginPath();c.arc(Math.cos(a)*r*1.15,Math.sin(a)*r*.69,3+beat*3,0,7);c.fill();}
+        c.stroke();
+      }
+      for(const m of this.motes){
+        const par=.4+m.z*.9,fx=Math.sin(T*.11*m.sp+m.ph)*18*par+Math.cos(T*.07*m.sp+m.ph*2)*10;
+        const x=((m.x*cw+fx+T*3*m.sp*(1-m.z*.5))%cw+cw)%cw,y=m.y*ch+Math.cos(T*.13*m.sp+m.ph)*14*par-bass*10*(1-m.z)-out*24*(1-m.z);
+        const tw=.55+.45*Math.sin(T*.8*m.sp+m.ph),near=m.z<.3;
+        const alpha=(near?.07:m.z<.75?.2:.34)*(.6+tw*.4)*(1+mid*.5)*(1-out*.4);
+        const r=m.r*(1+bass*.35);
+        if(near){const g=c.createRadialGradient(x,y,0,x,y,r*2.4);g.addColorStop(0,F.rgb(m.ink?fg:ac,alpha*1.6));g.addColorStop(1,F.rgb(ac,0));c.fillStyle=g;}
+        else c.fillStyle=F.rgb(m.ink?fg:ac,alpha);
+        c.beginPath();c.arc(x,y,near?r*2.4:r,0,7);c.fill();
+      }
+      // words: focus gather on entry, dissolve outward on exit, breathing drift
+      const pts=this.words.map((word,i)=>{
+        const {x,y}=word.config,delay=i*.07,e=rd?1:sm((age-delay)/.7),t=rd?0:T*.6;
+        const dx=rd?0:Math.sin(t+i*2)*4*e+bass*2*Math.sin(i),dy=rd?0:Math.cos(t*.9+i)*5*e;
+        const gx=(1-e)*-x*.28+out*x*.22,gy=(1-e)*-y*.28+out*y*.3-(1-e)*6;
+        word.root.style.setProperty('--cloud-dx',(dx+gx).toFixed(1)+'px');
+        word.root.style.setProperty('--cloud-dy',(dy+gy).toFixed(1)+'px');
+        word.root.style.scale=(.9+.1*e-out*.06).toFixed(3);
+        return [px+w/2+x+dx+gx,py+h/2+y+dy+gy,e];
+      });
+      pts.forEach(([x,y,e],i)=>{
+        const word=this.words[i],on=word.root.dataset.state==='active',fs=parseFloat(word.root.style.fontSize)||24;
+        if(i){
+          const [a,b]=pts[i-1],mx=(a+x)/2,my=(b+y)/2,dxy=x-a,dyy=y-b,len=Math.hypot(dxy,dyy)||1,bend=(i%2?1:-1)*len*.22;
+          const qx=mx-dyy/len*bend,qy=my+dxy/len*bend,alpha=Math.min(e,pts[i-1][2])*(1-out*.7);
+          const g=c.createLinearGradient(a,b,x,y);
+          g.addColorStop(0,F.rgb(ac,0));g.addColorStop(.4,F.rgb(ac,.32*alpha));g.addColorStop(.7,F.rgb(fg,.42*alpha));g.addColorStop(1,F.rgb(ac,0));
+          c.strokeStyle=g;c.lineWidth=1.1;c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(qx,qy,x,y);c.stroke();
+          const k=word.word.lineTimed?p:word.wordProgress,u=1-k,bx=u*u*a+2*u*k*qx+k*k*x,by=u*u*b+2*u*k*qy+k*k*y;
+          if(k>0&&k<1){c.fillStyle=F.rgb(fg,.85*alpha);c.beginPath();c.arc(bx,by,2+beat*1.5,0,7);c.fill();}
+        }
+        const r=Math.min(w/this.field.cols*.38,fs*1.3),rot=-.32+Math.sin(T*.2+i)*.05;
+        c.save();c.translate(x,y);c.rotate(rot);
+        c.strokeStyle=on?F.rgb(fg,.55*e):F.rgb(ac,.2*e);c.lineWidth=1;
+        c.beginPath();c.ellipse(0,0,r*1.15,r*.69,0,0,7);c.stroke();
+        c.strokeStyle=F.rgb(ac,.1*e);c.beginPath();c.ellipse(0,0,r*1.5,r*.9,0,0,7);c.stroke();
+        if(on){const a=p*6+i;c.fillStyle=F.rgb(fg,.9);c.beginPath();c.arc(Math.cos(a)*r*1.15,Math.sin(a)*r*.69,2.6+beat*2.5,0,7);c.fill();
+          c.strokeStyle=F.rgb(fg,.5);c.lineWidth=1.4;c.beginPath();c.ellipse(0,0,r*1.15,r*.69,0,a-.9,a);c.stroke();}
         c.restore();
       });
     }
@@ -5304,35 +5351,66 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(this.angle===null||state.reduced||jumped)this.rotationSpring.snap(target);
       this.angle=this.rotationSpring.step(target,dt,30,9);this.velocity=this.rotationSpring.velocity;
       const w=state.width,h=state.height,rx=w*.38,ry=Math.min(h*.26,w*.33),cx=w*.5,cy=h*.375;
-      const dpr=Math.min(state.dpr||1,1.5);
+      const dpr=F.lyricDpr(state,1.3);
       if(this.dial.width!==Math.round(w*dpr)||this.dial.height!==Math.round(h*dpr)){
         this.dial.width=Math.round(w*dpr);this.dial.height=Math.round(h*dpr);
       }
       const c=this.dial.getContext('2d'),pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
-      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-      c.save();c.translate(cx,cy);c.rotate(-.15);
-      for(let i=0;i<3;i++){
-        const radius=1-i*.103;
-        c.strokeStyle=[F.rgb(ac,.55),F.rgb(ac,.25),F.rgb(ac,.16)][i];
-        c.beginPath();c.ellipse(0,0,rx*radius,ry*radius,0,0,7);c.stroke();
-      }
-      const phase=F.lineFraction(state,state.lines[focus])*Math.PI*2;
-      for(let i=0;i<84;i++){
-        const a=i*Math.PI/42-this.angle;
-        c.fillStyle=i%7?F.rgb(fg,.32):F.rgb(ac,.95);c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),i%7?1:2.6,0,7);c.fill();
-      }
-      c.strokeStyle=F.rgb(ac,.95);c.fillStyle=F.rgb(fg,.95);c.lineWidth=2;c.shadowColor=F.rgb(ac,.4);c.shadowBlur=4;
-      c.beginPath();c.ellipse(0,0,rx,ry,0,phase-.62,phase);c.stroke();
-      c.beginPath();c.arc(rx*Math.cos(phase),ry*Math.sin(phase),4+pulse*3,0,7);c.fill();c.restore();
+      const rd=state.reduced,T=rd?0:state.lyricRuntime.time,bass=rd?0:state.audio.bass||0,mid=rd?0:state.audio.mid||0;
+      const frac=F.lineFraction(state,state.lines[focus]);
+      if(this.focusSeen!==focus||jumped){this.focusSeen=focus;this.focusAt=T;}
+      const snap=rd?0:F.clamp(1-(T-this.focusAt)/.9)**2;
+      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.lineCap='round';
+      const breathe=1+bass*.035+pulse*.02,sway=rd?0:Math.sin(T*.13)*.045+(frac-.5)*.05;
+      // [rx scale, ry scale, tilt, spin rate, ticks, ink alpha]
+      const rings=[
+        [1.12,.66,.2+sway*.8,-.45,120,.5],
+        [1,1,-.15+sway,1,84,1],
+        [.78,1.18,-.62-sway*1.4,-1.5,60,.62],
+        [.52,.58,.5+sway*2,2.1,36,.48]];
+      const arcSeg=(rx2,ry2,a0,a1)=>{c.beginPath();c.ellipse(0,0,rx2,ry2,0,a0,a1);c.stroke();};
+      rings.forEach(([sx,sy,tilt,rate,ticks,ink],ri)=>{
+        const rxr=rx*sx*breathe,ryr=ry*sy*breathe,spin=this.angle*rate+T*.05*rate;
+        c.save();c.translate(cx,cy);c.rotate(tilt);
+        // back half recedes, front half is nearer and brighter
+        c.lineWidth=ri===1?1.4:1;
+        c.strokeStyle=F.rgb(ac,.12*ink);arcSeg(rxr,ryr,Math.PI,Math.PI*2);
+        c.strokeStyle=F.rgb(ri===1?fg:ac,(ri===1?.5:.3)*ink+mid*.1);arcSeg(rxr,ryr,0,Math.PI);
+        if(ri===2){c.setLineDash([2,9]);c.lineDashOffset=-spin*20;c.strokeStyle=F.rgb(fg,.22);arcSeg(rxr*1.04,ryr*1.04,0,Math.PI*2);c.setLineDash([]);}
+        for(let i=0;i<ticks;i++){
+          const a=i*Math.PI*2/ticks-spin,sn=Math.sin(a),front=(sn+1)/2,major=i%6===0;
+          const x=rxr*Math.cos(a),y=ryr*Math.sin(a),len=(major?7:3)*(.5+front*.8);
+          const al=(.1+front*.45)*ink*(major?1.5:1);
+          if(ri===1&&major){c.fillStyle=F.rgb(ac,Math.min(1,.2+front*.8));c.beginPath();c.arc(x,y,1.2+front*1.6,0,7);c.fill();}
+          else{const nx=Math.cos(a),ny=Math.sin(a);c.strokeStyle=F.rgb(fg,Math.min(.9,al));c.lineWidth=major?1.2:.8;c.beginPath();c.moveTo(x-nx*len*.5,y-ny*len*.5);c.lineTo(x+nx*len*.5,y+ny*len*.5);c.stroke();}
+        }
+        // orbiting satellite with a short comet trail
+        const sa=T*.35*rate+ri*1.9+(ri===1?frac*Math.PI*2:0),front=(Math.sin(sa)+1)/2;
+        c.strokeStyle=F.rgb(ac,(.25+front*.5)*ink);c.lineWidth=1.6;arcSeg(rxr,ryr,sa-.5,sa);
+        c.fillStyle=F.rgb(fg,.4+front*.55);c.beginPath();c.arc(rxr*Math.cos(sa),ryr*Math.sin(sa),(1.6+front*2)+(ri===1?pulse*2.5:0),0,7);c.fill();
+        c.restore();
+      });
+      // main ring: focal alignment at the front + line progress arc
+      c.save();c.translate(cx,cy);c.rotate(rings[1][2]);
+      const phase=Math.PI/2+(frac-.5)*1.5;
+      c.lineWidth=2.4;
+      for(let i=0;i<6;i++){c.strokeStyle=F.rgb(fg,(.14+(.8-i*.13)*.9)*(i?1:1));c.beginPath();c.ellipse(0,0,rx*breathe,ry*breathe,0,phase-.18*(i+1),phase-.18*i);c.stroke();}
+      c.lineWidth=1.2;c.strokeStyle=F.rgb(ac,.3+snap*.5);arcSeg(rx*breathe*1.035,ry*breathe*1.035,Math.PI/2-.42,Math.PI/2+.42);
+      c.fillStyle=F.rgb(fg,.95);c.beginPath();c.arc(rx*breathe*Math.cos(phase),ry*breathe*Math.sin(phase),3.6+pulse*3+snap*3,0,7);c.fill();
+      if(snap>.02){c.strokeStyle=F.rgb(ac,snap*.5);c.lineWidth=1.2;arcSeg(rx*(1+(1-snap)*.05),ry*(1+(1-snap)*.05),0,Math.PI*2);}
+      c.restore();
       Object.assign(this.orbit.style, { width: rx * 2 + 'px', height: ry * 2 + 'px', left: cx - rx + 'px', top: cy - ry + 'px' });
       this.axis.style.opacity = String(.2 + Math.min(.7, Math.max(state.audio.bass, state.audio.mid)));
       for (const item of this.rows) {
         const a = Math.PI / 2 + item.index * .7 * state.settings.arc - this.angle;
         const depth=(Math.sin(a)+1)/2,active=item.index===focus,mix=Math.exp(-(((a-Math.PI/2)/.7)**2)*3);
         item.row.classList.toggle('current', active);
+        const far=1-depth,blur=state.reduced?0:Math.min(2.6,far*1.9+(1-mix)*.5),dist=Math.abs(item.index-focus);
+        const tang=-Math.cos(a)*9+(active?-2:0);
         Object.assign(item.row.style, { left:cx+Math.cos(a)*rx*.68+'px',top:cy+(Math.sin(a)-.46)*ry*.87-(1-mix)*ry*.25+'px',
-          transform:'translate(-50%,-50%) rotate('+((a-Math.PI/2)*16-6)+'deg) scale('+(.42+depth*.13+mix*.45)+')',
-          opacity:Math.abs(item.index-focus)>3?0:.31+mix*.69, fontSize: Math.min(50, Math.max(26, state.width * .043)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px', fontFamily: F.lyricFonts[state.playerUI.typography.font] });
+          transform:'translate(-50%,-50%) perspective(900px) rotateX('+(far*14*(1-mix))+'deg) rotate('+tang+'deg) scale('+(.36+depth*.2+mix*.5)+')',
+          opacity:dist>3?0:.22+depth*.14+mix*.64, zIndex:String(Math.round(depth*10)+(active?10:0)),
+          filter:blur>.15?'blur('+blur.toFixed(2)+'px)':'none', fontSize: Math.min(50, Math.max(26, state.width * .043)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px', fontFamily: F.lyricFonts[state.playerUI.typography.font] });
         item.words.forEach(word => word.update(state.lyricRuntime.time,{reduced:state.reduced}));
       }
     }
@@ -5409,30 +5487,60 @@ audio.addEventListener('error',()=>updatePlayState(false));
     init() {
       const gl = this.gl;
       const vertex = `attribute vec3 position;attribute vec2 uv;
-        uniform vec3 camera;uniform vec2 aim;uniform float aspect;uniform mediump float pulse;
-        varying vec2 tex;varying float distance;
+        uniform vec3 camera;uniform vec2 aim;uniform float aspect;
+        uniform mediump float pulse,phase,fracture,shards;
+        varying mediump vec2 tex;varying mediump float distance;
         void main(){
-          vec3 p=position-camera;float a=aim.x,b=aim.y;
+          vec3 p=position-camera;
+          if(shards>.5){
+            float resonance=sin(position.z*.62-phase);
+            float nearField=1.-smoothstep(0.,19.,p.z);
+            p.xy*=1.+nearField*(pulse*.024*resonance+fracture*.16);
+            p.z+=nearField*(pulse*.12*resonance+fracture*.48);
+          }
+          float a=aim.x,b=aim.y;
           float x=p.x*cos(a)-p.z*sin(a),z=p.x*sin(a)+p.z*cos(a);
           float y=p.y*cos(b)-z*sin(b);z=p.y*sin(b)+z*cos(b);
-          gl_Position=vec4(x/aspect*1.7,y*1.7+.13*z,z-.16,z);
+          gl_Position=vec4(x/aspect*1.7,y*1.7+.13*z,z-.65,z);
           tex=uv;distance=z;gl_PointSize=clamp(24./max(z,.1),1.,4.)*(1.+pulse);
         }`;
-      const fragment = `precision mediump float;varying vec2 tex;varying float distance;
-        uniform sampler2D image;uniform vec3 tint,secondary,bodyColor;uniform float textured,opacity,pulse,phase;
+      const fragment = `#extension GL_OES_standard_derivatives : enable
+        precision mediump float;varying vec2 tex;varying float distance;
+        uniform sampler2D image;uniform vec3 tint,secondary,bodyColor;
+        uniform vec2 viewport;
+        uniform float textured,opacity,pulse,phase,shards;
         void main(){
           float fog=exp(-max(0.,distance-4.)*.056);
           if(textured>.5){
             vec4 col=texture2D(image,tex);gl_FragColor=vec4(bodyColor,col.a*opacity*fog);
+          }else if(shards>.5){
+            vec3 bary=vec3(tex,1.-tex.x-tex.y);
+            vec3 pixels=bary/max(fwidth(bary),vec3(.0001));
+            float edge=min(pixels.x,min(pixels.y,pixels.z));
+            float rim=1.-smoothstep(.15,1.6,edge);
+            float dispersion=smoothstep(.8,1.7,edge)*(1.-smoothstep(2.,4.2,edge));
+            float bevel=1.-smoothstep(0.,.14,min(bary.x,min(bary.y,bary.z)));
+            float glint=pow(.5+.5*cos(distance*.64+tex.x*4.+tex.y*2.-phase),6.);
+            vec3 glass=mix(tint,secondary,clamp(tex.y*.7+dispersion*.28,0.,1.));
+            vec3 ink=mix(glass*.54,mix(glass,vec3(.92,.96,1.),.79),rim*(.48+glint*.52));
+            vec2 screen=gl_FragCoord.xy/viewport-vec2(.5,.565);
+            float clearance=mix(.14,1.,smoothstep(.55,1.15,length(screen/vec2(.38,.18))));
+            float coverage=.022+bevel*.055+dispersion*.085+rim*(.27+glint*(.36+pulse*.18));
+            gl_FragColor=vec4(ink,coverage*fog*clearance*smoothstep(.35,1.5,distance));
           }else{
             float shine=pow(.5+.5*cos(distance*.81-phase+tex.x),5.);
             vec3 ink=mix(tint,secondary,tex.y)*(.62+shine*.29);
-            gl_FragColor=vec4(ink,opacity*fog*(.48+shine*.48+pulse*.35));
+            float point=1.-smoothstep(.1,.5,length(gl_PointCoord-.5));
+            gl_FragColor=vec4(ink,point*opacity*fog*(.48+shine*.48+pulse*.35));
           }
         }`;
-      this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, fragment);
+      const derivatives = gl.getExtension('OES_standard_derivatives');
+      const glassFragment = derivatives ? fragment : fragment
+        .replace('#extension GL_OES_standard_derivatives : enable', '')
+        .replace('max(fwidth(bary),vec3(.0001))', 'vec3(.008)');
+      this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, glassFragment);
       this.loc = { position: gl.getAttribLocation(this.program, 'position'), uv: gl.getAttribLocation(this.program, 'uv') };
-      for (const name of ['camera','aim','aspect','image','tint','secondary','bodyColor','textured','opacity','pulse','phase']) this.loc[name] = gl.getUniformLocation(this.program, name);
+      for (const name of ['camera','aim','aspect','image','tint','secondary','bodyColor','textured','opacity','pulse','phase','shards','fracture','viewport']) this.loc[name] = gl.getUniformLocation(this.program, name);
       this.buffers = Object.fromEntries(['geometry','particles','lyrics'].map(name => [name,{handle:gl.createBuffer(),capacity:0,count:0}]));
       this.sceneCache = new Map(); this.boundBatch = null; this.available = true;
     }
@@ -5450,6 +5558,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
         gl.enableVertexAttribArray(this.loc.uv);gl.vertexAttribPointer(this.loc.uv,2,gl.FLOAT,false,20,12);this.boundBatch=name;
       }
       gl.uniform1f(this.loc.textured,texture?1:0);gl.uniform1f(this.loc.opacity,opacity);
+      gl.uniform1f(this.loc.shards,name==='geometry'?1:0);
       if(texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);}gl.drawArrays(kind,first,count);
     }
     prepareScene(state,n) {
@@ -5457,19 +5566,31 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(this.sceneCache.has(key))return this.sceneCache.get(key);
       const geometry=[],particles=[],quads=[],draws=[];
       for(const segment of this.segments){
-        for(let i=Math.max(0,Math.floor(n)-2);i<Math.floor(n)+15;i++){
-          // Faceted portals share a vanishing point. Depth pulses run entirely on the GPU.
-          const p=this.anchor(i,segment.origin),next=this.anchor(i+1,segment.origin);
-          const vertex=(pos,n,k)=>{
-            const a=n*Math.PI/6+k*.14;
-            return [pos[0]+Math.cos(a)*(state.mobile?1.24:3.68),pos[1]+Math.sin(a)*2.1,pos[2],n*.32,n%2];
-          };
-          for(let j=0;j<12;j++){
-            const a=vertex(p,j,i),b=vertex(p,(j+1)%12,i);
-            geometry.push(...a,...b,...a,...vertex(next,j,i+1));
-            if(j%2===0)geometry.push(...a,...vertex(next,j+1,i+1));
+        const facets=state.preview?7:Math.round(9+state.quality.count*3);
+        for(let i=Math.floor(n)+(state.preview?8:12);i>=Math.max(-2,Math.floor(n)-2);i--){
+          const p=this.anchor(i,segment.origin);
+          const random=F.random(F.hash(segment.id+i));
+          const radiusX=state.mobile?2.15:5.1;
+          for(let layer=1;layer>=0;layer--){
+            const ring=[];
+            const rotation=random()*Math.PI*2;
+            for(let j=0;j<facets;j++){
+              const angle=rotation+(j+random()*.62)*Math.PI*2/facets;
+              const point=(radius,offset,z)=>[
+                p[0]+Math.cos(angle+offset)*radiusX*radius,
+                p[1]+Math.sin(angle+offset)*3.4*radius,
+                p[2]+layer*3.5+(random()-.5)*z
+              ];
+              ring.push([point(.42+random()*.42,.16,1.6),point(.93+random()*.8,0,2.6)]);
+            }
+            for(let j=0;j<facets;j++){
+              const [tip,outer]=ring[j],[nextTip,nextOuter]=ring[(j+1)%facets];
+              // Shared vertices form connected cracks, with occasional gaps between sections.
+              if(random()>.18)geometry.push(...tip,0,0,...outer,1,0,...nextOuter,0,1);
+              if(random()>.42)geometry.push(...tip,0,0,...nextOuter,1,0,...nextTip,0,1);
+            }
           }
-          const random=F.random(F.hash(segment.id+i));for(let j=0;j<(!state.reduced&&!state.preview?8*state.quality.count:0);j++)particles.push(p[0]+(random()-.5)*10,(random()-.5)*6,p[2]+random()*7,0,0);
+          for(let j=0;j<(!state.reduced&&!state.preview?4*state.quality.count:0);j++)particles.push(p[0]+(random()-.5)*10,p[1]+(random()-.5)*6,p[2]+random()*7,0,0);
         }
         for(let i=Math.max(0,Math.floor(n)-1);i<Math.min(segment.lines.length,Math.floor(n)+7);i++){
           const p=this.anchor(i,segment.origin),rw=state.mobile?1.52:3.6,rh=rw/3,first=quads.length/5;
@@ -5528,8 +5649,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
         this.segments.push(segment); this.segments = this.segments.slice(-2); this.segment = segment; this.song = song;
         if (this.camera && !state.reduced) this.flight = { from: [...this.camera], started: state.now };
       }
-      const n = state.hasLyrics ? Math.max(0,index) : state.time / 6;
-      const at = this.anchor(n, this.segment.origin), target = [at[0], at[1] + .1, at[2] - 5.4 / (.7 + state.settings.depth * .3) + (state.lyricRuntime.visualProgress ?? state.lyricRuntime.progress) * .5];
+      const n = state.hasLyrics ? Math.max(0,index) : state.reduced ? 0 : state.time / 6;
+      const at = this.anchor(n, this.segment.origin);
+      const progress = F.clamp(state.lyricRuntime.visualProgress ?? state.lyricRuntime.progress ?? 0);
+      const approach = state.hasLyrics&&!state.reduced ? progress*1.65 : 0;
+      const target = [at[0], at[1] + .1, at[2] - Math.max(2.6,5.4 / (.7 + state.settings.depth * .3)-approach)];
+      if(state.reduced||state.seek||this.flight)this.fractureStarted=undefined;
+      else if(state.hasLyrics&&n===this.lastIndex+1)this.fractureStarted=state.now;
       if (!this.camera || state.seek || state.reduced || Math.abs(n - (this.lastIndex ?? n)) > 3) {
         this.camera = [...target];
         if(this.flight){this.flight=null;this.segments=[this.segment];}
@@ -5543,10 +5669,16 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.lastIndex = n;
       const gl = this.gl, dpr = F.lyricDpr(state,1.3), w = Math.round(state.width * dpr), h = Math.round(state.height * dpr);
       if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.program);
+      gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(this.program);
       gl.uniform3fv(this.loc.camera, this.camera);
-      gl.uniform1f(this.loc.pulse,F.stagePulse(state));
-      gl.uniform1f(this.loc.phase,state.reduced?0:state.time*1.65);
+      const elapsed=state.now-(this.fractureStarted??-Infinity);
+      const fracture=!state.reduced&&!state.seek&&elapsed<690 ? Math.sin(Math.PI*F.clamp(elapsed/690)) : 0;
+      gl.uniform1f(this.loc.pulse,state.reduced?0:F.stagePulse(state));
+      gl.uniform1f(this.loc.phase,state.reduced?0:(state.time*1.65)%(Math.PI*2));
+      gl.uniform1f(this.loc.fracture,fracture);
+      gl.uniform2f(this.loc.viewport,w,h);
       const distance = Math.max(.5, at[2] - this.camera[2]);
       gl.uniform2f(this.loc.aim, Math.atan2(at[0] - this.camera[0], distance), Math.atan2(at[1] - this.camera[1], distance));
       gl.uniform1f(this.loc.aspect, state.width / state.height); gl.uniform1i(this.loc.image, 0); const {accent,secondary,lyricActive}=F.lyricPalette(state.theme);
@@ -5555,10 +5687,14 @@ audio.addEventListener('error',()=>updatePlayState(false));
       gl.uniform3f(this.loc.bodyColor,lyricActive[0]/255,lyricActive[1]/255,lyricActive[2]/255);
       const scene=this.prepareScene(state,n);
       for(const name of ['geometry','particles','lyrics'])this.uploadBatch(name,scene[name],scene.key);
-      this.mesh('geometry',gl.LINES,null,.60);if(scene.particles.length)this.mesh('particles',gl.POINTS,null,.72);
-      if(state.playerUI.showText)for(const draw of scene.draws){
-        const active=draw.segment===this.segment&&draw.index===index;
-        this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index,active),active?1:.18,draw.first,6);
+      this.mesh('geometry',gl.TRIANGLES,null,1);if(scene.particles.length)this.mesh('particles',gl.POINTS,null,.33);
+      if(state.playerUI.showText){
+        let active;
+        for(const draw of scene.draws){
+          if(draw.segment===this.segment&&draw.index===index){active=draw;continue;}
+          this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index,false),.12,draw.first,6);
+        }
+        if(active)this.mesh('lyrics',gl.TRIANGLES,this.texture(active.line,state,active.segment,active.index,true),1,active.first,6);
       }
       if(state.playerUI.showText&&!state.preview&&!state.seek&&F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time)){
         this.prepareScene(state,n+1);const next=state.lyricRuntime.upcomingLineIndex;
