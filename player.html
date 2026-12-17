@@ -743,16 +743,18 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 .classic-breathing .folia-glow-word[data-state=active] .folia-word-body{color:var(--lyric-fg);font-weight:800;text-shadow:0 0 calc(2px + 5px * var(--pulse)) var(--lyric-accent-soft)!important}
 .classic-breathing .folia-glow-word[data-state=passed]{color:var(--lyric-fg-dim)}
 .classic-breathing .folia-glow-word[data-state=active]::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.045em;background:linear-gradient(90deg,transparent,var(--lyric-accent-line),transparent);transform:scaleX(var(--word-progress));transform-origin:left}
-.cadenza-cloud{max-width:none}
-.cadenza-cloud .folia-glow-word{max-width:none;white-space:pre;z-index:1;color:var(--lyric-fg-dim);line-height:1.25}
-.cadenza-cloud .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo),0 0 6px var(--lyric-accent-soft)}
-.cadenza-cloud .folia-glow-word[data-state=active]::before{display:none}
+.cadenza-cloud{max-width:none;text-shadow:none}
+.cadenza-cloud::before{content:"";position:absolute;inset:4% -5%;pointer-events:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--cadenza-cover) 5%,transparent),transparent)}
+.cadenza-cloud .folia-glow-word[data-cadenza-ink]{max-width:none;white-space:pre;z-index:1;color:#fff;line-height:1.25;opacity:0;text-shadow:none;transition:none;translate:-50% calc(-50% + var(--cloud-dy,0px))}
+.cadenza-cloud .folia-glow-word[data-cadenza-ink=cover]{color:var(--cadenza-cover)}
+.cadenza-cloud .folia-glow-word[data-cadenza-ink]::before,.cadenza-cloud .folia-word-glow{display:none}
+.cadenza-cloud .folia-glow-word[data-cadenza-ink] .folia-word-body{text-shadow:none}
+.cadenza-cloud .folia-grapheme-body{opacity:1!important}
+.motion-reduced .cadenza-cloud .folia-glow-word{transform:translate3d(var(--word-x,0px),var(--word-y,0px),0)}
 .claddagh-dial{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
-.cadenza-trace{position:absolute;pointer-events:none;z-index:0}
-.cadenza-cloud .folia-glow-word{will-change:translate,scale;transition:opacity .4s,filter .18s ease}
 .claddagh-ring-line{will-change:transform,opacity,filter;transform-origin:50% 50%}
 .claddagh-ring-line.current .folia-glow-word{filter:none}
-@media (prefers-reduced-motion:reduce){.cadenza-cloud .folia-glow-word{will-change:auto}.claddagh-ring-line{will-change:auto;filter:none!important}}
+@media (prefers-reduced-motion:reduce){.claddagh-ring-line{will-change:auto;filter:none!important}}
 .claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft);opacity:.35}
 .claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,var(--lyric-accent-soft),transparent)}
 .claddagh-ring-line{color:var(--lyric-fg-muted)}
@@ -801,7 +803,6 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 .tilt-composition[data-scheme=default] .secondary{color:var(--lyric-on-block)}
 .tilt-composition .tilt-segment:not(:has(.folia-glow-word[data-state=active]))::before{filter:saturate(.8)}
 .tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting]{opacity:.7!important;filter:none!important}
-.cadenza-cloud .folia-glow-word[data-state=waiting]{opacity:.46!important;filter:blur(1.3px)!important}
 .still-reading-stage{top:5%;height:72%;gap:1.1em;letter-spacing:.045em;background:none}
 .still-reading-stage .still-current{position:relative;color:var(--lyric-fg);font-size:1.06em;letter-spacing:.09em;line-height:1.45;max-width:19em}
 .still-current[data-long=true]{font-size:.74em}
@@ -822,9 +823,8 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
  .cappella-bubble{max-width:calc(100% - 65px)}
 }
 
-:is(.cadenza-cloud,.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=waiting] .folia-grapheme-body{opacity:.8!important}
-:is(.cadenza-cloud,.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=passed] .folia-grapheme-body{opacity:1!important}
-.cadenza-cloud .folia-glow-word[data-state=passed]{opacity:.8}
+:is(.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=waiting] .folia-grapheme-body{opacity:.8!important}
+:is(.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=passed] .folia-grapheme-body{opacity:1!important}
 .partita-column.sounding .folia-glow-word[data-state=active]{scale:1.14}
 .tilt-composition .tilt-segment:nth-child(odd){align-self:flex-start}
 .tilt-composition .tilt-segment:nth-child(3){margin-left:16%}
@@ -5179,7 +5179,26 @@ audio.addEventListener('error',()=>updatePlayState(false));
 <script data-module="runtime/visualizer/cadenza/renderer.js">
 (() => {
   const F=Folia;
+  const smooth=value=>{const t=F.clamp(value);return t*t*(3-2*t);};
+
+  function coverInk(theme) {
+    const channels=[theme.primary,theme.accent,theme.secondary].find(color=>color&&Math.max(...color)-Math.min(...color)>=12);
+    if(!channels)return 'hsl(215 68% 74%)';
+    const [r,g,b]=channels.map(value=>value/255);
+    const low=Math.min(r,g,b),high=Math.max(r,g,b),chroma=high-low;
+    const hue=high===r?(g-b)/chroma:high===g?2+(b-r)/chroma:4+(r-g)/chroma;
+    const light=(high+low)/2;
+    const saturation=chroma/(1-Math.abs(2*light-1));
+    return `hsl(${Math.round((hue*60+360)%360)} ${Math.round(F.clamp(saturation,.65,.90)*100)}% 73%)`;
+  }
+
   class CadenzaVisualizer extends F.SingleLineRenderer {
+    tokens(line){
+      if(!line.words.length)return super.tokens(line);
+      const timed=line.words.filter(word=>word.text.trim());
+      return timed.length?timed:super.tokens(line);
+    }
+
     layout(line,state,words){
       const n=words.length,W=state.width*.88,H=state.height*.52;
       this.field={w:W,h:H};
@@ -5191,11 +5210,12 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.measure.font=`800 100px ${font}`;
       const widths=words.map(word=>this.measure.measureText(word.text).width/100);
       const spread=.86+(state.settings.spread??1)*.14;
-      const tilt=words.map(()=>(rnd()-.5)*8),depth=words.map(()=>rnd()),jit=words.map(()=>[rnd(),rnd()]);
+      const tilt=words.map(()=>(rnd()-.5)*5),depth=words.map(()=>rnd()),jit=words.map(()=>[rnd(),rnd()]);
+      this.emphasis=depth.map((value,i)=>value>.70||i===0);
       const place=k=>{
         const boxes=[],out=[];let bad=0;
         words.forEach((word,i)=>{
-          const fs=base*k*(.78+depth[i]*.5),width=widths[i]*fs;
+          const fs=base*k*(.76+depth[i]*.34+(this.emphasis[i]?.17:0)),width=widths[i]*fs;
           const angle=Math.abs(tilt[i])*Math.PI/180;
           // Leave clearance for the rotated glyphs and their entry/drift animation.
           const bw=(width+Math.sin(angle)*fs*1.25)*1.15+13;
@@ -5213,94 +5233,63 @@ audio.addEventListener('error',()=>updatePlayState(false));
             if(ov<bestOv){bestOv=ov;best={x,y};if(!ov)break}
           }
           if(bestOv>0)bad++;
-          boxes.push({x:best.x,y:best.y,w:bw,h:bh});out.push({x:best.x,y:best.y,fs,bw,width});
+          boxes.push({x:best.x,y:best.y,w:bw,h:bh});out.push({x:best.x,y:best.y,fs,bw});
         });
         return {out,bad};
       };
       let k=1,res=place(k);
       for(let t=0;t<14&&(res.bad||res.out.some(o=>o.bw>W));t++){k*=.89;res=place(k)}
       this.sizes=res.out.map(o=>o.fs);
-      this.widths=res.out.map(o=>o.width);
       return words.map((word,i)=>({x:res.out[i].x,y:res.out[i].y,margin:0,scale:1,rotation:tilt[i]}));
     }
+
     decorate(line,state){
       this.line.classList.add('cadenza-cloud');
       const {w,h}=this.field;
       this.line.style.width=w+'px';this.line.style.height=h+'px';
-      const dpr=this.dpr=Math.min(state.dpr||1,1.5),pad=this.pad={x:w*.14,y:h*.3};
-      this.cw=w+pad.x*2;this.ch=h+pad.y*2;
-      this.sky=F.el('canvas',{class:'cadenza-trace',width:Math.round(this.cw*dpr),height:Math.round(this.ch*dpr),'aria-hidden':'true'},this.line);
-      Object.assign(this.sky.style,{inset:'auto',left:-pad.x+'px',top:-pad.y+'px',width:this.cw+'px',height:this.ch+'px'});
-      let seed=7;for(const ch of line.text||'')seed=(seed*31+ch.charCodeAt(0))>>>0;
-      const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
-      const count=Math.max(22,Math.min(46,Math.round(this.cw*this.ch/13000)));
-      this.motes=Array.from({length:count},()=>{const z=rnd();return {x:rnd(),y:rnd(),z,r:z<.3?2.2+rnd()*5:z<.75?1+rnd()*1.6:.5+rnd()*.8,ph:rnd()*6.28,sp:.2+rnd()*.6,ink:rnd()<.22};});
-      this.words.forEach((word,i)=>{word.root.style.fontSize=this.sizes[i]+'px'});
+      const duration=Math.max(.001,line.end-line.start);
+      const timed=line.words.length&&this.words.some(({word})=>!word.lineTimed&&Number.isFinite(word.start));
+      const count=this.words.length;
+      this.onsets=this.words.map(({word},i)=>timed&&Number.isFinite(word.start)
+        ? F.clamp(word.start,line.start,line.end) : line.start+duration*.90*i/count);
+      // Some providers assign a single timestamp to multiple consecutive words.
+      for(let i=0;i<count;){
+        let end=i+1;
+        while(end<count&&this.onsets[end]<=this.onsets[i])end++;
+        const start=this.onsets[i],room=Math.min(.30,Math.max(0,(this.onsets[end]??line.end)-start));
+        for(let j=i+1;j<end;j++)this.onsets[j]=start+room*(j-i)/(end-i);
+        i=end;
+      }
+      const phase=F.hash(line.text)&1;
+      const weight=F.clamp(Number(state.playerUI.typography.weight)||650,400,730);
+      this.words.forEach(({root},i)=>{
+        root.style.fontSize=this.sizes[i]+'px';
+        root.style.fontWeight=this.emphasis[i]?Math.min(800,weight+100):Math.max(400,weight-110);
+        root.dataset.cadenzaInk=(i+phase)%2?'cover':'white';
+      });
     }
+
     animate(line,s){
       if(!line)return;
-      const c=this.sky.getContext('2d'),{w,h}=this.field,{x:px,y:py}=this.pad,dpr=this.dpr,cw=this.cw,ch=this.ch;
-      const p=F.lineFraction(s,line),beat=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
-      const rd=s.reduced,T=rd?0:s.lyricRuntime.time,tt=s.lyricRuntime.time,au=s.audio||{},bass=rd?0:au.bass||0,mid=rd?0:au.mid||0;
-      const age=Math.max(0,tt-line.start),sm=x=>{x=F.clamp(x);return x*x*(3-2*x)};
-      const out=rd?0:sm((p-.88)/.12),n=this.words.length;
-      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);c.lineCap='round';
-      // center halo: visual anchor of the scene
-      const hg=c.createRadialGradient(px+w/2,py+h/2,0,px+w/2,py+h/2,Math.min(w,h)*.8);
-      hg.addColorStop(0,F.rgb(ac,.1+bass*.06));hg.addColorStop(1,F.rgb(ac,0));c.fillStyle=hg;c.fillRect(0,0,cw,ch);
-      c.lineWidth=1;
-      for(let k=0;k<2;k++){
-        c.strokeStyle=F.rgb(k?fg:ac,.05+mid*.04);c.beginPath();
-        for(let j=0;j<=24;j++){const u=j/24,x=u*cw,y=ch*(.32+k*.36)+Math.sin(u*4+k*2+T*.2)*ch*.06*(1+bass*.6);j?c.lineTo(x,y):c.moveTo(x,y)}
-        c.stroke();
+      const time=s.lyricRuntime.time,reduced=s.reduced;
+      const lastStart=this.onsets.at(-1)??line.start;
+      const fadeDuration=Math.min(.48,Math.max(.05,(line.end-lastStart)*.60));
+      const fade=reduced?1:smooth((line.end-time)/fadeDuration);
+      F.writeVisualStyle(this.line.style,'--cadenza-cover',coverInk(s.theme));
+      for(let i=0;i<this.words.length;i++){
+        const {root}=this.words[i],start=this.onsets[i],next=this.onsets[i+1];
+        const age=time-start;
+        const interval=Math.max(.015,(next??line.end)-start);
+        const entry=reduced?1:smooth(age/Math.min(.26,interval*.58));
+        const settle=next===undefined?0:reduced?Number(time>=next):smooth((time-next)/.19);
+        const opacity=age<0?0:entry*fade*F.lerp(1,this.emphasis[i]?.80:.67,settle);
+        const phase=age<0?'waiting':next!==undefined&&time>=next?'held':'focus';
+        if(root.dataset.cadenzaPhase!==phase)root.dataset.cadenzaPhase=phase;
+        F.writeVisualStyle(root.style,'opacity',opacity.toFixed(3));
+        F.writeVisualStyle(root.style,'scale',F.lerp(.91,1,entry).toFixed(3));
+        F.writeVisualStyle(root.style,'filter',entry===1||age<0?'none':`blur(${((1-entry)*2.3).toFixed(2)}px)`);
+        F.writeVisualStyle(root.style,'--cloud-dy',`${((1-entry)*5).toFixed(2)}px`);
       }
-      for(const m of this.motes){
-        const par=.4+m.z*.9,fx=Math.sin(T*.11*m.sp+m.ph)*18*par+Math.cos(T*.07*m.sp+m.ph*2)*10;
-        const x=((m.x*cw+fx+T*3*m.sp*(1-m.z*.5))%cw+cw)%cw,y=m.y*ch+Math.cos(T*.13*m.sp+m.ph)*14*par-bass*10*(1-m.z)-out*24*(1-m.z);
-        const tw=.55+.45*Math.sin(T*.8*m.sp+m.ph),near=m.z<.3;
-        const alpha=(near?.06:m.z<.75?.16:.28)*(.6+tw*.4)*(1+mid*.5)*(1-out*.4),r=m.r*(1+bass*.35);
-        if(near){const g=c.createRadialGradient(x,y,0,x,y,r*2.4);g.addColorStop(0,F.rgb(m.ink?fg:ac,alpha*1.6));g.addColorStop(1,F.rgb(ac,0));c.fillStyle=g}
-        else c.fillStyle=F.rgb(m.ink?fg:ac,alpha);
-        c.beginPath();c.arc(x,y,near?r*2.4:r,0,7);c.fill();
-      }
-      const pts=this.words.map((word,i)=>{
-        const {x,y}=word.config,w0=word.word,ws=w0.start??line.start+(line.end-line.start)*i/n,we=w0.end??line.start+(line.end-line.start)*(i+1)/n;
-        const on=word.root.dataset.state==='active',done=word.root.dataset.state==='passed';
-        const entry=rd?1:sm(age/.8);
-        const gather=rd?0:1-sm((tt-(ws-1))/1),disp=rd?0:sm((tt-we)/4);
-        const t=rd?0:T*.5,par=.6+(this.sizes[i]/(Math.max(...this.sizes)||1))*.8;
-        const dx=rd?0:Math.sin(t+i*2.1)*2*par,dy=rd?0:Math.cos(t*.9+i*1.3)*3*par;
-        const g=Math.max(gather,1-entry);
-        const spread=.065*out-.10*(1-entry);
-        const gx=x*spread+dx,gy=y*spread-disp*3-(on?3:0)+dy;
-        word.root.style.setProperty('--cloud-dx',gx.toFixed(1)+'px');
-        word.root.style.setProperty('--cloud-dy',gy.toFixed(1)+'px');
-        word.root.style.scale=(.88+.12*(1-g)+(on?.05:0)-out*.05).toFixed(3);
-        word.root.style.opacity=done?String(Math.max(.18,.82-disp*.5-out*.25).toFixed(2)):'';
-        return {x:px+w/2+x+gx,y:py+h/2+y+gy,g,on,done,disp,i,fs:this.sizes[i]};
-      });
-      // faint reading path through words (only toward the active word)
-      pts.forEach((q,i)=>{
-        if(i){
-          const a=pts[i-1],mx=(a.x+q.x)/2,my=(a.y+q.y)/2,dx=q.x-a.x,dy=q.y-a.y,len=Math.hypot(dx,dy)||1,bend=(i%2?1:-1)*len*.2;
-          const qx=mx-dy/len*bend,qy=my+dx/len*bend,al=(q.on||a.on||a.done?1:.35)*(1-out*.7)*(1-q.disp*.6);
-          const gr=c.createLinearGradient(a.x,a.y,q.x,q.y);
-          gr.addColorStop(0,F.rgb(ac,0));gr.addColorStop(.5,F.rgb(fg,.2*al));gr.addColorStop(1,F.rgb(ac,0));
-          c.strokeStyle=gr;c.lineWidth=1;c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(qx,qy,q.x,q.y);c.stroke();
-        }
-        const word=this.words[q.i],bw=this.widths[q.i];
-        if(!q.on&&!q.done){
-          // unsung: soft particle outline near the center
-          c.fillStyle=F.rgb(fg,.22*(1-q.g*.4));
-          for(let k=0;k<7;k++){const u=k/6-.5,jy=Math.sin(k*2.7+q.i)*q.fs*.22;c.beginPath();c.arc(q.x+u*bw*1.2,q.y+jy,.9+(k%3)*.4,0,7);c.fill()}
-        }
-        if(q.on){
-          const r=Math.max(bw*1.1,q.fs*1.6),gl=c.createRadialGradient(q.x,q.y,0,q.x,q.y,r);
-          gl.addColorStop(0,F.rgb(ac,.2+beat*.08));gl.addColorStop(1,F.rgb(ac,0));c.fillStyle=gl;c.beginPath();c.arc(q.x,q.y,r,0,7);c.fill();
-          const k=word.word.lineTimed?p:word.wordProgress,a2=k*Math.PI*2-1.57;
-          c.strokeStyle=F.rgb(fg,.4);c.lineWidth=1.2;c.beginPath();c.ellipse(q.x,q.y,r*.8,r*.42,-.3,-1.57,a2);c.stroke();
-        }
-      });
     }
     fit(){}
   }
