@@ -43,7 +43,7 @@
 .cadenza-cloud .folia-glow-word[data-state=active]::before{display:none}
 .claddagh-dial{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
 .cadenza-trace{position:absolute;pointer-events:none;z-index:0}
-.cadenza-cloud .folia-glow-word{will-change:translate,scale;transition-property:opacity,filter}
+.cadenza-cloud .folia-glow-word{will-change:translate,scale;transition:opacity .4s,filter .18s ease}
 .claddagh-ring-line{will-change:transform,opacity,filter;transform-origin:50% 50%}
 .claddagh-ring-line.current .folia-glow-word{filter:none}
 @media (prefers-reduced-motion:reduce){.cadenza-cloud .folia-glow-word{will-change:auto}.claddagh-ring-line{will-change:auto;filter:none!important}}
@@ -94,7 +94,8 @@
 .tilt-composition .tilt-segment.secondary{font-size:.87em}
 .tilt-composition[data-scheme=default] .secondary{color:var(--lyric-on-block)}
 .tilt-composition .tilt-segment:not(:has(.folia-glow-word[data-state=active]))::before{filter:saturate(.8)}
-.tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting],.cadenza-cloud .folia-glow-word[data-state=waiting]{opacity:.7!important;filter:none!important}
+.tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting]{opacity:.7!important;filter:none!important}
+.cadenza-cloud .folia-glow-word[data-state=waiting]{opacity:.46!important;filter:blur(1.3px)!important}
 .still-reading-stage{top:5%;height:72%;gap:1.1em;letter-spacing:.045em;background:none}
 .still-reading-stage .still-current{position:relative;color:var(--lyric-fg);font-size:1.06em;letter-spacing:.09em;line-height:1.45;max-width:19em}
 .still-current[data-long=true]{font-size:.74em}
