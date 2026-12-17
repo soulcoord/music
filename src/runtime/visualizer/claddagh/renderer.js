@@ -31,20 +31,20 @@
       if(this.dial.width!==Math.round(w*dpr)||this.dial.height!==Math.round(h*dpr)){
         this.dial.width=Math.round(w*dpr);this.dial.height=Math.round(h*dpr);
       }
-      const c=this.dial.getContext('2d'),pulse=F.stagePulse(state);
+      const c=this.dial.getContext('2d'),pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
       c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
       c.save();c.translate(cx,cy);c.rotate(-.15);
       for(let i=0;i<3;i++){
         const radius=1-i*.103;
-        c.strokeStyle=['#efb5809c','#f3dbb340','#ffc5a629'][i];
+        c.strokeStyle=[F.rgb(ac,.55),F.rgb(ac,.25),F.rgb(ac,.16)][i];
         c.beginPath();c.ellipse(0,0,rx*radius,ry*radius,0,0,7);c.stroke();
       }
       const phase=F.lineFraction(state,state.lines[focus])*Math.PI*2;
       for(let i=0;i<84;i++){
         const a=i*Math.PI/42-this.angle;
-        c.fillStyle=i%7?'#fff2d252':'#ffe4aa';c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),i%7?1:2.6,0,7);c.fill();
+        c.fillStyle=i%7?F.rgb(fg,.32):F.rgb(ac,.95);c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),i%7?1:2.6,0,7);c.fill();
       }
-      c.strokeStyle='#ffe1a5';c.lineWidth=2;c.shadowColor='#ffb95b';c.shadowBlur=14;
+      c.strokeStyle=F.rgb(ac,.95);c.fillStyle=F.rgb(fg,.95);c.lineWidth=2;c.shadowColor=F.rgb(ac,.4);c.shadowBlur=4;
       c.beginPath();c.ellipse(0,0,rx,ry,0,phase-.62,phase);c.stroke();
       c.beginPath();c.arc(rx*Math.cos(phase),ry*Math.sin(phase),4+pulse*3,0,7);c.fill();c.restore();
       Object.assign(this.orbit.style, { width: rx * 2 + 'px', height: ry * 2 + 'px', left: cx - rx + 'px', top: cy - ry + 'px' });

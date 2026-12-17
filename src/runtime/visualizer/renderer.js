@@ -52,9 +52,9 @@
       const runtime = state.lyricRuntime, line = runtime.activeLine || runtime.renderLine || null;
       const index = line ? (runtime.activeLineIndex >= 0 ? runtime.activeLineIndex : runtime.visualLineIndex) : -1;
       const key = this.compositionKey(line, index, state), hints = F.renderHints(line);
-      const seek = this.lastTime != null && Math.abs(runtime.time - this.lastTime) > Math.max(.5, (state.dt || .016) * 4);
+      const seek = state.seek || (this.lastTime != null && Math.abs(runtime.time - this.lastTime) > .8);
       this.lastTime = runtime.time; this.root.hidden = !state.playerUI.showText;
-      if (seek) this.presence.clear();
+      if (seek) this.presence.clearInactive();
       if (key !== this.key || !this.presence.current) {
         this.key = key;
         let slot;
@@ -62,14 +62,13 @@
         else slot = this.prepareSlot(line, index, state);
         slot.host.style.visibility = ''; slot.view.line?.classList.add('current');
         if (slot.view.line && !state.preview) slot.view.line.id = 'foliaActiveLine';
-        this.presence.activate(slot, state.now, hints, state.reduced || seek);
+        this.presence.activate(slot, state.now, hints, state.reduced || seek, runtime.time);
       }
       const current = this.presence.current;
       if (current) current.view.updateLeaf(this.slotState(current, state), { seek });
-      for (const old of this.presence.outgoing) old.view.updateLeaf(this.slotState(old, state), { outgoing: true });
-      this.presence.tick(state.now, state.reduced);
+      this.presence.tick(state.now, state.reduced || seek);
       const upcoming = runtime.upcomingLine;
-      if (F.shouldPreheatLine(upcoming, runtime.time)) {
+      if (!seek && F.shouldPreheatLine(upcoming, runtime.time)) {
         const upcomingIndex = runtime.upcomingLineIndex ?? state.lines.indexOf(upcoming), preparedKey = this.compositionKey(upcoming, upcomingIndex, state);
         if (this.presence.prepared?.key !== preparedKey) {
           if (this.presence.prepared) this.presence.remove(this.presence.prepared);
@@ -100,19 +99,19 @@
       }
       const scale = settings.typography.lyricScale * (state.settings.lyricScale || 1);
       const fontSize = Math.min(72, Math.max(36, state.width * .06)) * scale;
-      this.root.style.setProperty('--main-font-size', fontSize + 'px');
-      this.root.style.setProperty('--lyric-font', F.lyricFonts[settings.typography.font] || F.lyricFonts.system);
-      this.root.style.setProperty('--lyric-weight', settings.typography.weight);
+      F.writeVisualStyle(this.root.style, '--main-font-size', fontSize + 'px');
+      F.writeVisualStyle(this.root.style, '--lyric-font', F.lyricFonts[settings.typography.font] || F.lyricFonts.system);
+      F.writeVisualStyle(this.root.style, '--lyric-weight', String(settings.typography.weight));
       this.root.dataset.intensity = settings.animationIntensity;
       this.root.classList.toggle('motion-paused', state.paused || state.reduced);
       this.root.classList.toggle('motion-reduced', state.reduced);
-      this.root.style.setProperty('--breathing-amount', state.reduced ? 0 : state.settings.breathing ?? 1);
-      const hints = F.renderHints(line), choreography = state.mode==='classic';
-      for (const word of this.words) word.update(state.lyricRuntime.time, { ...hints, choreography, reduced: state.reduced,
-        intensity: settings.animationIntensity, dt: state.dt || .016, seek: phase.seek, preparing: phase.preparing, spatial: state.mode === 'cadenza' });
+      F.writeVisualStyle(this.root.style, '--breathing-amount', String(state.reduced ? 0 : state.settings.breathing ?? 1));
+      const profile = { ...F.renderHints(line), choreography: state.mode === 'classic', reduced: state.reduced,
+        intensity: settings.animationIntensity, dt: state.dt || .016, seek: phase.seek, preparing: phase.preparing };
+      for (const word of this.words) word.update(state.lyricRuntime.time, profile);
       if(line&&this.animate){
         const pulse=F.stagePulse(state);
-        this.line.style.setProperty('--pulse',pulse.toFixed(2));
+        F.writeVisualStyle(this.line.style,'--pulse',pulse.toFixed(2));
         this.animate(line,state);
       }else this.animate?.(line,state);
       this.fit(state, fontSize);
@@ -134,18 +133,35 @@
     dispose() { this.presence?.clear(); this.root.replaceChildren(); this.words = []; this.nodes = []; }
   }
   class VisualizerRenderer {
-    constructor(root) { this.root = root; this.mode = null; this.view = null; }
+    constructor(root) {
+      this.root = root;
+      this.mode = this.layer = this.view = null;
+      this.crossfade = new F.VisualizerCrossfade();
+      this.nodes = [];
+    }
     update(state) {
       const definition = F.visualizers.get(state.mode);
       if (definition !== this.mode) {
-        this.view?.dispose(); this.root.removeAttribute('style'); this.root.hidden = false;
-        this.mode = definition; this.view = new definition.Renderer(this.root);
+        this.crossfade.finish();
+        const previous = this.layer;
+        const host = F.el('div', {}, this.root);
+        Object.assign(host.style, { position: 'absolute', inset: '0', transformStyle: 'preserve-3d', transition: 'none' });
+        this.mode = definition;
+        this.view = new definition.Renderer(host);
+        this.layer = { view: this.view, host };
+        this.crossfade.start(previous, this.layer, state);
       }
       this.view.update(state);
+      this.crossfade.tick(state);
       this.key = this.view.key; this.nodes = this.view.nodes;
     }
-    invalidate() { if (this.view) { this.view.key = ''; this.view.fitKey = ''; } }
-    dispose() { this.view?.dispose(); }
+    invalidate() { if (this.view) { this.view.key = ''; this.view.fitKey = ''; } this.crossfade.finish(); }
+    dispose() {
+      this.crossfade.finish();
+      this.crossfade.release(this.layer);
+      this.mode = this.layer = this.view = null;
+      this.nodes = [];
+    }
   }
   F.lyricFonts = { system: 'Inter, "Noto Sans TC", system-ui, sans-serif', serif: 'Georgia, "Noto Serif TC", serif', mono: 'Consolas, "Noto Sans TC", monospace' };
   F.SingleLineRenderer = SingleLineRenderer; F.VisualizerRenderer = VisualizerRenderer;

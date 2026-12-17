@@ -17,11 +17,16 @@
     });
     const result = { chars, windows, timing: word.lineTimed ? 'line' : 'word-window' }; cache.set(word, result); return result;
   };
+  const waiting = Object.freeze({ progress: 0, glow: 0, body: .28 });
+  const settled = Object.freeze({ progress: 1, glow: 0, body: .62 });
   F.graphemeGlow = (window, time) => {
+    if (!window || time < window.start) return waiting;
     const duration = Math.max(.035, window.end - window.start), progress = F.clamp((time - window.start) / duration);
     const age = time - window.start;
     const attack = Math.max(.015, Math.min(.07, duration * .25));
-    const peak = age < 0 ? 0 : age < attack ? Math.sin(age / attack * Math.PI / 2) : Math.exp(-(age - attack) / Math.max(.12, duration * .8));
-    return { progress, glow: peak, body: time < window.start ? .28 : .62 + peak * .38 };
+    const decay = Math.max(.12, duration * .8);
+    if (age >= attack + decay * 6) return settled;
+    const peak = age < attack ? Math.sin(age / attack * Math.PI / 2) : Math.exp(-(age - attack) / decay);
+    return { progress, glow: peak, body: .62 + peak * .38 };
   };
 })();

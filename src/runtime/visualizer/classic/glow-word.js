@@ -1,5 +1,7 @@
 (() => {
-  const F = Folia;
+  const F = Folia, write = F.writeVisualStyle;
+  const opacity = value => String(Math.round(value * 100) / 100);
+  const reveal = { waiting: { progress: 0, glow: 0, body: .28 }, active: { progress: 1, glow: 1, body: 1 }, passed: { progress: 1, glow: 0, body: 1 } };
   class GlowWord {
     constructor(word, parent, layout = {}) {
       this.word = word;
@@ -25,16 +27,22 @@
       const state = F.resolveWordState(this.word, time, profile);
       if (this.root.dataset.state !== state) this.root.dataset.state = state;
       const progress = F.clamp((time - this.word.start) / Math.max(.001, this.word.end - this.word.start));
-      this.wordProgress = progress; this.root.style.setProperty('--word-progress', progress.toFixed(4));
+      this.wordProgress = progress; write(this.root.style, '--word-progress', opacity(progress));
       for (let i = 0; i < this.preparedGlow.windows.length; i++) {
-        const sample = profile.wordRevealMode === 'instant' ? {progress:state==='waiting'?0:1,glow:state==='active'?1:0,body:state==='waiting'?.28:1} : F.graphemeGlow(this.preparedGlow.windows[i], time);
+        const sample = profile.wordRevealMode === 'instant' ? (reveal[state] || reveal.active) : F.graphemeGlow(this.preparedGlow.windows[i], time);
         this.graphemeProgress[i] = sample.progress;
-        this.glyphGlows[i].style.opacity = profile.reduced ? '0' : sample.glow.toFixed(3);
-        this.glyphBodies[i].style.opacity = sample.body.toFixed(3);
+        write(this.glyphGlows[i].style, 'opacity', profile.reduced ? '0' : opacity(sample.glow));
+        write(this.glyphBodies[i].style, 'opacity', opacity(sample.body));
       }
-      this.glow.style.opacity = profile.reduced ? '0' : '1';
+      write(this.glow.style, 'opacity', profile.reduced ? '0' : '1');
+      write(this.root.style, 'transition', profile.choreography || profile.seek || profile.preparing || profile.reduced ? 'none' : '');
       if (!profile.choreography) return;
-      this.root.classList.add('choreographed-word');
+      if (!this.choreographed) {
+        this.root.classList.add('choreographed-word');
+        this.root.style.scale = '1';
+        this.root.style.translate = '0px 0px';
+        this.choreographed = true;
+      }
       const dt = profile.preparing ? 0 : profile.dt ?? .016, instant = profile.reduced || profile.seek || profile.wordRevealMode === 'instant';
       const waiting = state === 'waiting', passed = state === 'passed';
       const strength = profile.intensity === 'calm' ? .55 : profile.intensity === 'chaotic' ? 1.25 : 1;
@@ -50,10 +58,13 @@
       this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .6 : .045)));
       this.blur = instant || profile.preparing ? targetBlur : F.lerp(this.blur, targetBlur, 1 - Math.exp(-dt / .14));
       const config = this.config, motion = this.motion;
-      this.root.style.transform = `translate3d(${(config.x || 0) + motion.x.value}px,${(config.y || 0) + motion.y.value}px,${config.z || 0}px) rotate(${(config.rotation || 0) + motion.rotation.value}deg) scale(${(config.scale || 1) * motion.scale.value})`;
-      this.root.style.opacity = String(this.opacity); this.root.style.scale = '1';
-      if (!profile.spatial) this.root.style.translate = '0px 0px';
-      this.root.style.filter = this.blur < .02 ? 'none' : `blur(${this.blur.toFixed(2)}px)`;
+      const x = ((config.x || 0) + motion.x.value).toFixed(1), y = ((config.y || 0) + motion.y.value).toFixed(1);
+      const rotation = ((config.rotation || 0) + motion.rotation.value).toFixed(1), scale = ((config.scale || 1) * motion.scale.value).toFixed(3);
+      const transform = profile.reduced ? 'none' : `translate3d(${x}px,${y}px,${config.z || 0}px) rotate(${rotation}deg) scale(${scale})`;
+      const blur = profile.reduced || this.blur < .05 ? 'none' : `blur(${this.blur.toFixed(1)}px)`;
+      if (transform !== this.transform) { this.root.style.transform = transform; this.transform = transform; }
+      if (blur !== this.filter) { this.root.style.filter = blur; this.filter = blur; }
+      write(this.root.style, 'opacity', opacity(this.opacity));
     }
   }
   F.GlowWord = GlowWord;

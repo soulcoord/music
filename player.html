@@ -703,62 +703,104 @@ body[data-main-space=home] .toast-container{bottom:auto;top:22px;right:20px;left
 body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 @media(max-width:760px){body[data-main-space=home] .toast-container{top:60px;right:12px;max-width:90vw}}
 
-/* Layout belongs to the lyric stage, including previews. */
-.folia-main-lyrics:is([data-style=classic],[data-style=cadenza],[data-style=partita],[data-style=tilt]){top:6%}
+/* ===== Lyric design tokens (derived from cover/theme colours, with safe fallbacks) ===== */
+:root,.folia-lyrics,.style-preview-stage{
+ --lyric-accent:rgb(var(--theme-accent,176 198 210));
+ --lyric-accent-soft:rgb(var(--theme-accent,176 198 210)/.42);
+ --lyric-accent-line:rgb(var(--theme-accent,176 198 210)/.78);
+ --lyric-fg:rgb(var(--theme-lyricActive,244 245 240));
+ --lyric-fg-dim:rgb(var(--theme-lyricActive,244 245 240)/.82);
+ --lyric-fg-muted:rgb(var(--theme-lyricActive,244 245 240)/.62);
+ --lyric-scrim:rgb(var(--theme-canvas,9 13 18)/.38);
+ --lyric-halo:0 1px 2px rgb(var(--theme-canvas,9 13 18)/.38);
+ --lyric-on-block:#f7f5ef;
+ --lyric-voice-a:rgb(var(--theme-accent,176 198 210));
+ --lyric-voice-b:color-mix(in srgb,rgb(var(--theme-secondary,169 168 152)) 55%,#e8b6a8);
+ --lyric-font-display:var(--lyric-font,var(--font-main,Inter,'Noto Sans TC',sans-serif));
+ --lyric-font-serif:Georgia,'Noto Serif TC','PMingLiU',serif;
+ --lyric-font-sans:var(--font-main,Inter,'Noto Sans TC',sans-serif);
+ --lyric-top:6%;
+}
+@supports (color:oklch(from red l c h)){
+ :root,.folia-lyrics,.style-preview-stage{--lyric-voice-b:oklch(from rgb(var(--theme-accent,176 198 210)) clamp(.7,l,.86) calc(c*.9) calc(h + 150))}
+}
+/* bright cover: lyrics turn dark, so the halo must be light and the tokens follow */
+.folia-scene[data-contrast=dark] .folia-lyrics{
+ --lyric-fg:rgb(var(--theme-canvas,9 13 18));
+ --lyric-fg-dim:rgb(var(--theme-canvas,9 13 18)/.84);
+ --lyric-fg-muted:rgb(var(--theme-canvas,9 13 18)/.66);
+ --lyric-accent:color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 70%,#10131a);
+ --lyric-accent-soft:color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 60%,transparent);
+ --lyric-scrim:rgb(var(--theme-foreground,244 245 240)/.4);
+ --lyric-halo:0 0 .5em rgb(var(--theme-foreground,244 245 240)/.45);
+}
+
+/* ===== Layout ===== */
+.folia-main-lyrics:is([data-style=classic],[data-style=cadenza],[data-style=partita],[data-style=tilt],[data-style=still],[data-style=letter]){top:var(--lyric-top)}
+.folia-lyrics .folia-active-line,.folia-lyrics .folia-glow-word[data-state=active]{text-shadow:var(--lyric-halo)}
 .classic-ribbon,.style-preview-stage .classic-ribbon{position:absolute;inset:auto auto -1.17em 50%;translate:-50%;width:min(105%,13em);height:1.3em;pointer-events:none}
-.classic-breathing .folia-glow-word[data-state=active] .folia-word-body{color:#fff6d9;text-shadow:0 0 calc(8px + 22px * var(--pulse)) #ffb97faa!important}
-.classic-breathing .folia-glow-word[data-state=passed]{color:#e6ddff}
-.classic-breathing .folia-glow-word[data-state=active]::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.045em;background:linear-gradient(90deg,transparent,#ffdfa2,transparent);transform:scaleX(var(--word-progress));transform-origin:left}
+.classic-breathing .folia-glow-word[data-state=active] .folia-word-body{color:var(--lyric-fg);font-weight:800;text-shadow:0 0 calc(2px + 5px * var(--pulse)) var(--lyric-accent-soft)!important}
+.classic-breathing .folia-glow-word[data-state=passed]{color:var(--lyric-fg-dim)}
+.classic-breathing .folia-glow-word[data-state=active]::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.045em;background:linear-gradient(90deg,transparent,var(--lyric-accent-line),transparent);transform:scaleX(var(--word-progress));transform-origin:left}
 .cadenza-cloud{max-width:none}
-.cadenza-cloud .folia-glow-word{max-width:none;white-space:pre;z-index:1}
-.cadenza-cloud .folia-glow-word[data-state=active]{color:#fff0bb;text-shadow:0 0 22px #ffb35d}
+.cadenza-cloud .folia-glow-word{max-width:none;white-space:pre;z-index:1;color:var(--lyric-fg-dim);line-height:1.25}
+.cadenza-cloud .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo),0 0 6px var(--lyric-accent-soft)}
 .cadenza-cloud .folia-glow-word[data-state=active]::before{display:none}
 .cadenza-trace,.claddagh-dial{position:absolute;inset:0;height:100%;width:100%}
-.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:#d6a0ff50}
-.claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,#f8d09388,transparent)}
-.claddagh-ring-line.current{color:#ffe9c3;text-shadow:0 0 20px #dc884888;z-index:2}
-.claddagh-ring-line:not(.current) .folia-glow-word{opacity:1;filter:none}
+.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft)}
+.claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,var(--lyric-accent-soft),transparent)}
+.claddagh-ring-line{color:var(--lyric-fg-muted)}
+.claddagh-ring-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo);z-index:2}
+.claddagh-ring-line:not(.current) .folia-glow-word{opacity:.78;filter:none}
 .claddagh-ring-line:not(.current) .folia-grapheme-body{opacity:1!important}
-.folia-main-lyrics[data-style=cappella]{height:76%;top:4%}
-.cappella-conversation{gap:clamp(24px,4vh,48px)}
-.cappella-conversation .cappella-bubble{--voice:#91f9df;align-self:flex-start;margin:0 0 0 60px;padding:.58em .85em .78em;background:linear-gradient(120deg,#185052df,#103235ed);border:1px solid #afffef65;border-bottom-left-radius:4px;color:#e4fff9}
-.cappella-conversation .cappella-bubble[data-role=right]{--voice:#ffb7ce;align-self:flex-end;margin:0 60px 0 0;background:linear-gradient(125deg,#55273de8,#823d5aea);border-color:#ffccdf80;border-radius:var(--bubble-radius) var(--bubble-radius) 4px var(--bubble-radius)}
-.cappella-conversation .cappella-bubble[data-role=duet]{align-self:center;margin:0;background:linear-gradient(120deg,#276561,#743650)}
-.cappella-avatar{top:50%;translate:0 -50%;outline:2px solid var(--voice);outline-offset:4px;box-shadow:0 0 calc(10px + var(--pulse)*28px) color-mix(in srgb,var(--voice) 50%,transparent)}
-.cappella-speaker{color:var(--voice);font:bold 12px monospace;opacity:1;top:-22px}
-.voice-meter{position:absolute;left:8%;bottom:5px;width:84%;height:18px;display:flex;align-items:center;justify-content:center;gap:4px}
-.voice-meter i{height:100%;width:3px;background:var(--voice);border-radius:3px}
-.cappella-history{padding:10px 20px;opacity:.55;align-self:flex-start;font-size:clamp(14px,1.6vw,22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cappella-history[data-role=right]{background:#ff94bf24}
-.cappella-history[data-role=duet]{align-self:center}
-.cappella-history:first-child{opacity:.32}
+.folia-main-lyrics[data-style=cappella]{height:76%;top:var(--lyric-top)}
+.cappella-conversation{gap:clamp(20px,3.6vh,40px)}
+.cappella-conversation .cappella-bubble{--voice:var(--lyric-voice-a);--shift:0px;align-self:flex-start;margin:0 0 0 60px;translate:var(--shift) 0;padding:.58em .85em .78em;background:linear-gradient(120deg,color-mix(in srgb,var(--voice) 22%,rgb(var(--theme-surface,24 31 39)/.92)),color-mix(in srgb,var(--voice) 12%,rgb(var(--theme-surface,24 31 39)/.94)));border:1px solid color-mix(in srgb,var(--voice) 38%,transparent);border-bottom-left-radius:4px;color:var(--lyric-on-block);text-shadow:none;animation:cappella-in-left .46s var(--ease-panel,cubic-bezier(.22,.68,.2,1)) both}
+.cappella-conversation .cappella-bubble[data-role=right]{--voice:var(--lyric-voice-b);--shift:-14px;align-self:flex-end;margin:0 60px 0 0;border-radius:var(--bubble-radius) var(--bubble-radius) 4px var(--bubble-radius);animation-name:cappella-in-right}
+.cappella-conversation .cappella-bubble[data-role=duet]{--voice:color-mix(in srgb,var(--lyric-voice-a) 50%,var(--lyric-voice-b));--shift:0px;align-self:center;margin:0;border-radius:var(--bubble-radius);background:linear-gradient(120deg,color-mix(in srgb,var(--lyric-voice-a) 18%,rgb(var(--theme-surface,24 31 39)/.94)),color-mix(in srgb,var(--lyric-voice-b) 18%,rgb(var(--theme-surface,24 31 39)/.94)));animation-name:cappella-in-duet}
+.cappella-conversation .cappella-bubble .folia-glow-word{color:var(--lyric-on-block)}
+@keyframes cappella-in-left{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes cappella-in-right{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes cappella-in-duet{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.cappella-avatar{top:50%;translate:0 -50%;outline:2px solid var(--voice);outline-offset:3px;box-shadow:0 0 calc(2px + var(--pulse,0)*6px) color-mix(in srgb,var(--voice) 35%,transparent)}
+.cappella-speaker{color:color-mix(in srgb,var(--voice) 55%,var(--lyric-on-block));font:600 12px/1 var(--lyric-font-sans);letter-spacing:.06em;opacity:.95;top:-22px;left:0;text-shadow:none}
+.cappella-bubble[data-role=right] .cappella-speaker{left:auto;right:0}
+.voice-meter{position:absolute;left:8%;bottom:5px;width:84%;height:14px;display:flex;align-items:center;justify-content:center;gap:5px;opacity:.7}
+.cappella-bubble[data-role=right] .voice-meter{flex-direction:row-reverse}
+.voice-meter i{height:100%;width:2px;background:var(--voice);border-radius:2px}
+.cappella-history{padding:10px 20px;opacity:.78;align-self:flex-start;color:var(--lyric-fg-dim);background:rgb(var(--theme-foreground,244 245 240)/.07);border-radius:18px 18px 18px 4px;font-size:clamp(14px,1.6vw,22px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:none}
+.cappella-history[data-role=right]{align-self:flex-end;margin-left:0;margin-right:55px;border-radius:18px 18px 4px 18px;background:rgb(var(--theme-secondary,169 168 152)/.12)}
+.cappella-history[data-role=duet]{align-self:center;margin:0;border-radius:18px}
+.cappella-history:first-child{opacity:.55}
+.folia-scene[data-contrast=dark] .cappella-history{color:var(--lyric-fg);background:rgb(var(--theme-foreground,244 245 240)/.5)}
 .monet-print{position:absolute;right:6%;width:min(var(--portrait-width),45%);height:69%;top:23%;display:flex;gap:1.4%;z-index:-1;transform:rotate(-4deg)}
-.monet-print canvas,.style-preview-stage .monet-print canvas{position:relative;width:32.4%;height:100%;min-width:0;object-fit:fill;box-shadow:0 16px 40px #0005;translate:0 var(--travel)}
+.monet-print canvas,.style-preview-stage .monet-print canvas{position:relative;width:32.4%;height:100%;min-width:0;object-fit:fill;box-shadow:0 12px 32px rgb(0 0 0/.3);translate:0 var(--travel)}
 .monet-print canvas:nth-child(2){translate:0 calc(-9% - var(--travel))}
 .monet-print canvas:last-child{translate:0 calc(5% + var(--travel))}
-.monet-heading{top:10%;padding-bottom:10px;border-bottom:1px solid #fff4}
-.monet-rail{left:7%;width:39%;font-family:Georgia,"PMingLiU",serif;line-height:1.4}
-.monet-rail::after{content:"";position:absolute;left:0;bottom:-.42em;width:90%;height:.105em;clip-path:polygon(0 25%,92% 0,87% 36%,100% 70%,9% 100%);background:linear-gradient(90deg,#ffcf9d var(--painted),#ffcf9d21 0)}
-.monet-decoration{opacity:.8;color:#ffddba}
+.monet-heading{top:10%;padding-bottom:10px;border-bottom:1px solid var(--lyric-accent-soft);color:var(--lyric-fg-dim);font-family:var(--lyric-font-sans);letter-spacing:.12em}
+.monet-rail{left:7%;width:39%;font-family:var(--lyric-font-serif);line-height:1.5;color:var(--lyric-fg);text-shadow:var(--lyric-halo)}
+.monet-rail::after{content:"";position:absolute;left:0;bottom:-.42em;width:90%;height:.105em;clip-path:polygon(0 25%,92% 0,87% 36%,100% 70%,9% 100%);background:linear-gradient(90deg,var(--lyric-accent) var(--painted),color-mix(in srgb,var(--lyric-accent) 14%,transparent) 0)}
+.monet-decoration{opacity:.7;color:var(--lyric-accent)}
 .partita-score{gap:.9em;flex-wrap:nowrap}
-.partita-score .partita-column:nth-child(n){position:relative;margin-top:var(--step);padding:.3em .06em .5em;border-inline:1px solid #fbdda74a;color:#fff5dd}
-.partita-column.sounding{background:linear-gradient(0deg,#ffc98600,#ffc98628,#ffc98600);border-color:#ffdc92ab}
-.partita-column.sounding .folia-glow-word[data-state=active]{color:#ffe0a1}
-.score-note{position:absolute;right:-.055em;top:var(--note);width:.11em;aspect-ratio:1;background:#ffda95;transform:translateY(-50%) rotate(45deg);box-shadow:0 0 12px #ffc25d}
-.partita-column::before{content:"";width:.18em;height:.18em;border:1px solid #ffda95;position:absolute;top:-.44em;transform:rotate(45deg)}
+.partita-score .partita-column:nth-child(n){position:relative;margin-top:var(--step);padding:.3em .06em .5em;border-inline:1px solid var(--lyric-accent-soft);color:var(--lyric-fg-dim)}
+.partita-column.sounding{background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--lyric-accent) 16%,transparent),transparent);border-color:var(--lyric-accent-line)}
+.partita-column.sounding .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800}
+.score-note{position:absolute;right:-.055em;top:var(--note);width:.11em;aspect-ratio:1;background:var(--lyric-accent);transform:translateY(-50%) rotate(45deg)}
+.partita-column::before{content:"";width:.18em;height:.18em;border:1px solid var(--lyric-accent-line);position:absolute;top:-.44em;transform:rotate(45deg)}
 .tilt-composition{max-width:min(82%,14em);gap:.18em;line-height:1.27;font-weight:900}
-.tilt-composition .tilt-segment{isolation:isolate;position:relative;padding:.15em .46em;color:inherit;text-shadow:3px 4px 0 #130d28;letter-spacing:.04em}
-.tilt-composition .tilt-segment::before{content:"";position:absolute;inset:0;z-index:-1;transform:skew(-14deg);background:linear-gradient(90deg,#e03061 var(--sweep),#652246 0);box-shadow:-.1em .1em #ff9760,-.18em .18em #201637}
-.tilt-composition .tilt-segment.secondary::before{background:linear-gradient(90deg,#3521a0 var(--sweep),#281b63 0);box-shadow:.1em .1em #6bf7eb,.18em .18em #181122}
+.tilt-composition .tilt-segment{isolation:isolate;position:relative;padding:.15em .46em;color:var(--lyric-on-block);text-shadow:none;letter-spacing:.04em}
+.tilt-composition .tilt-segment::before{content:"";position:absolute;inset:0;z-index:-1;transform:skew(-14deg);background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 68%,#0d0f14) var(--sweep),color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 30%,#0d0f14) 0);box-shadow:-.1em .1em color-mix(in srgb,var(--lyric-accent) 70%,transparent)}
+.tilt-composition .tilt-segment.secondary::before{background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--theme-secondary,169 168 152)) 62%,#0d0f14) var(--sweep),color-mix(in srgb,rgb(var(--theme-secondary,169 168 152)) 28%,#0d0f14) 0);box-shadow:.1em .1em color-mix(in srgb,var(--lyric-voice-b) 60%,transparent)}
 .tilt-composition .tilt-segment.secondary{font-size:.87em}
-.tilt-composition[data-scheme=default] .secondary{color:#a4fffa}
-.tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting],.cadenza-cloud .folia-glow-word[data-state=waiting]{opacity:.56!important;filter:none!important}
+.tilt-composition[data-scheme=default] .secondary{color:var(--lyric-on-block)}
+.tilt-composition .tilt-segment:not(:has(.folia-glow-word[data-state=active]))::before{filter:saturate(.8)}
+.tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting],.cadenza-cloud .folia-glow-word[data-state=waiting]{opacity:.7!important;filter:none!important}
 .still-reading-stage{top:5%;height:72%;gap:1.1em;letter-spacing:.045em;background:none}
-.still-reading-stage .still-current{position:relative;color:#fff3d8;font-size:1.06em;letter-spacing:.09em;line-height:1.45;max-width:19em}
+.still-reading-stage .still-current{position:relative;color:var(--lyric-fg);font-size:1.06em;letter-spacing:.09em;line-height:1.45;max-width:19em}
 .still-current[data-long=true]{font-size:.74em}
-.still-current[data-verse]::before{content:attr(data-verse);position:absolute;bottom:calc(100% + .9em);left:50%;translate:-50%;white-space:nowrap;font:500 11px monospace;letter-spacing:.21em;color:#e9bc89}
-.still-current[data-verse]::after{content:"◆";display:block;position:absolute;left:50%;translate:-50%;top:calc(100% + 1.25em);width:16em;font:10px Georgia;color:#ebc693;background:linear-gradient(90deg,transparent,#ebc69399 39%,transparent 40% 60%,#ebc69399 61%,transparent) center/100% 1px no-repeat}
-.still-context{opacity:.48;font-size:.51em;max-width:96%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.still-current[data-verse]::before{content:attr(data-verse);position:absolute;bottom:calc(100% + .9em);left:50%;translate:-50%;white-space:nowrap;font:500 11px var(--lyric-font-sans);letter-spacing:.21em;color:var(--lyric-fg-muted)}
+.still-current[data-verse]::after{content:"◆";display:block;position:absolute;left:50%;translate:-50%;top:calc(100% + 1.25em);width:16em;font:10px var(--lyric-font-serif);color:var(--lyric-accent);background:linear-gradient(90deg,transparent,var(--lyric-accent-soft) 39%,transparent 40% 60%,var(--lyric-accent-soft) 61%,transparent) center/100% 1px no-repeat}
+.still-context{opacity:.68;color:var(--lyric-fg-muted);font-size:.51em;max-width:96%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:700px){
  .folia-main-lyrics[data-style=monet]{height:77%}
  .monet-print{width:62%;height:42%;top:19%;right:19%}
@@ -788,9 +830,13 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 @media(max-width:700px){.classic-breathing .folia-glow-word{margin-right:.14em}.classic-breathing{row-gap:.25em}}
 
 .pendolo-rail{top:17%;height:56%}
-.pendolo-rail-line.current{color:#fff0ce}
-.pendolo-rail-line.current::after{content:"";position:absolute;bottom:2px;left:0;height:1px;width:70%;background:linear-gradient(90deg,#ffdb95,transparent)}
-@media(max-width:700px){.pendolo-rail{left:7%;right:7%;top:40%;height:32%}.pendolo-rail-line{text-align:center}.pendolo-rail-line.current::after{left:15%;background:linear-gradient(90deg,transparent,#ffdb95,transparent)}}
+.pendolo-rail-line{color:var(--lyric-fg-muted)}
+.pendolo-rail-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo)}
+.pendolo-rail-line.current::after{content:"";position:absolute;bottom:2px;left:0;height:1px;width:70%;background:linear-gradient(90deg,var(--lyric-accent-line),transparent)}
+@media(max-width:700px){.pendolo-rail{left:7%;right:7%;top:40%;height:32%}.pendolo-rail-line{text-align:center}.pendolo-rail-line.current::after{left:15%;background:linear-gradient(90deg,transparent,var(--lyric-accent-line),transparent)}}
+
+@media(prefers-reduced-motion:reduce){.cappella-conversation .cappella-bubble{animation:none}.cappella-conversation .cappella-bubble{translate:0 0}}
+.reduced-motion .cappella-conversation .cappella-bubble{animation:none;translate:0 0}
 
 </style>
 </head>
@@ -1566,15 +1612,22 @@ window.Folia = (() => {
 /* Time-driven presence keeps outgoing content alive; no per-line removal timers. */
 (() => {
   const F = Folia;
+  F.writeVisualStyle = (style, property, value) => {
+    if (property.startsWith('--')) {
+      if (style.getPropertyValue(property) !== value) style.setProperty(property, value);
+    } else if (style[property] !== value) style[property] = value;
+  };
+  const easeOut = t => 1 - (1 - t) ** 3;
   class LyricPresenceStage {
     constructor(root) { this.root = root; this.current = null; this.outgoing = []; this.prepared = null; }
-    activate(slot, now, hints, reduced = false) {
+    activate(slot, now, hints, reduced = false, time) {
       if (slot === this.current) return;
       const overlap = !!this.current;
       const instant = reduced || hints.lineTransitionMode === 'none';
+      const remaining = slot?.line && time != null ? Math.max(.04, slot.line.end - Math.max(time, slot.line.start)) : Infinity;
       if (this.current) {
         const old = this.current;
-        old.phase = 'outgoing'; old.exited = now; old.exitMs = instant ? 0 : (old.hints?.exitDuration ?? .28) * 1000;
+        old.phase = 'outgoing'; old.exited = now; old.exitMs = instant ? 0 : Math.min(old.hints?.exitDuration ?? .28, remaining * .32) * 1000;
         old.exitOpacity = old.opacity ?? 1; old.host.dataset.presence = 'outgoing'; old.host.setAttribute('aria-hidden', 'true'); old.host.inert = true;
         old.host.querySelectorAll('.current').forEach(node => node.classList.remove('current'));
         old.host.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -1582,35 +1635,45 @@ window.Folia = (() => {
       }
       this.current = slot;
       if (slot) {
-        slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : hints.enterDuration * 1000;
-        slot.phase = slot.enterMs ? 'entering' : 'active'; slot.host.hidden = false; slot.host.inert = false;
-        slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
+        slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : Math.min(hints.enterDuration, remaining * .4) * 1000;
+        slot.phase = slot.enterMs ? 'entering' : 'active';
+        if (!slot.enterMs) { slot.opacity = 1; slot.host.style.opacity = '1'; } slot.host.hidden = false; slot.host.inert = false;
+        slot.host.style.transition = 'none'; slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
       }
-      while (this.outgoing.length > 2) this.remove(this.outgoing.shift());
+      while (this.outgoing.length > 1) this.remove(this.outgoing.shift());
       if (instant) { this.outgoing.forEach(item => this.remove(item)); this.outgoing = []; }
     }
     remove(slot) { slot.view?.dispose(); slot.host.remove(); }
     tick(now, reduced = false) {
       const current = this.current;
-      if (current) {
-        const t = current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
-        const eased = 1 - (1 - t) ** 3;
+      if (current && current.phase !== 'active') {
+        const t = !reduced && current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
+        const eased = easeOut(t);
         current.opacity = eased;
-        current.host.style.opacity = String(eased);
-        current.host.style.filter = reduced || t === 1 ? 'none' : `blur(${(1 - eased) * 7}px)`;
-        current.host.style.transform = t === 1 ? 'none' : `translateY(${(1 - eased) * 12}px) scale(${.94 + eased * .06})`;
+        F.writeVisualStyle(current.host.style, 'opacity', String(Math.round(eased * 100) / 100));
+        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 8).toFixed(1)}px)`);
         if (t === 1) { current.phase = 'active'; current.host.dataset.presence = 'active'; }
       }
-      this.outgoing = this.outgoing.filter(slot => {
+      if (this.outgoing.length) this.outgoing = this.outgoing.filter(slot => {
         const t = reduced || !slot.exitMs ? 1 : F.clamp((now - slot.exited) / slot.exitMs);
         if (t >= 1) { this.remove(slot); return false; }
-        slot.host.style.opacity = String(slot.exitOpacity * (1 - t));
-        slot.host.style.filter = `blur(${t * 9}px)`;
-        slot.host.style.transform = `translateY(${-t * 8}px) scale(${1 + t * .035})`;
+        const eased = t * t * (3 - 2 * t);
+        F.writeVisualStyle(slot.host.style, 'opacity', String(Math.round(slot.exitOpacity * (1 - eased) * 100) / 100));
+        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 5).toFixed(1)}px)`);
         return true;
       });
     }
-    clear() { if (this.current) this.remove(this.current); this.outgoing.forEach(slot => this.remove(slot)); if (this.prepared) this.remove(this.prepared); this.current = this.prepared = null; this.outgoing = []; }
+    clearInactive() {
+      this.outgoing.forEach(slot => this.remove(slot));
+      if (this.prepared) this.remove(this.prepared);
+      this.outgoing = [];
+      this.prepared = null;
+    }
+    clear() {
+      this.clearInactive();
+      if (this.current) this.remove(this.current);
+      this.current = null;
+    }
   }
   class SpringValue {
     constructor(value = 0) { this.value = value; this.velocity = 0; }
@@ -4677,12 +4740,17 @@ audio.addEventListener('error',()=>updatePlayState(false));
     });
     const result = { chars, windows, timing: word.lineTimed ? 'line' : 'word-window' }; cache.set(word, result); return result;
   };
+  const waiting = Object.freeze({ progress: 0, glow: 0, body: .28 });
+  const settled = Object.freeze({ progress: 1, glow: 0, body: .62 });
   F.graphemeGlow = (window, time) => {
+    if (!window || time < window.start) return waiting;
     const duration = Math.max(.035, window.end - window.start), progress = F.clamp((time - window.start) / duration);
     const age = time - window.start;
     const attack = Math.max(.015, Math.min(.07, duration * .25));
-    const peak = age < 0 ? 0 : age < attack ? Math.sin(age / attack * Math.PI / 2) : Math.exp(-(age - attack) / Math.max(.12, duration * .8));
-    return { progress, glow: peak, body: time < window.start ? .28 : .62 + peak * .38 };
+    const decay = Math.max(.12, duration * .8);
+    if (age >= attack + decay * 6) return settled;
+    const peak = age < attack ? Math.sin(age / attack * Math.PI / 2) : Math.exp(-(age - attack) / decay);
+    return { progress, glow: peak, body: .62 + peak * .38 };
   };
 })();
 
@@ -4747,7 +4815,9 @@ audio.addEventListener('error',()=>updatePlayState(false));
 </script>
 <script data-module="runtime/visualizer/classic/glow-word.js">
 (() => {
-  const F = Folia;
+  const F = Folia, write = F.writeVisualStyle;
+  const opacity = value => String(Math.round(value * 100) / 100);
+  const reveal = { waiting: { progress: 0, glow: 0, body: .28 }, active: { progress: 1, glow: 1, body: 1 }, passed: { progress: 1, glow: 0, body: 1 } };
   class GlowWord {
     constructor(word, parent, layout = {}) {
       this.word = word;
@@ -4773,16 +4843,22 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const state = F.resolveWordState(this.word, time, profile);
       if (this.root.dataset.state !== state) this.root.dataset.state = state;
       const progress = F.clamp((time - this.word.start) / Math.max(.001, this.word.end - this.word.start));
-      this.wordProgress = progress; this.root.style.setProperty('--word-progress', progress.toFixed(4));
+      this.wordProgress = progress; write(this.root.style, '--word-progress', opacity(progress));
       for (let i = 0; i < this.preparedGlow.windows.length; i++) {
-        const sample = profile.wordRevealMode === 'instant' ? {progress:state==='waiting'?0:1,glow:state==='active'?1:0,body:state==='waiting'?.28:1} : F.graphemeGlow(this.preparedGlow.windows[i], time);
+        const sample = profile.wordRevealMode === 'instant' ? (reveal[state] || reveal.active) : F.graphemeGlow(this.preparedGlow.windows[i], time);
         this.graphemeProgress[i] = sample.progress;
-        this.glyphGlows[i].style.opacity = profile.reduced ? '0' : sample.glow.toFixed(3);
-        this.glyphBodies[i].style.opacity = sample.body.toFixed(3);
+        write(this.glyphGlows[i].style, 'opacity', profile.reduced ? '0' : opacity(sample.glow));
+        write(this.glyphBodies[i].style, 'opacity', opacity(sample.body));
       }
-      this.glow.style.opacity = profile.reduced ? '0' : '1';
+      write(this.glow.style, 'opacity', profile.reduced ? '0' : '1');
+      write(this.root.style, 'transition', profile.choreography || profile.seek || profile.preparing || profile.reduced ? 'none' : '');
       if (!profile.choreography) return;
-      this.root.classList.add('choreographed-word');
+      if (!this.choreographed) {
+        this.root.classList.add('choreographed-word');
+        this.root.style.scale = '1';
+        this.root.style.translate = '0px 0px';
+        this.choreographed = true;
+      }
       const dt = profile.preparing ? 0 : profile.dt ?? .016, instant = profile.reduced || profile.seek || profile.wordRevealMode === 'instant';
       const waiting = state === 'waiting', passed = state === 'passed';
       const strength = profile.intensity === 'calm' ? .55 : profile.intensity === 'chaotic' ? 1.25 : 1;
@@ -4798,10 +4874,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .6 : .045)));
       this.blur = instant || profile.preparing ? targetBlur : F.lerp(this.blur, targetBlur, 1 - Math.exp(-dt / .14));
       const config = this.config, motion = this.motion;
-      this.root.style.transform = `translate3d(${(config.x || 0) + motion.x.value}px,${(config.y || 0) + motion.y.value}px,${config.z || 0}px) rotate(${(config.rotation || 0) + motion.rotation.value}deg) scale(${(config.scale || 1) * motion.scale.value})`;
-      this.root.style.opacity = String(this.opacity); this.root.style.scale = '1';
-      if (!profile.spatial) this.root.style.translate = '0px 0px';
-      this.root.style.filter = this.blur < .02 ? 'none' : `blur(${this.blur.toFixed(2)}px)`;
+      const x = ((config.x || 0) + motion.x.value).toFixed(1), y = ((config.y || 0) + motion.y.value).toFixed(1);
+      const rotation = ((config.rotation || 0) + motion.rotation.value).toFixed(1), scale = ((config.scale || 1) * motion.scale.value).toFixed(3);
+      const transform = profile.reduced ? 'none' : `translate3d(${x}px,${y}px,${config.z || 0}px) rotate(${rotation}deg) scale(${scale})`;
+      const blur = profile.reduced || this.blur < .05 ? 'none' : `blur(${this.blur.toFixed(1)}px)`;
+      if (transform !== this.transform) { this.root.style.transform = transform; this.transform = transform; }
+      if (blur !== this.filter) { this.root.style.filter = blur; this.filter = blur; }
+      write(this.root.style, 'opacity', opacity(this.opacity));
     }
   }
   F.GlowWord = GlowWord;
@@ -4863,9 +4942,9 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const runtime = state.lyricRuntime, line = runtime.activeLine || runtime.renderLine || null;
       const index = line ? (runtime.activeLineIndex >= 0 ? runtime.activeLineIndex : runtime.visualLineIndex) : -1;
       const key = this.compositionKey(line, index, state), hints = F.renderHints(line);
-      const seek = this.lastTime != null && Math.abs(runtime.time - this.lastTime) > Math.max(.5, (state.dt || .016) * 4);
+      const seek = state.seek || (this.lastTime != null && Math.abs(runtime.time - this.lastTime) > .8);
       this.lastTime = runtime.time; this.root.hidden = !state.playerUI.showText;
-      if (seek) this.presence.clear();
+      if (seek) this.presence.clearInactive();
       if (key !== this.key || !this.presence.current) {
         this.key = key;
         let slot;
@@ -4873,14 +4952,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
         else slot = this.prepareSlot(line, index, state);
         slot.host.style.visibility = ''; slot.view.line?.classList.add('current');
         if (slot.view.line && !state.preview) slot.view.line.id = 'foliaActiveLine';
-        this.presence.activate(slot, state.now, hints, state.reduced || seek);
+        this.presence.activate(slot, state.now, hints, state.reduced || seek, runtime.time);
       }
       const current = this.presence.current;
       if (current) current.view.updateLeaf(this.slotState(current, state), { seek });
-      for (const old of this.presence.outgoing) old.view.updateLeaf(this.slotState(old, state), { outgoing: true });
-      this.presence.tick(state.now, state.reduced);
+      this.presence.tick(state.now, state.reduced || seek);
       const upcoming = runtime.upcomingLine;
-      if (F.shouldPreheatLine(upcoming, runtime.time)) {
+      if (!seek && F.shouldPreheatLine(upcoming, runtime.time)) {
         const upcomingIndex = runtime.upcomingLineIndex ?? state.lines.indexOf(upcoming), preparedKey = this.compositionKey(upcoming, upcomingIndex, state);
         if (this.presence.prepared?.key !== preparedKey) {
           if (this.presence.prepared) this.presence.remove(this.presence.prepared);
@@ -4911,19 +4989,19 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
       const scale = settings.typography.lyricScale * (state.settings.lyricScale || 1);
       const fontSize = Math.min(72, Math.max(36, state.width * .06)) * scale;
-      this.root.style.setProperty('--main-font-size', fontSize + 'px');
-      this.root.style.setProperty('--lyric-font', F.lyricFonts[settings.typography.font] || F.lyricFonts.system);
-      this.root.style.setProperty('--lyric-weight', settings.typography.weight);
+      F.writeVisualStyle(this.root.style, '--main-font-size', fontSize + 'px');
+      F.writeVisualStyle(this.root.style, '--lyric-font', F.lyricFonts[settings.typography.font] || F.lyricFonts.system);
+      F.writeVisualStyle(this.root.style, '--lyric-weight', String(settings.typography.weight));
       this.root.dataset.intensity = settings.animationIntensity;
       this.root.classList.toggle('motion-paused', state.paused || state.reduced);
       this.root.classList.toggle('motion-reduced', state.reduced);
-      this.root.style.setProperty('--breathing-amount', state.reduced ? 0 : state.settings.breathing ?? 1);
-      const hints = F.renderHints(line), choreography = state.mode==='classic';
-      for (const word of this.words) word.update(state.lyricRuntime.time, { ...hints, choreography, reduced: state.reduced,
-        intensity: settings.animationIntensity, dt: state.dt || .016, seek: phase.seek, preparing: phase.preparing, spatial: state.mode === 'cadenza' });
+      F.writeVisualStyle(this.root.style, '--breathing-amount', String(state.reduced ? 0 : state.settings.breathing ?? 1));
+      const profile = { ...F.renderHints(line), choreography: state.mode === 'classic', reduced: state.reduced,
+        intensity: settings.animationIntensity, dt: state.dt || .016, seek: phase.seek, preparing: phase.preparing };
+      for (const word of this.words) word.update(state.lyricRuntime.time, profile);
       if(line&&this.animate){
         const pulse=F.stagePulse(state);
-        this.line.style.setProperty('--pulse',pulse.toFixed(2));
+        F.writeVisualStyle(this.line.style,'--pulse',pulse.toFixed(2));
         this.animate(line,state);
       }else this.animate?.(line,state);
       this.fit(state, fontSize);
@@ -4945,18 +5023,35 @@ audio.addEventListener('error',()=>updatePlayState(false));
     dispose() { this.presence?.clear(); this.root.replaceChildren(); this.words = []; this.nodes = []; }
   }
   class VisualizerRenderer {
-    constructor(root) { this.root = root; this.mode = null; this.view = null; }
+    constructor(root) {
+      this.root = root;
+      this.mode = this.layer = this.view = null;
+      this.crossfade = new F.VisualizerCrossfade();
+      this.nodes = [];
+    }
     update(state) {
       const definition = F.visualizers.get(state.mode);
       if (definition !== this.mode) {
-        this.view?.dispose(); this.root.removeAttribute('style'); this.root.hidden = false;
-        this.mode = definition; this.view = new definition.Renderer(this.root);
+        this.crossfade.finish();
+        const previous = this.layer;
+        const host = F.el('div', {}, this.root);
+        Object.assign(host.style, { position: 'absolute', inset: '0', transformStyle: 'preserve-3d', transition: 'none' });
+        this.mode = definition;
+        this.view = new definition.Renderer(host);
+        this.layer = { view: this.view, host };
+        this.crossfade.start(previous, this.layer, state);
       }
       this.view.update(state);
+      this.crossfade.tick(state);
       this.key = this.view.key; this.nodes = this.view.nodes;
     }
-    invalidate() { if (this.view) { this.view.key = ''; this.view.fitKey = ''; } }
-    dispose() { this.view?.dispose(); }
+    invalidate() { if (this.view) { this.view.key = ''; this.view.fitKey = ''; } this.crossfade.finish(); }
+    dispose() {
+      this.crossfade.finish();
+      this.crossfade.release(this.layer);
+      this.mode = this.layer = this.view = null;
+      this.nodes = [];
+    }
   }
   F.lyricFonts = { system: 'Inter, "Noto Sans TC", system-ui, sans-serif', serif: 'Georgia, "Noto Serif TC", serif', mono: 'Consolas, "Noto Sans TC", monospace' };
   F.SingleLineRenderer = SingleLineRenderer; F.VisualizerRenderer = VisualizerRenderer;
@@ -4969,34 +5064,80 @@ audio.addEventListener('error',()=>updatePlayState(false));
 (() => {
   const F=Folia, layouts=new WeakMap();
   F.prepareTimedText=(context,line,options={})=>{
-    const {width=1000,height=400,size=64,font=F.fontFamily,weight=700}=options;
+    const {width=1000,height=400,size=64,font=F.fontFamily,weight=700,maxLines=6}=options;
     let cached=layouts.get(line);if(!cached){cached=new Map();layouts.set(line,cached);}
-    const key=[width,height,size,font,weight].join('|');if(cached.has(key))return cached.get(key);
-    const fit=F.TextLayout.fit(context,line.text,width,height,{size,weight,font,maxLines:6});
+    const key=[width,height,size,font,weight,maxLines].join('|');if(cached.has(key))return cached.get(key);
+    const fit=options.fit||F.TextLayout.fit(context,line.text,width,height,{size,weight,font,maxLines});
     context.font=`${weight} ${fit.size}px ${font}`;
     const words=line.words.length?line.words:[{text:line.text,start:line.start,end:line.end,lineTimed:true}],glyphs=[];
-    const windows=words.flatMap((word,index)=>F.prepareWordGlow(word).windows.map(window=>({...window,word,index})));let cursor=0;
-    const glyphWindows=new Map();let offset=0;for(const window of windows){glyphWindows.set(offset,window);offset+=window.text.length;}
+    let cursor=0,offset=0;
+    const glyphWindows=new Map();
+    words.forEach((word,index)=>{
+      const position=line.text.indexOf(word.text,offset);
+      if(position!==-1)offset=position;
+      for(const window of F.prepareWordGlow(word).windows){
+        glyphWindows.set(offset,{...window,word,index});
+        offset+=window.text.length;
+      }
+    });
+    const fallback=glyphWindows.values().next().value;
+    const rows = [];
     fit.rows.forEach((text,row)=>{
-      const rowWidth=context.measureText(text).width;let offsetX=0;
+      const rowWidth=context.measureText(text).width,y=(row-(fit.rows.length-1)/2)*fit.lineHeight;
+      rows.push({text,width:rowWidth,y});let offsetX=0;
       for(const character of F.graphemes(text)){
         while(cursor<line.text.length&&line.text[cursor]!==character[0]&&/\s/.test(line.text[cursor]))cursor++;
-        const window=glyphWindows.get(cursor)||windows.at(-1),advance=context.measureText(character).width;
-        glyphs.push({text:character,window,word:window?.word||words.at(-1),wordIndex:window?.index||0,x:offsetX,rowWidth,y:(row-(fit.rows.length-1)/2)*fit.lineHeight,advance});
+        const window=glyphWindows.get(cursor)||glyphWindows.get(cursor-1)||fallback,advance=context.measureText(character).width;
+        glyphs.push({text:character,window,word:window?.word||words.at(-1),wordIndex:window?.index||0,x:offsetX,rowWidth,y,advance});
         offsetX+=advance;cursor+=character.length;
       }
     });
-    const prepared={...fit,glyphs,font,weight};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
+    const prepared={...fit,glyphs,font,weight,rowsMetrics:rows,maxWidth:Math.max(0,...rows.map(row=>row.width)),uniform:!line.words.length};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
+  };
+  F.lyricPalette=theme=>{
+    const {accent=[176,198,210], primary=accent, secondary=accent,
+      lyricActive=[244,245,240], canvas=[9,13,18]}=theme||{};
+    return {accent,primary,secondary,lyricActive,canvas};
+  };
+  F.lyricDpr=(state,cap=1.5)=>Math.min(state.dpr||1,state.preview?1:cap);
+  F.sampleTimedText=(layout,time,samples,steps,minimumOpacity)=>{
+    let dirty=false;
+    for(let i=0;i<samples.length;i++){
+      const sample=F.graphemeGlow(layout.glyphs[i].window,time);
+      const level=Math.round(Math.max(sample.body,minimumOpacity)*steps);
+      if(samples[i]!==level){samples[i]=level;dirty=true;}
+    }
+    return dirty;
   };
   F.drawTimedText=(context,line,time,options={})=>{
-    const {x=0,y=0,color='#fff',glow='#acd5ef',align='center',timed=true}=options;
-    const prepared=F.prepareTimedText(context,line,options);context.font=`${prepared.weight} ${prepared.size}px ${prepared.font}`;context.textBaseline='middle';context.textAlign='left';
-    for(const glyph of prepared.glyphs){
-      const sample=timed?F.graphemeGlow(glyph.window,time):{body:1,glow:0};
-      context.save();context.globalAlpha*=Math.max(options.minimumOpacity||0,sample.body);context.fillStyle=color;context.shadowColor=glow;context.shadowBlur=timed?sample.glow*18:0;
-      context.fillText(glyph.text,x+glyph.x-(align==='left'?0:glyph.rowWidth/2),y+glyph.y);context.restore();
+    const {x=0,y=0,color='#fff',glow='#acd5ef',align='center',timed=true,glowBlur=18,
+      minimumOpacity=0,prepared=F.prepareTimedText(context,line,options)}=options;
+    context.save();
+    context.font=`${prepared.weight} ${prepared.size}px ${prepared.font}`;
+    context.textBaseline='middle';context.textAlign='left';context.fillStyle=color;
+    if(glowBlur)context.shadowColor=glow;
+    const alpha=context.globalAlpha;
+    const paint=(item,offset,sample)=>{
+      if(timed){
+        context.globalAlpha=alpha*Math.max(minimumOpacity,sample.body);
+        if(glowBlur)context.shadowBlur=sample.glow*glowBlur;
+      }
+      context.fillText(item.text,x+(align==='left'?0:-offset/2)+(item.x||0),y+item.y);
+    };
+    const read=(glyph,index)=>{
+      if(!options.samples)return F.graphemeGlow(glyph.window,time);
+      return {body:options.samples[index]/options.steps,glow:0};
+    };
+    if(!timed||prepared.uniform){
+      const sample=timed&&prepared.glyphs.length?read(prepared.glyphs[0],0):{body:1,glow:0};
+      for(const row of prepared.rowsMetrics)paint(row,row.width,sample);
+    }else{
+      for(let i=0;i<prepared.glyphs.length;i++){
+        const glyph=prepared.glyphs[i];
+        paint(glyph,glyph.rowWidth,read(glyph,i));
+      }
     }
-    return prepared;
+    context.restore();return prepared;
   };
 })();
 
@@ -5030,7 +5171,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
     animate(line,s){
       if(!line)return;
-      const c=this.sky.getContext('2d'),{w,h}=this.field,p=F.lineFraction(s,line),beat=F.stagePulse(s);
+      const c=this.sky.getContext('2d'),{w,h}=this.field,p=F.lineFraction(s,line),beat=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
       c.clearRect(0,0,w,h);
       const points=this.words.map((word,i)=>{
         const t=s.reduced?0:p*5;
@@ -5042,15 +5183,15 @@ audio.addEventListener('error',()=>updatePlayState(false));
         const word=this.words[i],on=word.root.dataset.state==='active';
         if(i){
           const [a,b]=points[i-1],g=c.createLinearGradient(a,b,x,y);
-          g.addColorStop(0,'#9cdfff00');g.addColorStop(.35,'#9cdfff80');g.addColorStop(.65,'#fff1cdae');g.addColorStop(1,'#ffe6b300');
+          g.addColorStop(0,F.rgb(ac,0));g.addColorStop(.35,F.rgb(ac,.4));g.addColorStop(.65,F.rgb(fg,.55));g.addColorStop(1,F.rgb(ac,0));
           c.strokeStyle=g;c.lineWidth=1.4;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke();
           const k=word.word.lineTimed?p:word.wordProgress;
-          c.fillStyle='#ffe3b0';c.beginPath();c.arc(a+(x-a)*k,b+(y-b)*k,2.4,0,7);c.fill();
+          c.fillStyle=F.rgb(fg,.9);c.beginPath();c.arc(a+(x-a)*k,b+(y-b)*k,2.4,0,7);c.fill();
         }
         const r=Math.min(w/this.field.cols*.38,parseFloat(word.root.style.fontSize)*1.3);
         c.save();c.translate(x,y);c.rotate(-.32);
-        c.strokeStyle=on?'#ffeacbaa':'#bedbff42';c.beginPath();c.ellipse(0,0,r*1.15,r*.69,0,0,7);c.stroke();
-        if(on){const a=p*6+i;c.fillStyle='#fff4d4';c.shadowColor='#ffb765';c.shadowBlur=16;c.beginPath();c.arc(Math.cos(a)*r*1.15,Math.sin(a)*r*.69,3+beat*3,0,7);c.fill();}
+        c.strokeStyle=on?F.rgb(fg,.65):F.rgb(ac,.26);c.beginPath();c.ellipse(0,0,r*1.15,r*.69,0,0,7);c.stroke();
+        if(on){const a=p*6+i;c.fillStyle=F.rgb(fg,.95);c.shadowColor=F.rgb(ac,.5);c.shadowBlur=5;c.beginPath();c.arc(Math.cos(a)*r*1.15,Math.sin(a)*r*.69,3+beat*3,0,7);c.fill();}
         c.restore();
       });
     }
@@ -5070,6 +5211,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const role=(line,index)=> /duet|group|合唱/i.test(line.speaker) || line.duet ? 'duet' : line.speaker ? speakers.indexOf(line.speaker) % 2 ? 'right' : 'left' : index % 2 ? 'right' : 'left';
       const side=role(line,index);
       this.line.dataset.role = side;
+      this.line.dataset.voice = side === 'duet' ? 'duet' : side === 'right' ? 'B' : 'A';
       const rail = F.el('div', { class: 'cappella-conversation' }, this.root);
       for (let i = Math.max(0, index - 2); i < index; i++) {
         const previous = state.lines[i], row = F.el('div', { class: 'cappella-history', text: previous.text }, rail);
@@ -5077,7 +5219,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
       rail.append(this.line);
       const equalizer=F.el('span',{class:'voice-meter','aria-hidden':'true'},this.line);
-      this.bars=Array.from({length:13},()=>F.el('i',{},equalizer));
+      this.bars=Array.from({length:9},()=>F.el('i',{},equalizer));
       const avatar = F.el('div', { class: 'cappella-avatar', 'aria-hidden': 'true' }, this.line);
       const custom = F.assets?.items.find(item => item.type === (side === 'right' ? 'roleB' : 'roleA'));
       if (state.settings.avatarSource === 'custom' && custom) F.el('img', { src: custom.source, alt: '' }, avatar);
@@ -5094,9 +5236,9 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const a=s.audio,p=Folia.stagePulse(s),t=Folia.lineFraction(s,line);
       const bands=[a.bass,a.lowMid,a.mid,a.highMid,a.treble];
       this.bars.forEach((bar,i)=>{
-        const v=s.reduced||s.paused?.28:Math.min(1,(bands[i%5]||0)+p*.48);
-        bar.style.transform='scaleY('+(.15+v*(.48+.37*Math.sin(i*1.86+t*17)))+')';
-        bar.style.opacity=i/13<t?1:.38;
+        const v=s.reduced||s.paused?.2:Math.min(1,(bands[i%5]||0)*.7+p*.3);
+        bar.style.transform='scaleY('+(.18+v*(.34+.2*Math.sin(i*1.4+t*7)))+')';
+        bar.style.opacity=i/9<t?.9:.35;
       });
     }
   }
@@ -5138,20 +5280,20 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(this.dial.width!==Math.round(w*dpr)||this.dial.height!==Math.round(h*dpr)){
         this.dial.width=Math.round(w*dpr);this.dial.height=Math.round(h*dpr);
       }
-      const c=this.dial.getContext('2d'),pulse=F.stagePulse(state);
+      const c=this.dial.getContext('2d'),pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
       c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
       c.save();c.translate(cx,cy);c.rotate(-.15);
       for(let i=0;i<3;i++){
         const radius=1-i*.103;
-        c.strokeStyle=['#efb5809c','#f3dbb340','#ffc5a629'][i];
+        c.strokeStyle=[F.rgb(ac,.55),F.rgb(ac,.25),F.rgb(ac,.16)][i];
         c.beginPath();c.ellipse(0,0,rx*radius,ry*radius,0,0,7);c.stroke();
       }
       const phase=F.lineFraction(state,state.lines[focus])*Math.PI*2;
       for(let i=0;i<84;i++){
         const a=i*Math.PI/42-this.angle;
-        c.fillStyle=i%7?'#fff2d252':'#ffe4aa';c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),i%7?1:2.6,0,7);c.fill();
+        c.fillStyle=i%7?F.rgb(fg,.32):F.rgb(ac,.95);c.beginPath();c.arc(rx*Math.cos(a),ry*Math.sin(a),i%7?1:2.6,0,7);c.fill();
       }
-      c.strokeStyle='#ffe1a5';c.lineWidth=2;c.shadowColor='#ffb95b';c.shadowBlur=14;
+      c.strokeStyle=F.rgb(ac,.95);c.fillStyle=F.rgb(fg,.95);c.lineWidth=2;c.shadowColor=F.rgb(ac,.4);c.shadowBlur=4;
       c.beginPath();c.ellipse(0,0,rx,ry,0,phase-.62,phase);c.stroke();
       c.beginPath();c.arc(rx*Math.cos(phase),ry*Math.sin(phase),4+pulse*3,0,7);c.fill();c.restore();
       Object.assign(this.orbit.style, { width: rx * 2 + 'px', height: ry * 2 + 'px', left: cx - rx + 'px', top: cy - ry + 'px' });
@@ -5195,7 +5337,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
     animate(line,s){
       if(!line)return;
-      const F=Folia,p=F.lineFraction(s,line),energy=F.stagePulse(s);
+      const F=Folia,p=F.lineFraction(s,line),energy=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
       const k=Math.floor(p*400)+':'+Math.round(energy*40);
       if(this.sample===k)return;
       this.sample=k;
@@ -5210,10 +5352,10 @@ audio.addEventListener('error',()=>updatePlayState(false));
           c.lineTo(x,45+wave*Math.sin(Math.PI*x/800)*(1-Math.exp(-d*d*2)));
         }
         const g=c.createLinearGradient(0,0,800,0);
-        g.addColorStop(0,'#ffb98000');g.addColorStop(.32,'#ffae95');g.addColorStop(.67,'#fff1cc');g.addColorStop(1,'#86dfff00');
+        g.addColorStop(0,F.rgb(ac,0));g.addColorStop(.32,F.rgb(ac,.8));g.addColorStop(.67,F.rgb(fg,.9));g.addColorStop(1,F.rgb(ac,0));
         c.lineWidth=j===0?2.5:1.4;c.strokeStyle=g;c.globalAlpha=1-j*.21;c.stroke();
       }
-      c.globalAlpha=1;c.fillStyle='#ffedcc';c.shadowColor='#ffad72';c.shadowBlur=15;
+      c.globalAlpha=1;c.fillStyle=F.rgb(fg,.95);c.shadowColor=F.rgb(ac,.5);c.shadowBlur=4;
       c.beginPath();c.moveTo(sweep-20,45);c.lineTo(sweep,36);c.lineTo(sweep+20,45);c.lineTo(sweep,54);c.fill();c.shadowBlur=0;
     }
   }
@@ -5229,6 +5371,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.root = root; this.nodes = []; this.key = ''; this.segments = []; this.camera = null; this.textures = new Map();
       root.className = 'diorama-world';
       this.canvas = F.el('canvas', { 'aria-label': '3D 歌詞走廊' }, root);
+      this.raster = document.createElement('canvas'); this.context = this.raster.getContext('2d');
       this.gl = this.canvas.getContext('webgl', { alpha: true, antialias: false });
       this.fallback = F.el('div', { class: 'diorama-fallback' }, root);
       this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.fallback.hidden = false; });
@@ -5248,21 +5391,20 @@ audio.addEventListener('error',()=>updatePlayState(false));
           tex=uv;distance=z;gl_PointSize=clamp(24./max(z,.1),1.,4.)*(1.+pulse);
         }`;
       const fragment = `precision mediump float;varying vec2 tex;varying float distance;
-        uniform sampler2D image;uniform vec3 tint;uniform float textured,opacity,pulse,phase;
+        uniform sampler2D image;uniform vec3 tint,secondary,bodyColor;uniform float textured,opacity,pulse,phase;
         void main(){
           float fog=exp(-max(0.,distance-4.)*.056);
           if(textured>.5){
-            vec4 col=texture2D(image,tex);gl_FragColor=vec4(col.rgb,col.a*opacity*fog);
+            vec4 col=texture2D(image,tex);gl_FragColor=vec4(bodyColor,col.a*opacity*fog);
           }else{
             float shine=pow(.5+.5*cos(distance*.81-phase+tex.x),5.);
-            vec3 neon=mix(vec3(.32,.88,1.),vec3(1.,.49,.8),tex.y);
-            vec3 ink=mix(neon,tint,.19)+shine*.28;
+            vec3 ink=mix(tint,secondary,tex.y)*(.62+shine*.29);
             gl_FragColor=vec4(ink,opacity*fog*(.48+shine*.48+pulse*.35));
           }
         }`;
       this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, fragment);
       this.loc = { position: gl.getAttribLocation(this.program, 'position'), uv: gl.getAttribLocation(this.program, 'uv') };
-      for (const name of ['camera','aim','aspect','image','tint','textured','opacity','pulse','phase']) this.loc[name] = gl.getUniformLocation(this.program, name);
+      for (const name of ['camera','aim','aspect','image','tint','secondary','bodyColor','textured','opacity','pulse','phase']) this.loc[name] = gl.getUniformLocation(this.program, name);
       this.buffers = Object.fromEntries(['geometry','particles','lyrics'].map(name => [name,{handle:gl.createBuffer(),capacity:0,count:0}]));
       this.sceneCache = new Map(); this.boundBatch = null; this.available = true;
     }
@@ -5283,7 +5425,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(texture){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texture);}gl.drawArrays(kind,first,count);
     }
     prepareScene(state,n) {
-      const key=this.segments.map(segment=>segment.id).join('|')+':'+Math.floor(n)+':'+state.mobile+':'+Math.round(state.quality.count*10);
+      const key=this.segments.map(segment=>segment.id).join('|')+':'+Math.floor(n)+':'+state.mobile+':'+Math.round(state.quality.count*10)+':'+state.preview+':'+state.reduced;
       if(this.sceneCache.has(key))return this.sceneCache.get(key);
       const geometry=[],particles=[],quads=[],draws=[];
       for(const segment of this.segments){
@@ -5299,7 +5441,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
             geometry.push(...a,...b,...a,...vertex(next,j,i+1));
             if(j%2===0)geometry.push(...a,...vertex(next,j+1,i+1));
           }
-          const random=F.random(F.hash(segment.id+i));for(let j=0;j<12*state.quality.count;j++)particles.push(p[0]+(random()-.5)*10,(random()-.5)*6,p[2]+random()*7,0,0);
+          const random=F.random(F.hash(segment.id+i));for(let j=0;j<(!state.reduced&&!state.preview?8*state.quality.count:0);j++)particles.push(p[0]+(random()-.5)*10,(random()-.5)*6,p[2]+random()*7,0,0);
         }
         for(let i=Math.max(0,Math.floor(n)-1);i<Math.min(segment.lines.length,Math.floor(n)+7);i++){
           const p=this.anchor(i,segment.origin),rw=state.mobile?1.52:3.6,rh=rw/3,first=quads.length/5;
@@ -5310,25 +5452,48 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const scene={key,geometry:new Float32Array(geometry),particles:new Float32Array(particles),lyrics:new Float32Array(quads),draws};this.sceneCache.set(key,scene);
       if(this.sceneCache.size>3)this.sceneCache.delete(this.sceneCache.keys().next().value);return scene;
     }
-    texture(line, state, segment, index) {
-      const id = segment.id + ':' + index, gl = this.gl;
-      let entry = this.textures.get(id);
-      if (!entry) { const canvas = document.createElement('canvas'); canvas.width = 1536; canvas.height = 512; entry = { canvas, texture: gl.createTexture(), key: '' }; this.textures.set(id, entry); }
-      const active = index === (state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex);
-      const key = (active ? Math.floor(state.lyricRuntime.time*30) : state.lyricRuntime.time<line.start?'waiting':'passed') + ':' + state.playerUI.typography.font + state.playerUI.typography.weight + state.playerUI.typography.lyricScale + ':' + state.settings.lyricScale + state.theme.lyricActive.map(value=>Math.round(value/8)).join(',');
-      if (key !== entry.key) {
-        entry.key = key; const c = entry.canvas.getContext('2d'); c.clearRect(0, 0, 1536, 512);
-        F.drawTimedText(c, line, state.lyricRuntime.time, { x: 768, y: 256, width: 1420, height: 440, size: 148 * state.playerUI.typography.lyricScale * state.settings.lyricScale, color: F.rgb(state.theme.lyricActive), glow: F.rgb(state.theme.glow), font: F.lyricFonts[state.playerUI.typography.font], weight: state.playerUI.typography.weight });
-        gl.bindTexture(gl.TEXTURE_2D, entry.texture); if(!entry.allocated){gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,entry.canvas);entry.allocated=true;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,entry.canvas);
+    texture(line, state, segment, index, active) {
+      const id=segment.id+':'+index,gl=this.gl,c=this.context,canvas=this.raster;
+      const w=state.preview||state.mobile?768:1152,h=w/3,scale=w/1536;
+      const typography=state.playerUI.typography;
+      const key=[w,typography.font,typography.weight,typography.lyricScale,state.settings.lyricScale].join(':');
+      let entry=this.textures.get(id);
+      if(!entry){entry={texture:gl.createTexture()};this.textures.set(id,entry);}
+      const layoutChanged=entry.key!==key;
+      if(layoutChanged){
+        entry.key=key;
+        entry.layout=F.prepareTimedText(c,line,{width:1420*scale,height:440*scale,
+          size:148*scale*typography.lyricScale*state.settings.lyricScale,font:F.lyricFonts[typography.font],weight:typography.weight});
+        entry.samples=new Uint8Array(entry.layout.uniform?Math.min(1,entry.layout.glyphs.length):entry.layout.glyphs.length).fill(255);
       }
-      entry.seen = state.now; return entry.texture;
+      const timed=active&&!state.reduced,steps=state.preview?6:12,time=state.lyricRuntime.time;
+      const changed=timed&&F.sampleTimedText(entry.layout,time,entry.samples,steps,.67);
+      if(layoutChanged||timed!==entry.timed||changed){
+        entry.timed=timed;
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+        c.clearRect(0,0,w,h);
+        F.drawTimedText(c,line,time,{x:w/2,y:h/2,prepared:entry.layout,timed,
+          glowBlur:0,samples:entry.samples,steps});
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,entry.texture);
+        if(entry.width!==w){
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);entry.width=w;
+        }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+      }
+      entry.seen=state.now;return entry.texture;
     }
     update(state) {
       const line = state.lyricRuntime.activeLine, index = state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex, song = (state.track?.id || state.track?.title || 'preview') + ':' + state.revision;
       this.root.hidden = false;
-      this.fallback.textContent = state.playerUI.showText ? line?.text || state.track?.title || '' : '';
       this.fallback.hidden = !!this.available && !this.lost;
-      if (!this.gl || !this.available || this.lost) return;
+      if (!this.gl || !this.available || this.lost) {
+        const text=state.playerUI.showText?line?.text||state.track?.title||'':'';
+        if(this.fallback.textContent!==text)this.fallback.textContent=text;
+        return;
+      }
+      if(!state.width||!state.height)return;
       if (this.song !== song) {
         const origin = this.camera ? [this.camera[0] + 20, 0, this.camera[2] + 80] : [0, 0, 0];
         const segment = { id: song, origin, lines: state.lines, created: state.now };
@@ -5337,7 +5502,10 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
       const n = state.hasLyrics ? Math.max(0,index) : state.time / 6;
       const at = this.anchor(n, this.segment.origin), target = [at[0], at[1] + .1, at[2] - 5.4 / (.7 + state.settings.depth * .3) + (state.lyricRuntime.visualProgress ?? state.lyricRuntime.progress) * .5];
-      if (!this.camera || state.reduced || Math.abs(n - (this.lastIndex ?? n)) > 3) this.camera = [...target];
+      if (!this.camera || state.seek || state.reduced || Math.abs(n - (this.lastIndex ?? n)) > 3) {
+        this.camera = [...target];
+        if(this.flight){this.flight=null;this.segments=[this.segment];}
+      }
       const dt = Math.min(.05, state.dt || .016), follow = 1 - Math.exp(-dt * 3.6);
       if (this.flight) {
         const t = F.clamp((state.now - this.flight.started) / 2200), eased = t * t * (3 - 2 * t);
@@ -5345,7 +5513,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
         if (t >= 1) { this.flight = null; this.segments = [this.segment]; }
       } else this.camera = this.camera.map((value, axis) => F.lerp(value, target[axis], follow));
       this.lastIndex = n;
-      const gl = this.gl, dpr = Math.min(1.5, state.dpr || 1), w = Math.round(state.width * dpr), h = Math.round(state.height * dpr);
+      const gl = this.gl, dpr = F.lyricDpr(state,1.3), w = Math.round(state.width * dpr), h = Math.round(state.height * dpr);
       if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
       gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(this.program);
       gl.uniform3fv(this.loc.camera, this.camera);
@@ -5353,12 +5521,18 @@ audio.addEventListener('error',()=>updatePlayState(false));
       gl.uniform1f(this.loc.phase,state.reduced?0:state.time*1.65);
       const distance = Math.max(.5, at[2] - this.camera[2]);
       gl.uniform2f(this.loc.aim, Math.atan2(at[0] - this.camera[0], distance), Math.atan2(at[1] - this.camera[1], distance));
-      gl.uniform1f(this.loc.aspect, state.width / state.height); gl.uniform1i(this.loc.image, 0); gl.uniform3fv(this.loc.tint, state.theme.accent.map(value => value / 255));
+      gl.uniform1f(this.loc.aspect, state.width / state.height); gl.uniform1i(this.loc.image, 0); const {accent,secondary,lyricActive}=F.lyricPalette(state.theme);
+      gl.uniform3f(this.loc.tint,accent[0]/255,accent[1]/255,accent[2]/255);
+      gl.uniform3f(this.loc.secondary,secondary[0]/255,secondary[1]/255,secondary[2]/255);
+      gl.uniform3f(this.loc.bodyColor,lyricActive[0]/255,lyricActive[1]/255,lyricActive[2]/255);
       const scene=this.prepareScene(state,n);
       for(const name of ['geometry','particles','lyrics'])this.uploadBatch(name,scene[name],scene.key);
-      this.mesh('geometry',gl.LINES,null,.72);this.mesh('particles',gl.POINTS,null,.96);
-      if(state.playerUI.showText)for(const draw of scene.draws)this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index),draw.index===index?1:.12,draw.first,6);
-      if(F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time)){
+      this.mesh('geometry',gl.LINES,null,.60);if(scene.particles.length)this.mesh('particles',gl.POINTS,null,.72);
+      if(state.playerUI.showText)for(const draw of scene.draws){
+        const active=draw.segment===this.segment&&draw.index===index;
+        this.mesh('lyrics',gl.TRIANGLES,this.texture(draw.line,state,draw.segment,draw.index,active),active?1:.18,draw.first,6);
+      }
+      if(state.playerUI.showText&&!state.preview&&!state.seek&&F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time)){
         this.prepareScene(state,n+1);const next=state.lyricRuntime.upcomingLineIndex;
         if(next>=0)this.texture(state.lyricRuntime.upcomingLine,state,this.segment,next);
       }
@@ -5375,53 +5549,68 @@ audio.addEventListener('error',()=>updatePlayState(false));
 (() => {
   const F = Folia;
   class FumeVisualizer {
-    constructor(root) { this.root = root; root.className = 'fume-page-world'; this.canvas = F.el('canvas', { 'aria-label': '歌詞文章與閱讀鏡頭' }, root); this.key = ''; this.nodes = []; this.camera = null; }
+    constructor(root) { this.root = root; root.className = 'fume-page-world'; this.canvas = F.el('canvas', { 'aria-label': '歌詞文章與閱讀鏡頭' }, root); this.context = this.canvas.getContext('2d'); this.key = ''; this.nodes = []; this.camera = null; }
     compile(state, context) {
       let y = 0;
       return state.lines.map((line, index) => {
-        const size = 128 * state.playerUI.typography.lyricScale * state.settings.lyricScale;
-        const layout = F.TextLayout.fit(context, line.text, 1200, 600, { size, weight: state.playerUI.typography.weight, maxLines: 5, font: F.lyricFonts[state.playerUI.typography.font] });
-        const block = { line, index, x: 0, y, size: layout.size, height: layout.rows.length * layout.lineHeight, width: 1200 };
-        y += block.height + 100; return block;
+        const typography = state.playerUI.typography;
+        const options = { size: 128 * typography.lyricScale * state.settings.lyricScale, weight: typography.weight,
+          font: F.lyricFonts[typography.font], width: 1200, height: 600, maxLines: 5 };
+        const fit = F.TextLayout.fit(context, line.text, options.width, options.height, options);
+        const block = { line, index, y, fit, options, height: fit.rows.length * fit.lineHeight };
+        y += block.height + 96;
+        return block;
       });
     }
     update(state) {
-      const w = state.width, h = state.height, dpr = Math.min(1.5, state.dpr || 1), canvas = this.canvas;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-      const c = canvas.getContext('2d'), index = state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex;
-      const key = [state.revision,state.settings.lyricScale, JSON.stringify(state.playerUI.typography)].join(':');
+      const w = state.width, h = state.height, dpr = F.lyricDpr(state), canvas = this.canvas;
+      const pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; }
+      const c = this.context, runtime = state.lyricRuntime, index = runtime.visualLineIndex ?? runtime.activeLineIndex;
+      const typography = state.playerUI.typography;
+      const key = [state.revision, state.settings.lyricScale, typography.font, typography.weight, typography.lyricScale].join(':');
       if (key !== this.key) { this.key = key; this.blocks = this.compile(state, c); this.camera = null; }
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      const block = this.blocks[index]; if (!block || !state.playerUI.showText) return;
-      const target = { x: block.x + block.width * .5, y: block.y + block.height * .5 };
-      const jump=this.lastTime!=null&&Math.abs(this.lastTime-state.lyricRuntime.time)>.6;
-      this.lastTime=state.lyricRuntime.time;
-      if (!this.camera || jump || state.reduced || state.settings.tracking === 'stepped') this.camera = target;
-      else { const follow = 1 - Math.exp(-(state.dt || .016) * 5.6); this.camera.x = F.lerp(this.camera.x, target.x, follow); this.camera.y = F.lerp(this.camera.y, target.y, follow); }
-      const scale=Math.min(w/1550,h/1160)*state.settings.zoom;
-      const ink=F.lineFraction(state,block.line),left=w*.5-680*scale;
-      c.fillStyle='#ffcf9030';c.fillRect(left,0,1,h*.76);
-      c.fillStyle='#ffdb9c';c.fillRect(left-2,h*.4-block.height*scale/2,4,scale*block.height*ink);
-      c.save();c.beginPath();c.rect(0,h*.105,w,h*.59);c.clip();
-      c.save(); c.translate(w * .5, h * .4); c.scale(scale, scale); c.translate(-this.camera.x, -this.camera.y);
-      for (let j=Math.max(0,index-8);j<=Math.min(index+8,this.blocks.length-1);j++){
-        const item=this.blocks[j];
-        if (Math.abs(item.y - this.camera.y) > h / scale + item.height) continue;
-        c.save();
-        const focus=item.index===index;
-        const depth=F.clamp(1-Math.abs(item.y+item.height*.5-this.camera.y)*scale/(h*.36));
-        c.globalAlpha=focus?1:depth*(item.index<index?state.settings.textHold+.24:.36);
-        if(focus){
-          const wash=c.createLinearGradient(-32,0,1200,0);
-          wash.addColorStop(0,'#ffd58b35');wash.addColorStop(1,'#ffcb8000');
-          c.fillStyle=wash;c.fillRect(-32,item.y-14,1250,item.height+28);
-          c.fillStyle='#ffd39b';c.fillRect(0,item.y+item.height+12,1200*ink,4);
+      const block = this.blocks[index];
+      if (!block || !state.playerUI.showText) return;
+
+      const ink = F.lineFraction(state, block.line), duration = Math.max(.1, block.line.end - block.line.start);
+      const snap = state.seek || state.reduced || state.settings.tracking === 'stepped';
+      const drift = snap ? 0 : (ink * ink * (3 - 2 * ink) - .5) * Math.min(block.height * .28, duration * 24);
+      const target = block.y + block.height * .5 + drift;
+      const jump = this.lastTime != null && Math.abs(runtime.time - this.lastTime) > .8;
+      this.lastTime = runtime.time;
+      if (this.camera == null || snap || jump) this.camera = target;
+      else this.camera = F.lerp(this.camera, target, 1 - Math.exp(-(state.dt || .016) * (6 + 2 / Math.max(1, duration))));
+
+      const scale = Math.min(w / 1550, h / 1160) * state.settings.zoom;
+      if (!scale) return;
+      const palette = F.lyricPalette(state.theme), accent = F.rgb(palette.accent), paper = F.rgb(palette.lyricActive);
+      const left = w * .5 - 680 * scale;
+      c.fillStyle = F.rgb(palette.accent, .2); c.fillRect(left, h * .11, 1, h * .58);
+      c.fillStyle = accent; c.fillRect(left - 1, h * .4 + (block.y - this.camera) * scale, 3, scale * block.height * ink);
+      c.save(); c.beginPath(); c.rect(0, h * .105, w, h * .59); c.clip();
+      c.translate(w * .5, h * .4); c.scale(scale, scale); c.translate(-600, -this.camera);
+      for (let j = Math.max(0, index - 8); j <= Math.min(index + 8, this.blocks.length - 1); j++) {
+        const item = this.blocks[j], mid = item.y + item.height * .5, focus = j === index;
+        const depth = F.clamp(1 - Math.abs(mid - this.camera) * scale / (h * .36));
+        if (!focus && depth === 0) continue;
+        const layout = item.layout ??= F.prepareTimedText(c, item.line, { ...item.options, fit: item.fit });
+        c.globalAlpha = focus ? 1 : depth * (j < index ? state.settings.textHold + .18 : .32);
+        if (focus) {
+          if (!state.preview) {
+            const wash = c.createLinearGradient(-24, 0, 1200, 0);
+            wash.addColorStop(0, F.rgb(palette.accent, .14));
+            wash.addColorStop(.58, F.rgb(palette.secondary, .05));
+            wash.addColorStop(1, F.rgb(palette.secondary, 0));
+            c.fillStyle = wash; c.fillRect(-24, item.y - 12, 1224, item.height + 24);
+          }
+          c.fillStyle = F.rgb(palette.accent, .55); c.fillRect(0, item.y + item.height + 12, layout.maxWidth * ink, 3);
         }
-        F.drawTimedText(c, item.line, state.lyricRuntime.time, { x: item.x, y: item.y + item.height * .5, width: item.width, height: item.height + 20, size: item.size, align: 'left', color:focus?'#fff1cd':'#faf4ff', timed:focus,glow:'#ffc481',font:F.lyricFonts[state.playerUI.typography.font], weight: state.playerUI.typography.weight });
-        c.strokeStyle = F.rgb(state.theme.accent, .2); c.beginPath(); c.moveTo(item.x, item.y - 20); c.lineTo(item.x + 80, item.y - 20); c.stroke();
-        c.font='500 22px monospace';c.fillStyle='#ffdaaa';c.fillText(String(item.index+1).padStart(2,'0'),item.x-59,item.y+4); c.restore();
+        F.drawTimedText(c, item.line, runtime.time, { y: mid, prepared: layout, align: 'left',
+          color: paper, timed: focus && !state.reduced, glow: accent, glowBlur: state.preview ? 0 : 6, minimumOpacity: .66 });
       }
-      c.restore();c.restore();
+      c.restore();
     }
     dispose() { this.root.replaceChildren(); }
   }
@@ -5436,7 +5625,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
     constructor(root) {
       this.root = root; root.className = 'lumiere-lighting'; this.nodes = []; this.key = '';
       this.canvas = F.el('canvas', { 'aria-label': '光束照明歌詞' }, root);
-      this.mask = document.createElement('canvas'); this.art = document.createElement('canvas');
+      this.mask = document.createElement('canvas'); this.maskContext = this.mask.getContext('2d'); this.art = document.createElement('canvas');
       this.fallback = F.el('div', { class: 'lighting-fallback' }, root);
       this.gl = this.canvas.getContext('webgl', { alpha: true, antialias: false });
       this.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
@@ -5446,50 +5635,39 @@ audio.addEventListener('error',()=>updatePlayState(false));
     init() {
       const gl = this.gl;
       const vertex = 'attribute vec2 position;varying vec2 uv;void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}';
-      const fragment = `precision mediump float;varying vec2 uv;uniform sampler2D lyrics;uniform sampler2D previousLyrics;uniform float lineMix;uniform sampler2D art;uniform vec2 target[12];uniform float count,time,power,smoke,aspect,showText;uniform vec3 lightColor;uniform vec3 bodyColor;
+      const fragment = `precision mediump float;varying vec2 uv;uniform sampler2D lyrics;uniform sampler2D previousLyrics;uniform float lineMix;uniform sampler2D art;uniform vec2 target[12];uniform float count,time,power,smoke,aspect,showText,detail;uniform vec3 lightColor;uniform vec3 bodyColor;
         float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
         void main(){
-          float mist=noise(uv*7.+vec2(time*.045,0.))*.65+noise(uv*24.-time*.018)*.35;
+          float mist=.42;
+          if(detail>.5)mist=noise(uv*8.+vec2(time*.028,0.))*.55+noise(uv*31.-time*.012)*.45;
           vec3 shafts=vec3(0.);
-          vec3 pearl=mix(vec3(1.,.84,.54),lightColor,.24);
-          vec3 ice=mix(vec3(.21,.67,1.),lightColor,.22);
-          for(int i=0;i<12;i++){
+          vec3 pearl=mix(lightColor,vec3(1.),.44);
+          vec3 tint=mix(lightColor,bodyColor,.22);
+          for(int i=0;i<3;i++){
             if(float(i)>=count)break;
             vec2 t=target[i];
-            float dy=uv.y-t.y;
-            float z=clamp(dy/max(.01,1.-t.y),0.,1.);
-            float swing=.06*sin(time*.48+float(i));
-            float center=mix(t.x,.5+swing,z);
-            float width=(.019+.097*(1.-z))*min(1.,aspect*1.24);
+            float dy=uv.y-t.y,z=clamp(dy/max(.01,1.-t.y),0.,1.);
+            float swing=.024*sin(time*.45+float(i));
+            float center=mix(t.x,.48+(float(i)-1.)*.13+swing,z);
+            float width=(.026+.072*(1.-z))*min(1.,aspect*1.24);
             float d=(uv.x-center)*aspect;
-            float k=aspect*.28*z;
-            float left=(d+k)/width,right=(d-k)/width;
-            float lens=exp(-abs(d)*16.-abs(dy)*42.);
-            float cutoff=smoothstep(-.24,.04,dy);
-            shafts+=(ice*exp(-left*left)+pearl*exp(-right*right))*(.23+mist*.74)*cutoff;
-            shafts+=pearl*lens*.72;
+            float beam=d/width;
+            float cutoff=smoothstep(-.09,.06,dy);
+            shafts+=mix(tint,pearl,z)*exp(-beam*beam)*(.30+mist*.36*smoke)*cutoff;
+            shafts+=pearl*exp(-abs(d)*23.-abs(dy)*58.)*.20;
           }
-          vec4 text=mix(texture2D(previousLyrics,uv),texture2D(lyrics,uv),lineMix);
-          float glow=0.;
-          for(int i=0;i<8;i++){
-            float angle=float(i)*.7854;
-            vec2 d=vec2(cos(angle)/aspect,sin(angle))*.009;
-            vec4 sample=texture2D(lyrics,uv+d);glow+=sample.a*sample.r*.055;
-          }
-          vec2 cell=uv*vec2(aspect,1.)*64.+vec2(time*.44,time*.8);
-          float dust=smoothstep(.89,.99,hash(floor(cell)))*(1.-smoothstep(.0,.11,length(fract(cell)-.5)));
-          float edge=texture2D(art,uv).r;
-          vec3 base=vec3(.022,.032,.082)+ice*(mist*.12*smoke+edge*.04);
-          vec3 haze=shafts*(power*(.69+mist*.25*smoke+dust))/(1.+.3*count);
-          vec3 paper=mix(bodyColor,vec3(1.),.6);
-          vec3 letters=paper*text.a*(.34+.83*text.r)+pearl*glow;
-          gl_FragColor=vec4(base+haze/(1.+haze*1.15)*(1.-.6*showText*exp(-abs(uv.y-.5)*18.))+letters*showText,1.);
+          float text=mix(texture2D(previousLyrics,uv).a,texture2D(lyrics,uv).a,lineMix);
+          float edge=detail>.5?texture2D(art,uv).r:0.;
+          vec3 base=vec3(.017)+tint*(.037+mist*.045*smoke+edge*.026);
+          vec3 haze=shafts*power/(1.+.4*count);
+          float ink=showText*text;
+          gl_FragColor=vec4((base+haze/(1.+haze))*(1.-ink*.65)+mix(bodyColor,vec3(1.),.48)*ink,1.);
         }`;
       this.program = F.WebGLWorld.prototype.program.call({ gl }, vertex, fragment); this.buffer = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
       this.loc={position:gl.getAttribLocation(this.program,'position')};
-      for(const name of ['target[0]','count','time','power','smoke','aspect','showText','lightColor','bodyColor','lyrics','previousLyrics','lineMix','art'])this.loc[name]=gl.getUniformLocation(this.program,name);
-      this.targetValues=new Float32Array(24);this.lightColor=new Float32Array(3);this.bodyColor=new Float32Array(3);
+      for(const name of ['target[0]','count','time','power','detail','smoke','aspect','showText','lightColor','bodyColor','lyrics','previousLyrics','lineMix','art'])this.loc[name]=gl.getUniformLocation(this.program,name);
+      this.targetValues=new Float32Array(24);this.focus=null;this.lightColor=new Float32Array(3);this.bodyColor=new Float32Array(3);
       this.entries=new Map();this.uploaded=new Map();this.activeEntry=null;this.previousEntry=null;
       this.texture=gl.createTexture();this.edge=gl.createTexture();this.artRevision=-1;
       const blank=document.createElement('canvas');blank.width=blank.height=1;this.upload(this.texture,blank,0);
@@ -5503,56 +5681,102 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }else{gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,canvas);}
     }
     prepare(line,state){
-      const w=Math.min(1280,Math.round(1800*state.width/state.height)),h=Math.round(w*state.height/state.width),typo=state.playerUI.typography;
-      const key=[state.revision,line?.start,line?.text,w,h,typo.font,typo.weight,typo.lyricScale,state.settings.lyricScale].join('|');
+      const ratio=state.width/state.height, limit=state.preview?640:1120;
+      const w=Math.max(1,Math.round(limit*Math.min(1,ratio))),h=Math.max(1,Math.round(w/ratio)),typo=state.playerUI.typography;
+      const size=Math.min(72,Math.max(36,state.width*.06))*w/state.width*typo.lyricScale*state.settings.lyricScale;
+      const key=[state.revision,line?.start,line?.text,w,h,size,typo.font,typo.weight].join('|');
       if(this.entries.has(key))return this.entries.get(key);
-      const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const c=canvas.getContext('2d');
-      const options={width:w*.84,height:h*.48,size:Math.min(72,Math.max(36,state.width*.06))*w/state.width*typo.lyricScale*state.settings.lyricScale,font:F.lyricFonts[typo.font],weight:typo.weight};
-      const entry={key,line,canvas,texture:this.gl.createTexture(),targets:[],prepared:line?F.prepareTimedText(c,line,options):null,lastSample:''};
-      this.entries.set(key,entry);this.raster(line,state,entry);
-      for(const [id,item]of this.entries)if(this.entries.size>4&&item!==entry&&item!==this.activeEntry&&item!==this.previousEntry){this.gl.deleteTexture(item.texture);this.uploaded.delete(item.texture);this.entries.delete(id);}
+      const options={width:w*.84,height:h*.48,size,font:F.lyricFonts[typo.font],weight:typo.weight};
+      const prepared=line?F.prepareTimedText(this.maskContext,line,options):null;
+      const entry={key,line,w,h,texture:this.gl.createTexture(),prepared,staticText:null,
+        samples:new Uint8Array(prepared?.uniform?Math.min(1,prepared.glyphs.length):prepared?.glyphs.length||0).fill(255), anchors:[]};
+      for(const glyph of prepared?.glyphs||[]){
+        let anchor=entry.anchors[glyph.wordIndex];
+        if(!anchor){
+          anchor=entry.anchors[glyph.wordIndex]={word:glyph.word,x:0,y:0,count:0};
+        }
+        anchor.x+=.5+(glyph.x+glyph.advance*.5-glyph.rowWidth*.5)/w;
+        anchor.y+=.59-glyph.y/h;
+        anchor.count++;
+      }
+      for(const anchor of entry.anchors){anchor.x/=anchor.count;anchor.y/=anchor.count;}
+      this.entries.set(key,entry);
+      for(const [id,item] of this.entries){
+        if(this.entries.size<=4)break;
+        if(item===entry||item===this.activeEntry||item===this.previousEntry)continue;
+        this.gl.deleteTexture(item.texture);this.uploaded.delete(item.texture);this.entries.delete(id);
+      }
       return entry;
     }
-    raster(line,state,entry){
-      const time=state.lyricRuntime.time,sample=line?(time<line.start?'waiting':time>line.end+.6?'passed':Math.floor(time*30)):'empty';
-      if(entry.lastSample===sample)return;entry.lastSample=sample;
-      const c=entry.canvas.getContext('2d'),w=entry.canvas.width,h=entry.canvas.height;entry.targets.length=0;c.clearRect(0,0,w,h);
-      if(line){
-        const layout=entry.prepared;c.font=`${layout.weight} ${layout.size}px ${layout.font}`;c.textBaseline='middle';c.textAlign='left';
-        for(const glyph of layout.glyphs){
-          const value=F.graphemeGlow(glyph.window,time),status=F.resolveWordState(glyph.word,time),gray=Math.round(status==='waiting'?24:Math.min(255,122+value.glow*133));
-          const x=(w-glyph.rowWidth)/2+glyph.x,y=h*.41+glyph.y;c.fillStyle=`rgb(${gray},${gray},${gray})`;c.fillText(glyph.text,x,y);
-          if(status==='active'&&!entry.targets.some(target=>target.index===glyph.wordIndex))entry.targets.push({index:glyph.wordIndex,x:(x+glyph.advance/2)/w,y:1-y/h});
-        }
-      }
-      this.upload(entry.texture,entry.canvas,0);
+    raster(state,entry,rest=false){
+      const time=state.lyricRuntime.time,staticText=!!(state.reduced||rest||!entry.line),steps=state.preview?8:16;
+      const changed=!staticText&&F.sampleTimedText(entry.prepared,time,entry.samples,steps,.61);
+      if(!changed&&staticText===entry.staticText)return;
+      entry.staticText=staticText;
+      const {w,h,line,prepared}=entry,canvas=this.mask,c=this.maskContext;
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+      c.clearRect(0,0,w,h);
+      if(line)F.drawTimedText(c,line,time,{x:w*.5,y:h*.41,prepared,timed:!staticText,
+        color:'#fff',glowBlur:0,samples:entry.samples,steps});
+      this.upload(entry.texture,canvas,0);
     }
     update(state) {
       const line = state.lyricRuntime.activeLine, gl = this.gl;
-      this.fallback.hidden = !!gl && !this.lost; this.fallback.textContent = state.playerUI.showText ? line?.text || '' : '';
-      if (!gl || this.lost) return;
-      const entry=this.prepare(line,state);
-      if(entry!==this.activeEntry){this.previousEntry=this.activeEntry;this.activeEntry=entry;this.entered=state.now;this.key=entry.key;}
-      this.raster(line,state,entry);
-      const transition=state.reduced?0:F.renderHints(line).enterDuration,blend=transition?F.clamp((state.now-this.entered)/(transition*1000)):1;
-      if(this.previousEntry&&blend<1)this.raster(this.previousEntry.line,state,this.previousEntry);
-      if(blend===1)this.previousEntry=null;
-      if(F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time))this.prepare(state.lyricRuntime.upcomingLine,state);
-      if (this.artRevision !== F.artwork.revision) {
-        this.artRevision = F.artwork.revision; this.art.width = this.art.height = 128; const c = this.art.getContext('2d', { willReadFrequently: true }); F.artwork.draw(c, 0, 0, 128, 128);
-        const data = c.getImageData(0, 0, 128, 128), source = new Uint8ClampedArray(data.data);
-        for (let y = 1; y < 127; y++) for (let x = 1; x < 127; x++) { const i = (y * 128 + x) * 4, value = Math.min(255, Math.abs(source[i + 4] - source[i - 4]) + Math.abs(source[i + 512] - source[i - 512])); data.data[i] = data.data[i + 1] = data.data[i + 2] = value; }
-        c.putImageData(data, 0, 0); this.upload(this.edge, this.art, 1);
+      this.fallback.hidden = !!gl && !this.lost;
+      if(!gl||this.lost){
+        const text=state.playerUI.showText?line?.text||'':'';
+        if(this.fallback.textContent!==text)this.fallback.textContent=text;
+        return;
       }
-      const dpr = Math.min(1.5, state.dpr || 1), w = Math.round(state.width * dpr), h = Math.round(state.height * dpr);
-      if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; }
-      gl.viewport(0, 0, w, h); gl.useProgram(this.program); gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-      const position = this.loc.position; gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-      const targets = this.targetValues, lights = (entry.targets.length ? entry.targets : [{ x: .3 + Math.sin(state.reduced?0:state.time * .08) * .1, y: .6 }, { x: .7, y: .55 }]).slice(0, 12);
-      targets.fill(0);lights.forEach((target, index) => { targets[index * 2] = target.x; targets[index * 2 + 1] = target.y; });
+      if(!state.width||!state.height)return;
+      const entry=this.prepare(line,state),snap=state.seek||state.reduced;
+      if(entry!==this.activeEntry){
+        this.previousEntry=snap?null:this.activeEntry;this.activeEntry=entry;this.entered=state.now;this.key=entry.key;
+      }
+      if(snap)this.previousEntry=null;
+      this.raster(state,entry);
+      const duration=F.renderHints(line).enterDuration*1000;
+      const t=this.previousEntry&&duration?F.clamp((state.now-this.entered)/duration):1;
+      const blend=t*t*(3-2*t);
+      if(t===1)this.previousEntry=null;
+      const upcoming=state.lyricRuntime.upcomingLine;
+      if(state.playerUI.showText&&!state.preview&&!state.seek&&F.shouldPreheatLine(upcoming,state.lyricRuntime.time))this.raster(state,this.prepare(upcoming,state),true);
+      const artRevision=state.preview?-1:F.artwork?.revision??-1;
+      if (this.artRevision !== artRevision || !this.uploaded.has(this.edge)) {
+        this.artRevision=artRevision;this.art.width=this.art.height=96;const c=this.art.getContext('2d',{willReadFrequently:true});
+        if(artRevision>=0)F.artwork.draw(c,0,0,96,96);
+        const data=c.getImageData(0,0,96,96),source=new Uint8ClampedArray(data.data);
+        for(let y=1;y<95;y++)for(let x=1;x<95;x++){
+          const i=(y*96+x)*4;
+          data.data[i]=Math.min(255,Math.abs(source[i+4]-source[i-4])+Math.abs(source[i+384]-source[i-384]));
+        }
+        c.putImageData(data,0,0);this.upload(this.edge,this.art,1);
+      }
+      const dpr=F.lyricDpr(state,1.25),w=Math.round(state.width*dpr),h=Math.round(state.height*dpr);
+      if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
+      gl.viewport(0,0,w,h);gl.useProgram(this.program);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+      const position=this.loc.position;gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+
+      const time=state.lyricRuntime.time;
+      let x=.5,y=.59;
+      for(const anchor of entry.anchors){
+        x=anchor.x;y=anchor.y;
+        if(time<anchor.word.end)break;
+      }
+      if(!this.focus||snap)this.focus={x,y};
+      else {
+        const follow=1-Math.exp(-(state.dt||.016)*8);
+        this.focus.x=F.lerp(this.focus.x,x,follow);this.focus.y=F.lerp(this.focus.y,y,follow);
+      }
+      const targets=this.targetValues,count=state.preview||state.reduced?1:3;
+      for(let i=0;i<count;i++){
+        targets[i*2]=F.clamp(this.focus.x+(i-(count-1)*.5)*.105,.08,.92);
+        targets[i*2+1]=this.focus.y+(i===1?0:.025);
+      }
       gl.uniform2fv(this.loc['target[0]'], targets);
-      for (const [key, value] of Object.entries({ count: lights.length, time: state.reduced ? 0 : state.time, power: (.86 + F.stagePulse(state)*.7) * state.settings.light, smoke: state.settings.smoke ?? 1, aspect: state.width / state.height, showText: Number(state.playerUI.showText) })) gl.uniform1f(this.loc[key], value);
-      for (const [key,value] of [['lightColor',state.theme.glow],['bodyColor',state.theme.lyricActive]]){const target=key==='lightColor'?this.lightColor:this.bodyColor;for(let i=0;i<3;i++)target[i]=value[i]/255;gl.uniform3fv(this.loc[key],target);}
+      for (const [key, value] of Object.entries({ count, time: state.reduced ? 0 : state.time, power: (.88 + (state.preview ? 0 : F.stagePulse(state)*.24 + Math.sin((state.reduced?0:state.time)*1.15)*.08)) * state.settings.light, detail: Number(!state.preview), smoke: state.settings.smoke ?? 1, aspect: state.width / state.height, showText: Number(state.playerUI.showText) })) gl.uniform1f(this.loc[key], value);
+      const palette=F.lyricPalette(state.theme);
+      for (const [key,value] of [['lightColor',palette.accent],['bodyColor',palette.lyricActive]]){const target=key==='lightColor'?this.lightColor:this.bodyColor;for(let i=0;i<3;i++)target[i]=value[i]/255;gl.uniform3fv(this.loc[key],target);}
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, entry.texture); gl.uniform1i(this.loc.lyrics, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.edge); gl.uniform1i(this.loc.art, 1); gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.previousEntry?.texture||this.texture);gl.uniform1i(this.loc.previousLyrics,2);gl.uniform1f(this.loc.lineMix,blend);gl.drawArrays(gl.TRIANGLES,0,6);
     }
     dispose() { const gl = this.gl; if (gl) { for(const entry of this.entries?.values()||[])gl.deleteTexture(entry.texture);gl.deleteTexture(this.texture); gl.deleteTexture(this.edge); gl.deleteBuffer(this.buffer); gl.deleteProgram(this.program); gl.getExtension('WEBGL_lose_context')?.loseContext(); } this.root.replaceChildren(); }
@@ -5662,7 +5886,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(this.phase===null||state.reduced||jumped)this.wheelSpring.snap(target);
       this.phase=this.wheelSpring.step(target,dt,46,7);this.velocity=this.wheelSpring.velocity;
       const impulse = target - this.phase, w = state.width, h = state.height, radius = Math.min(w * (w<h?.21:.188), h * .235) * state.settings.radius;
-      const cx=w<h?w*.5:w*.252,cy=w<h?h*.235:h*.393,pulse=F.stagePulse(state);
+      const cx=w<h?w*.5:w*.252,cy=w<h?h*.235:h*.393,pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
       this.rail.hidden = !state.playerUI.showText;
       this.rows.forEach(item => {
         item.row.classList.toggle('current',item.index===index);
@@ -5675,7 +5899,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const c = this.canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const gear = (x, y, r, teeth, angle) => {
         c.save(); c.translate(x, y); c.rotate(angle); const metal=c.createLinearGradient(-r,-r,r,r);
-        metal.addColorStop(0,'#84634b');metal.addColorStop(.3,'#ffe7ab');metal.addColorStop(.58,'#bb815a');metal.addColorStop(1,'#fff1c4');
+        metal.addColorStop(0,F.rgb(ac,.45));metal.addColorStop(.3,F.rgb(fg,.8));metal.addColorStop(.58,F.rgb(ac,.6));metal.addColorStop(1,F.rgb(fg,.85));
         c.strokeStyle=metal;c.lineWidth=Math.max(1,r*.009);
         c.beginPath(); for (let n = 0; n <= teeth * 4; n++) { const a = n / (teeth * 4) * Math.PI * 2, rr = r * (n % 4 < 2 ? 1 : .94); const px = Math.cos(a) * rr, py = Math.sin(a) * rr; if (n === 0) c.moveTo(px, py); else c.lineTo(px, py); } c.closePath(); c.stroke();
         c.beginPath(); c.arc(0, 0, r * .72, 0, Math.PI * 2); c.stroke();
@@ -5685,22 +5909,22 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const angle=this.phase+(state.reduced?0:state.time*.085);
       c.save();c.translate(cx,cy);
       const dial=radius*1.14;
-      c.strokeStyle='#ffce8e66';c.beginPath();c.arc(0,0,dial,0,7);c.stroke();
+      c.strokeStyle=F.rgb(ac,.4);c.beginPath();c.arc(0,0,dial,0,7);c.stroke();
       for(let i=0;i<60;i++){
-        c.rotate(Math.PI/30);c.fillStyle=i%5?'#ffeab989':'#ffeac2';
+        c.rotate(Math.PI/30);c.fillStyle=i%5?F.rgb(fg,.5):F.rgb(fg,.8);
         c.fillRect(-.7,-dial,1.4,dial*(i%5?.025:.067));
       }
-      c.rotate(-Math.PI/2);c.strokeStyle='#ffdb95';c.shadowBlur=10+pulse*12;c.shadowColor='#ffb74d';
+      c.rotate(-Math.PI/2);c.strokeStyle=F.rgb(ac,.95);c.shadowBlur=3+pulse*3;c.shadowColor=F.rgb(ac,.4);
       c.lineWidth=3;c.beginPath();c.arc(0,0,dial,0,Math.PI*2*F.lineFraction(state,state.lines[index]));c.stroke();c.restore();
       gear(cx,cy,radius*.83,48,angle);gear(cx+radius*.9,cy+radius*.78,radius*.35,18,-angle*48/18);
       gear(cx-radius*.88,cy-radius*.7,radius*.25,14,-angle*48/14);
       const theta=(state.reduced?0:Math.sin(state.time*Math.PI)*.35+impulse)*state.settings.escapement;
       c.save();c.translate(cx,cy);c.rotate(theta);
-      c.strokeStyle='#fff1cd';c.lineWidth=2;c.beginPath();c.moveTo(0,-radius*.23);c.lineTo(0,radius*.72);c.stroke();
-      c.fillStyle='#ffda91';c.beginPath();c.arc(0,radius*.72,radius*.077,0,7);c.fill();c.restore();
-      c.fillStyle='#171528';c.beginPath();c.arc(cx,cy,radius*.19,0,7);c.fill();
+      c.strokeStyle=F.rgb(fg,.9);c.lineWidth=2;c.beginPath();c.moveTo(0,-radius*.23);c.lineTo(0,radius*.72);c.stroke();
+      c.fillStyle=F.rgb(ac,.95);c.beginPath();c.arc(0,radius*.72,radius*.077,0,7);c.fill();c.restore();
+      c.fillStyle=F.rgb(state.theme.canvas,.92);c.beginPath();c.arc(cx,cy,radius*.19,0,7);c.fill();
       c.textAlign='center';c.textBaseline='middle';c.font='500 '+Math.max(11,radius*.115)+'px monospace';
-      c.fillStyle='#ffe4ad';c.fillText(String(index+1).padStart(2,'0'),cx,cy);
+      c.fillStyle=F.rgb(fg,.9);c.fillText(String(index+1).padStart(2,'0'),cx,cy);
     }
     dispose() { this.root.replaceChildren(); }
   }
@@ -5711,81 +5935,110 @@ audio.addEventListener('error',()=>updatePlayState(false));
 <script data-module="runtime/visualizer/sonnet/renderer.js">
 (() => {
   const F = Folia;
+  const instrumental = { text: '?', words: [], start: 0, end: Infinity };
   class SonnetVisualizer {
-    constructor(root) { this.root = root; root.className = 'sonnet-director'; this.canvas = F.el('canvas', { 'aria-label': 'Sonnet 動態字體海報' }, root); this.nodes = []; this.key = ''; this.prepared = new Map(); this.energy = 0; }
+    constructor(root) { this.root = root; root.className = 'sonnet-director'; this.canvas = F.el('canvas', { 'aria-label': 'Sonnet 動態字體海報' }, root); this.nodes = []; this.key = ''; this.prepared = new Map(); this.context = this.canvas.getContext('2d'); }
     prepare(line, state) {
-      const cacheKey=[state.revision,line.start,line.text,state.settings.shots].join('|');
+      const cacheKey=[state.revision,line.start,line.text].join('|');
       if(this.prepared.has(cacheKey))return this.prepared.get(cacheKey);
-      const random = F.random(F.hash(line.text + line.start));
-      const phrases = F.Storyboard.phrases(line.text, 4), words = line.words;
-      let cursor = 0;
-      const result=phrases.map((text, index) => {
-        const from = cursor; cursor += text.length; let end = 0;
-        const timed = words.filter(word => { const start = end; end += word.text.length; return end > from && start < cursor; });
-        return { text, words: timed, start: line.start, end: line.end, x:index%2?.25:.128, y:.424+(index-(phrases.length-1)/2)*.134, angle:-.055, scale:1 };
+      const phrases = F.Storyboard.phrases(line.text, 4);
+      let wordOffset=0,phraseOffset=0;
+      const words=line.words.map(word=>{
+        const match=line.text.indexOf(word.text,wordOffset),from=match<0?wordOffset:match;
+        wordOffset=from+word.text.length;
+        return {word,from,to:wordOffset};
+      });
+      const result=phrases.map((text,index)=>{
+        const from=phraseOffset,to=from+text.length;
+        phraseOffset=to;
+        const timed=[];
+        for(const span of words){
+          if(span.to<=from||span.from>=to)continue;
+          if(span.from>=from&&span.to<=to){timed.push(span.word);continue;}
+          const start=Math.max(from,span.from)-span.from,end=Math.min(to,span.to)-span.from;
+          const windows=F.prepareWordGlow(span.word).windows;
+          const first=F.graphemes(span.word.text.slice(0,start)).length;
+          const last=F.graphemes(span.word.text.slice(0,end)).length-1;
+          timed.push({text:span.word.text.slice(start,end),start:windows[first].start,end:windows[last].end});
+        }
+        return {text,words:timed,start:line.start,end:line.end,x:index%2?.25:.128,
+          y:.424+(index-(phrases.length-1)/2)*.134,angle:-.055};
       });
       this.prepared.set(cacheKey,result);if(this.prepared.size>4)this.prepared.delete(this.prepared.keys().next().value);return result;
     }
     update(state) {
-      const w = state.width, h = state.height, dpr = Math.min(state.dpr || 1, 1.5), canvas = this.canvas;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-      const c = canvas.getContext('2d'), line = state.lyricRuntime.activeLine || { text: '♪', words: [], start: 0, end: Infinity };
-      const key = state.revision + ':' + (state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex) + ':' + line.text;
-      if (key !== this.key) { this.previous = this.fragments; this.fragments = this.prepare(line, state); this.entered = state.now; this.key = key; }
-      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      if(F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time))this.prepare(state.lyricRuntime.upcomingLine,state);
-      const hints=F.renderHints(line),duration=hints.lineTransitionMode==='normal'?hints.enterDuration*2500:hints.enterDuration*1000;
-      const t = state.reduced || !duration ? 1 : F.clamp((state.now - this.entered) / duration), ease = 1 - (1 - t) ** 3, tuning = state.settings;
-      this.energy = F.lerp(this.energy, state.audio.bass, 1 - Math.exp(-(state.dt || .016) * 3));
-      const motion = state.reduced ? 0 : tuning.motionScale * ({ calm: .3, normal: 1, chaotic: 1.8 }[state.playerUI.animationIntensity] || 1);
-      const beat=F.stagePulse(state),time=state.reduced?0:state.time;
-      const camera=1+Math.sin(time*.24)*.012*tuning.breathScale+beat*.022*tuning.cameraScale;
+      const w=state.width,h=state.height,dpr=F.lyricDpr(state),canvas=this.canvas;
+      const pixelWidth=Math.round(w*dpr),pixelHeight=Math.round(h*dpr);
+      if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight;}
+      const c=this.context,runtime=state.lyricRuntime,line=runtime.activeLine||runtime.renderLine||instrumental;
+      const n=(runtime.visualLineIndex??runtime.activeLineIndex)+1;
+      const key=[state.revision,n,line.text].join(':');
+      if(key!==this.key){
+        this.previous=state.seek||state.reduced?null:this.fragments;
+        this.fragments=this.prepare(line,state);this.entered=state.now;this.key=key;
+      }
+      if(state.reduced||state.seek)this.previous=null;
+      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+      if(!state.preview&&!state.seek&&F.shouldPreheatLine(runtime.upcomingLine,runtime.time))this.prepare(runtime.upcomingLine,state);
+      const duration=F.renderHints(line).enterDuration*1000,tuning=state.settings;
+      const t=this.previous&&duration?F.clamp((state.now-this.entered)/duration):1,ease=1-(1-t)**3;
+      if(t===1)this.previous=null;
+      const motion=state.reduced?0:tuning.motionScale*({calm:.3,normal:1,chaotic:1.5}[state.playerUI.animationIntensity]||1);
+      const beat=state.preview?0:F.stagePulse(state),time=state.reduced?0:state.time;
+      const camera=1+Math.sin(time*.24)*.01*tuning.breathScale+beat*.014*tuning.cameraScale;
+      const parallax=state.preview?0:(state.pointer?.x||0)*motion*tuning.parallaxScale*12;
+      const palette=F.lyricPalette(state.theme),paper=F.rgb(palette.lyricActive),accent=F.rgb(palette.accent);
+      const ink=F.rgb(palette.canvas.map((value,i)=>Math.round(value*.65+palette.primary[i]*.1)));
       c.save();c.translate(w/2,h*.4);c.scale(camera,camera);c.translate(-w/2,-h*.4);
-      c.translate(Math.sin(time*.13)*8*motion*tuning.driftScale,Math.cos(time*.11)*4*motion*tuning.driftScale);
-      const parallax=state.pointer?.x*motion*tuning.parallaxScale*16||0;
-      const n=(state.lyricRuntime.visualLineIndex??state.lyricRuntime.activeLineIndex)+1;
-      const scarlet='#ff503d',cream='#ffefcb',ink='#221426';
+      c.translate(Math.sin(time*.13)*6*motion*tuning.driftScale,Math.sin(time*.11)*3*motion*tuning.driftScale);
       c.save();c.translate(parallax,0);
-      c.fillStyle=scarlet;c.fillRect(w*.08,h*.15,w*.36,h*.5);
-      c.beginPath();c.arc(w*.7,h*.32,Math.min(w*.205,h*.215)*(1+beat*.065),0,7);
-      c.fillStyle='#ffab60';c.fill();c.clip();
-      c.fillStyle=ink;for(let i=0;i<32;i++)c.fillRect(w*.45,h*.32+(i+time%1)*h*.009,w*.52,h*(.001+i*.00025));
+      c.fillStyle=F.rgb(palette.primary,.82);c.fillRect(w*.08,h*.15,w*.36,h*.5);
+      c.beginPath();c.arc(w*.7,h*.32,Math.min(w*.205,h*.215)*(1+beat*.04),0,Math.PI*2);
+      c.fillStyle=F.rgb(palette.secondary,.88);c.fill();c.clip();
+      c.fillStyle=ink;c.globalAlpha=.58;
+      const stripes=state.preview?14:24,spacing=h*.31/stripes;
+      for(let i=0;i<stripes;i++)c.fillRect(w*.45,h*.31+(i+(time*.23)%1)*spacing,w*.52,h*.0015+i*.18);
       c.restore();
-      c.save();c.font='900 '+Math.min(w*.32,h*.4)+'px Arial';c.textBaseline='middle';c.textAlign='center';
-      c.lineWidth=1.5;c.strokeStyle='#fff0cb88';c.strokeText(String(Math.max(0,n)).padStart(2,'0'),w*.412,h*.42);
-      c.restore();
-      c.fillStyle=cream;c.font='500 '+Math.max(10,Math.min(14,w*.016))+'px monospace';
+
+      c.textBaseline='middle';c.textAlign='center';c.font='900 '+Math.min(w*.32,h*.4)+'px Arial';
+      c.lineWidth=1;c.strokeStyle=F.rgb(palette.lyricActive,.48);
+      c.strokeText(String(Math.max(0,n)).padStart(2,'0'),w*.412,h*.42);
+      c.fillStyle=paper;c.font='500 '+Math.max(10,Math.min(14,w*.016))+'px monospace';c.textAlign='left';
       c.fillText('SONNET   /   '+String(n).padStart(2,'0'),w*.08,h*.13);
-      c.fillRect(w*.08,h*.69,w*.84*F.lineFraction(state,line),2);
-      c.textAlign='right';c.fillText(F.fmt(state.time),w*.92,h*.68);c.textAlign='left';
-      const paint = (fragments, outgoing) => {
-        if (!fragments || !state.playerUI.showText) return;
-        c.save(); c.globalAlpha = outgoing ? (1 - t) * .65 : ease;
-        for (const [index, fragment] of fragments.entries()) {
-          c.save();
-          const shift = (outgoing ? -t : 1 - ease) * w * .08 * motion * tuning.transitionMotionScale;
-          c.translate(w * fragment.x + shift, h * fragment.y + Math.sin(time * .35 + index) * 3 * motion * tuning.mgSwimScale);
-          c.rotate(fragment.angle * motion); c.scale(fragment.scale, fragment.scale);
-          const options = { x: 0, y: 0, width:w*.655,height:h*.125,size:Math.min(w*.112,h*.105)*tuning.lyricScale*state.playerUI.typography.lyricScale, align: 'left', font: F.lyricFonts[state.playerUI.typography.font], weight: state.playerUI.typography.weight, color:cream,glow:ink,minimumOpacity:.75 };
-          const fit=F.prepareTimedText(c,fragment,options);
-          c.fillStyle=ink;c.fillRect(-fit.size*.16,-fit.lineHeight*fit.rows.length*.48,
-            Math.max(...fit.glyphs.map(g=>g.rowWidth),0)+fit.size*.32,fit.lineHeight*fit.rows.length*.97);
-          if (tuning.ghostScale && !state.reduced) {
-            c.save(); c.translate(-5 * tuning.ghostScale, 3); c.globalAlpha *= .18; F.drawTimedText(c, fragment, state.lyricRuntime.time, { ...options, color: F.rgb(state.theme.accent) }); c.restore();
-          }
-          if (tuning.caScale && !state.reduced) {
-            c.save(); c.translate(2 * tuning.caScale, 0); c.globalAlpha *= .3; F.drawTimedText(c, fragment, state.lyricRuntime.time, { ...options, color: F.rgb(state.theme.primary) }); c.restore();
-          }
-          if (outgoing && !state.reduced) c.filter = `blur(${t * 8 * tuning.transitionBlurScale}px)`;
-          F.drawTimedText(c, fragment, state.lyricRuntime.time, options); c.restore();
-          if (t < 1 && !state.reduced && tuning.transitionGlitchScale > 0) {
-            c.save(); c.globalAlpha *= .25 * (1 - t); c.beginPath(); c.rect(0, h * fragment.y - 8, w, 9); c.clip();
-            F.drawTimedText(c, fragment, state.lyricRuntime.time, { ...options, x: w * fragment.x + (index % 2 ? -1 : 1) * 22 * tuning.transitionGlitchScale, y: h * fragment.y, color: F.rgb(state.theme.accent) }); c.restore();
-          }
+      c.fillStyle=accent;c.fillRect(w*.08,h*.69,w*.84*F.lineFraction(state,line),2);
+      c.textAlign='right';c.fillStyle=paper;c.fillText(F.fmt(state.time),w*.92,h*.68);
+
+      if(state.playerUI.showText){
+        const typo=state.playerUI.typography;
+        const options={width:w*.655,height:h*.125,size:Math.min(w*.112,h*.105)*tuning.lyricScale*typo.lyricScale,
+          align:'left',font:F.lyricFonts[typo.font],weight:typo.weight,color:paper,minimumOpacity:.68,
+          glow:accent,glowBlur:state.preview||state.reduced?0:Math.min(3,tuning.caScale+tuning.ghostScale)};
+        if(this.previous&&t<.45)this.paint(c,this.previous,state,options,{w,h,time,motion,shift:-t*.022,alpha:(1-t/.45)*.28,outgoing:true});
+        this.paint(c,this.fragments,state,options,{w,h,time,motion,shift:(1-ease)*.04,alpha:.7+.3*ease,outgoing:false});
+      }
+      c.restore();
+    }
+    paint(c,fragments,state,options,pose){
+      const {w,h,time,motion,shift,alpha,outgoing}=pose,tuning=state.settings;
+      c.save();c.globalAlpha=alpha;
+      for(let i=0;i<fragments.length;i++){
+        const fragment=fragments[i],fit=F.prepareTimedText(c,fragment,options);
+        c.save();
+        c.translate(w*(fragment.x+shift*motion*tuning.transitionMotionScale),
+          h*fragment.y+Math.sin(time*.35+i)*2*motion*tuning.mgSwimScale);
+        c.rotate(fragment.angle*motion);
+        const plateHeight=fit.lineHeight*fit.rows.length;
+        c.fillStyle=F.rgb(F.lyricPalette(state.theme).canvas,.96);
+        c.fillRect(-fit.size*.16,-plateHeight*.49,fit.maxWidth+fit.size*.32,plateHeight*.98);
+        const glowBlur=outgoing?Math.min(3,options.glowBlur*tuning.transitionBlurScale):options.glowBlur;
+        F.drawTimedText(c,fragment,state.lyricRuntime.time,{...options,prepared:fit,timed:!outgoing&&!state.reduced,glowBlur});
+        if(!outgoing&&shift&&motion&&!state.preview&&tuning.transitionGlitchScale){
+          c.fillStyle=F.rgb(F.lyricPalette(state.theme).accent,Math.min(.5,shift*8*tuning.transitionGlitchScale));
+          c.fillRect(-fit.size*.16,plateHeight*.49-1,fit.maxWidth+fit.size*.32,1);
         }
         c.restore();
-      };
-      if (t < 1) paint(this.previous, true); paint(this.fragments, false); c.restore();
+      }
+      c.restore();
     }
     dispose() { this.root.replaceChildren(); }
   }
@@ -5851,21 +6104,21 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const primary = state.theme.primary, accent = state.theme.accent, canvasColor = state.theme.canvas;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const pulse=F.stagePulse(state),progress=F.lineFraction(state,line);
-      const dark='#171926',paper='#fff0cb';
+      const dark='#171926',paper='#f4f1ea',sec=state.theme.secondary||primary,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
       const fill=c.createLinearGradient(0,0,w,h*split);
-      fill.addColorStop(0,'#ffb467');fill.addColorStop(1,F.rgb(primary));
-      c.fillStyle=mode==='gradient'?fill:mode==='mono'?paper:'#ffab70';c.fillRect(0,0,w,h*split);
-      c.fillStyle=mode==='mono'?dark:'#172c48';c.fillRect(0,h*split,w,h*(1-split));
+      fill.addColorStop(0,F.rgb(mix(accent,sec,.35)));fill.addColorStop(1,F.rgb(primary));
+      c.fillStyle=mode==='gradient'?fill:mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.12));c.fillRect(0,0,w,h*split);
+      c.fillStyle=mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8));c.fillRect(0,h*split,w,h*(1-split));
       c.save();c.beginPath();c.rect(0,0,w,h*split);c.clip();
       const r=Math.min(w*.285,h*.31)*(1+.06*pulse);
       const x=w*(.79+(state.reduced?0:(progress-.5)*.08)),y=h*split;
       for(let i=0;i<6;i++){
         c.beginPath();c.arc(x,y,r*(1-i*.14),0,7);
-        c.fillStyle=i%2?paper:mode==='mono'?dark:i===0?F.rgb(primary):'#dc4d3f';c.fill();
+        c.fillStyle=i%2?paper:mode==='mono'?dark:i===0?F.rgb(primary):F.rgb(mix(sec,[40,20,20],.25));c.fill();
       }
       c.restore();
       c.save();c.beginPath();c.rect(0,h*split,w,h*(1-split));c.clip();
-      c.strokeStyle=mode==='mono'?paper:'#72d8d9';c.lineWidth=Math.max(2,h*.006);
+      c.strokeStyle=mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.4));c.lineWidth=Math.max(2,h*.006);
       for(let i=0;i<12;i++){
         c.beginPath();c.arc(w*.06,h*split,r*(.32+i*.065),0,Math.PI*.5);c.stroke();
       }
@@ -5883,10 +6136,10 @@ audio.addEventListener('error',()=>updatePlayState(false));
         const width=w*.6,side=lower?w*.64:w*.36;
         c.save();c.translate(side+(1-ease)*(lower?-1:1)*w*.07,baseY);
         const opts={x:0,y:0,width,height:h*.112,size:Math.min(w*.11,h*.1)*state.playerUI.typography.lyricScale*state.settings.lyricScale,
-          color:lower?paper:dark,minimumOpacity:.76,glow:lower?'#ff785c':'#ffedd7',
+          color:lower?paper:dark,minimumOpacity:.76,glow:lower?F.rgb(accent,.5):'rgba(244,241,234,.5)',
           font:F.lyricFonts[state.playerUI.typography.font],weight:panel.emphasis?800:state.playerUI.typography.weight};
         const fit=F.prepareTimedText(c,panel,opts);
-        c.fillStyle=lower?(mode==='mono'?dark:'#172c48'):mode==='mono'?paper:'#ffddab';
+        c.fillStyle=lower?(mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8))):mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.72));
         const band=Math.max(...fit.glyphs.map(g=>g.rowWidth),0)+fit.size*.42;
         c.fillRect(-band/2,-fit.lineHeight*fit.rows.length*.5,band,fit.lineHeight*fit.rows.length);
         F.drawTimedText(c,panel,state.lyricRuntime.time,opts);c.restore();
@@ -5956,7 +6209,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.line.style.fontFamily=state.playerUI.typography.font==='system'
         ?'"Noto Serif TC","PMingLiU",Georgia,serif':F.lyricFonts[state.playerUI.typography.font];
       this.line.style.setProperty('--letter-weight',state.playerUI.typography.weight);
-      this.line.style.setProperty('--letter-ink',state.settings.ink==='gold'?'#ffdfaa':'#fff9ee');
+      this.line.style.setProperty('--letter-ink',state.settings.ink==='gold'?'color-mix(in srgb,var(--lyric-accent) 55%,var(--lyric-fg))':'var(--lyric-fg)');
       this.rule=F.el('i',{class:'letter-rule','aria-hidden':'true'},this.line);
     }
     animate(line,state){
@@ -6267,9 +6520,52 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
     update(state) {
       this.harmony.update(state);
-      document.getElementById('visualizerBackdrop').style.filter = 'brightness(' + state.playerUI.backgroundBrightness + ')';
+      const brightness = state.playerUI.backgroundBrightness;
+      if (brightness !== this.brightness) {
+        this.brightness = brightness;
+        document.getElementById('visualizerBackdrop').style.filter = 'brightness(' + brightness + ')';
+      }
     }
   }
+  class VisualizerCrossfade {
+    constructor() { this.outgoing = null; }
+    release(layer) {
+      if (!layer) return;
+      layer.view.dispose();
+      layer.host.remove();
+    }
+    start(layer, incoming, state) {
+      if (!layer || layer.host.hidden || state.seek || state.reduced || state.preview) {
+        this.release(layer);
+        return;
+      }
+      layer.host.setAttribute('aria-hidden', 'true');
+      layer.host.inert = true;
+      layer.host.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+      layer.host.style.opacity = '1';
+      incoming.host.style.opacity = '0';
+      this.outgoing = layer;
+      this.incoming = incoming;
+      this.started = state.now;
+    }
+    tick(state) {
+      if (!this.outgoing) return;
+      const t = F.clamp((state.now - this.started) / 270);
+      if (state.seek || state.reduced || t === 1) {
+        this.finish();
+        return;
+      }
+      const mix = t * t * (3 - 2 * t);
+      this.outgoing.host.style.opacity = (1 - mix).toFixed(3);
+      this.incoming.host.style.opacity = mix.toFixed(3);
+    }
+    finish() {
+      this.release(this.outgoing);
+      if (this.incoming) this.incoming.host.style.opacity = '';
+      this.outgoing = this.incoming = null;
+    }
+  }
+  F.VisualizerCrossfade = VisualizerCrossfade;
   F.VisualizerShell = VisualizerShell;
 })();
 
@@ -6683,13 +6979,17 @@ audio.addEventListener('error',()=>updatePlayState(false));
   setMode(id){const mode=F.visualizers.get(id);if(!mode)return;this.mode=mode;document.body.dataset.visualizer=id;document.body.dataset.personality=mode.personality;document.body.dataset.metadata=mode.metadataPlacement;document.body.dataset.trackInfo=mode.chrome.trackInfo===false?'hidden':'visible';F.playerUI.set({visualizerMode:id});this.transition.duration=this.reduced?320:800;this.transition.set(mode);this.updateSharedTarget();}
   updateSharedTarget(){if(!this.ui?.target)return;const state={...this.state,now:performance.now(),width:innerWidth,height:innerHeight,mobile:this.mobile,scene:this.state.scene||{type:'intro',energy:.2},settings:this.mode.values},rect=this.mode.sharedTarget(state);Object.assign(this.ui.target.style,{left:rect.x*innerWidth+'px',top:rect.y*innerHeight+'px',width:rect.w*innerWidth+'px',height:rect.h*innerHeight+'px'});}
   trackChanged(track){this.track=track;F.assets?.load(track);this.trackStarted=performance.now();this.profileTheme=null;this.ui.cancelSeek();this.sceneAnalyzer.reset();this.layouts=new F.LayoutMorph();this.composition=new F.CompositionGenerator(String(track.id||'')+track.title+track.artist);this.swissMotion=new F.SwissMotion();document.body.classList.add('has-track');F.artwork.load(currentImgUrl,track);this.artURL=currentImgUrl;this.preferences.restore(track);this.lyrics.invalidate();this.updateSharedTarget();F.shared.to(this.ui.target);F.emit('track',track);}
-  bind(){window.addEventListener('pagehide',e=>{if(!e.persisted){this.layers.dispose();this.background.dispose();this.lyrics.dispose();}});window.addEventListener('resize',()=>{this.mobile=innerWidth<=760;this.updateSharedTarget();});window.addEventListener('pointermove',e=>{this.pointer.x=e.clientX/innerWidth-.5;this.pointer.y=.5-e.clientY/innerHeight;},{passive:true});audio.addEventListener('emptied',()=>this.sceneAnalyzer.reset());document.addEventListener('visibilitychange',()=>this.last=performance.now());
+  bind(){window.addEventListener('pagehide',e=>{if(!e.persisted){this.layers.dispose();this.background.dispose();this.lyrics.dispose();}});window.addEventListener('resize',()=>{this.mobile=innerWidth<=760;this.updateSharedTarget();});window.addEventListener('pointermove',e=>{this.pointer.x=e.clientX/innerWidth-.5;this.pointer.y=.5-e.clientY/innerHeight;},{passive:true});audio.addEventListener('seeking',()=>{this.pendingSeek=true;});audio.addEventListener('emptied',()=>this.sceneAnalyzer.reset());document.addEventListener('visibilitychange',()=>this.last=performance.now());
    F.on('track-cleared',()=>{this.track=null;this.artURL='';this.profileTheme=null;this.ui.cancelSeek();this.lyrics.invalidate();document.body.classList.remove('has-track');F.artwork.load('',{title:'FOLIA',artist:''});this.ui.wake();});
    F.on('artwork-updated',({track,index,url})=>{if(track.id===this.track?.id&&index===currentIndex&&url!==this.artURL){this.artURL=url;F.artwork.load(url,this.track);}});F.on('artwork',()=>{if(this.profileTheme)this.theme.morph(this.profileTheme);});
   }
   tick(now){requestAnimationFrame(this.frame);if(document.hidden){this.last=now;return;}const dt=Math.min(.1,Math.max(.001,(now-this.last)/1000));this.last=now;this.quality.tick(dt,now);this.playEnergy+=(Number(!audio.paused)-this.playEnergy)*(1-Math.exp(-dt/(audio.paused?.85:.45)));this.motionTime+=dt*(this.reduced?.12:.1+this.playEnergy*.9);
    const duration=Number.isFinite(audio.duration)?audio.duration:0,time=this.ui.seekTime??audio.currentTime;this.timeline.sync(lyricsData,duration);const lyricRuntime=this.lyricsRuntime.get(F.playback.lyricTime(time)),lyrics={...this.timeline.at(lyricRuntime.time,0),current:lyricRuntime.activeLine,progress:lyricRuntime.progress},av=this.audio.tick(dt,now),inferred=this.sceneAnalyzer.tick(time,duration,lyrics,av,dt,!audio.paused),policy=F.store.get('sceneDirection','auto'),type=policy==='flat'?'verse':policy==='manual'?F.store.get('manualScene','verse'):inferred.type,scene=policy==='auto'?inferred:{type,energy:policy==='flat'?.35:({intro:.2,verse:.4,build:.65,chorus:.95,break:.2,bridge:.35,outro:.15}[type]),inferred:false};
    const s=this.state;Object.assign(s,{now,dt,time,duration,lyricRuntime,lines:this.timeline.lines,revision:this.timeline.revision,hasLyrics:!!this.timeline.lines.length,playerUI:F.playerUI.value,track:this.track,paused:audio.paused,motionTime:this.motionTime,playEnergy:this.playEnergy,trackTransitionProgress:F.clamp((now-this.trackStarted)/1400),mode:this.mode.id,background:this.background.id,theme:this.theme.tick(now),audio:av,scene,lyrics,camera:this.camera,settings:this.mode.values,quality:this.quality,mobile:this.mobile,reduced:this.reduced,pointer:this.pointer});if(this.frameOverride)Object.assign(s,this.frameOverride,{mode:this.mode.id,settings:this.mode.values,mobile:this.mobile});
+   const lyricTime=s.lyricRuntime.time,dragging=this.ui.seekTime!=null;
+   s.seek=dragging||this.wasDragging||audio.seeking||this.pendingSeek||
+     (this.previousLyricTime!=null&&Math.abs(lyricTime-this.previousLyricTime)>.8);
+   this.previousLyricTime=lyricTime;this.wasDragging=dragging;this.pendingSeek=false;
    const aim=this.mode.camera(s),entry=F.clamp(s.trackTransitionProgress*1.5);this.camera.aim({x:aim.x*entry,y:aim.y*entry,z:aim.z*entry});if(!this.frameOverride)this.camera.tick(dt,this.reduced,audio.paused);this.layers.draw(s,this.transition);this.lyrics.update(s);this.shell.update(s);this.background.tick(s);this.contrast.tick(now);this.ui.tick(s);for(const home of F.homeSurfaces)home.tick(s);this.layers.root.style.setProperty('--play-energy',s.playEnergy);this.layers.root.style.setProperty('--track-entry',F.clamp((s.trackTransitionProgress-.25)/.65));
    if(!playlist.length&&this.track){this.track=null;document.body.classList.remove('has-track');this.ui.wake();}if(this.playing!==!audio.paused){this.playing=!audio.paused;document.body.classList.toggle('is-playing',this.playing);}
   }

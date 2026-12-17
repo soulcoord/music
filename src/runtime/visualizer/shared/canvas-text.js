@@ -2,33 +2,79 @@
 (() => {
   const F=Folia, layouts=new WeakMap();
   F.prepareTimedText=(context,line,options={})=>{
-    const {width=1000,height=400,size=64,font=F.fontFamily,weight=700}=options;
+    const {width=1000,height=400,size=64,font=F.fontFamily,weight=700,maxLines=6}=options;
     let cached=layouts.get(line);if(!cached){cached=new Map();layouts.set(line,cached);}
-    const key=[width,height,size,font,weight].join('|');if(cached.has(key))return cached.get(key);
-    const fit=F.TextLayout.fit(context,line.text,width,height,{size,weight,font,maxLines:6});
+    const key=[width,height,size,font,weight,maxLines].join('|');if(cached.has(key))return cached.get(key);
+    const fit=options.fit||F.TextLayout.fit(context,line.text,width,height,{size,weight,font,maxLines});
     context.font=`${weight} ${fit.size}px ${font}`;
     const words=line.words.length?line.words:[{text:line.text,start:line.start,end:line.end,lineTimed:true}],glyphs=[];
-    const windows=words.flatMap((word,index)=>F.prepareWordGlow(word).windows.map(window=>({...window,word,index})));let cursor=0;
-    const glyphWindows=new Map();let offset=0;for(const window of windows){glyphWindows.set(offset,window);offset+=window.text.length;}
+    let cursor=0,offset=0;
+    const glyphWindows=new Map();
+    words.forEach((word,index)=>{
+      const position=line.text.indexOf(word.text,offset);
+      if(position!==-1)offset=position;
+      for(const window of F.prepareWordGlow(word).windows){
+        glyphWindows.set(offset,{...window,word,index});
+        offset+=window.text.length;
+      }
+    });
+    const fallback=glyphWindows.values().next().value;
+    const rows = [];
     fit.rows.forEach((text,row)=>{
-      const rowWidth=context.measureText(text).width;let offsetX=0;
+      const rowWidth=context.measureText(text).width,y=(row-(fit.rows.length-1)/2)*fit.lineHeight;
+      rows.push({text,width:rowWidth,y});let offsetX=0;
       for(const character of F.graphemes(text)){
         while(cursor<line.text.length&&line.text[cursor]!==character[0]&&/\s/.test(line.text[cursor]))cursor++;
-        const window=glyphWindows.get(cursor)||windows.at(-1),advance=context.measureText(character).width;
-        glyphs.push({text:character,window,word:window?.word||words.at(-1),wordIndex:window?.index||0,x:offsetX,rowWidth,y:(row-(fit.rows.length-1)/2)*fit.lineHeight,advance});
+        const window=glyphWindows.get(cursor)||glyphWindows.get(cursor-1)||fallback,advance=context.measureText(character).width;
+        glyphs.push({text:character,window,word:window?.word||words.at(-1),wordIndex:window?.index||0,x:offsetX,rowWidth,y,advance});
         offsetX+=advance;cursor+=character.length;
       }
     });
-    const prepared={...fit,glyphs,font,weight};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
+    const prepared={...fit,glyphs,font,weight,rowsMetrics:rows,maxWidth:Math.max(0,...rows.map(row=>row.width)),uniform:!line.words.length};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
+  };
+  F.lyricPalette=theme=>{
+    const {accent=[176,198,210], primary=accent, secondary=accent,
+      lyricActive=[244,245,240], canvas=[9,13,18]}=theme||{};
+    return {accent,primary,secondary,lyricActive,canvas};
+  };
+  F.lyricDpr=(state,cap=1.5)=>Math.min(state.dpr||1,state.preview?1:cap);
+  F.sampleTimedText=(layout,time,samples,steps,minimumOpacity)=>{
+    let dirty=false;
+    for(let i=0;i<samples.length;i++){
+      const sample=F.graphemeGlow(layout.glyphs[i].window,time);
+      const level=Math.round(Math.max(sample.body,minimumOpacity)*steps);
+      if(samples[i]!==level){samples[i]=level;dirty=true;}
+    }
+    return dirty;
   };
   F.drawTimedText=(context,line,time,options={})=>{
-    const {x=0,y=0,color='#fff',glow='#acd5ef',align='center',timed=true}=options;
-    const prepared=F.prepareTimedText(context,line,options);context.font=`${prepared.weight} ${prepared.size}px ${prepared.font}`;context.textBaseline='middle';context.textAlign='left';
-    for(const glyph of prepared.glyphs){
-      const sample=timed?F.graphemeGlow(glyph.window,time):{body:1,glow:0};
-      context.save();context.globalAlpha*=Math.max(options.minimumOpacity||0,sample.body);context.fillStyle=color;context.shadowColor=glow;context.shadowBlur=timed?sample.glow*18:0;
-      context.fillText(glyph.text,x+glyph.x-(align==='left'?0:glyph.rowWidth/2),y+glyph.y);context.restore();
+    const {x=0,y=0,color='#fff',glow='#acd5ef',align='center',timed=true,glowBlur=18,
+      minimumOpacity=0,prepared=F.prepareTimedText(context,line,options)}=options;
+    context.save();
+    context.font=`${prepared.weight} ${prepared.size}px ${prepared.font}`;
+    context.textBaseline='middle';context.textAlign='left';context.fillStyle=color;
+    if(glowBlur)context.shadowColor=glow;
+    const alpha=context.globalAlpha;
+    const paint=(item,offset,sample)=>{
+      if(timed){
+        context.globalAlpha=alpha*Math.max(minimumOpacity,sample.body);
+        if(glowBlur)context.shadowBlur=sample.glow*glowBlur;
+      }
+      context.fillText(item.text,x+(align==='left'?0:-offset/2)+(item.x||0),y+item.y);
+    };
+    const read=(glyph,index)=>{
+      if(!options.samples)return F.graphemeGlow(glyph.window,time);
+      return {body:options.samples[index]/options.steps,glow:0};
+    };
+    if(!timed||prepared.uniform){
+      const sample=timed&&prepared.glyphs.length?read(prepared.glyphs[0],0):{body:1,glow:0};
+      for(const row of prepared.rowsMetrics)paint(row,row.width,sample);
+    }else{
+      for(let i=0;i<prepared.glyphs.length;i++){
+        const glyph=prepared.glyphs[i];
+        paint(glyph,glyph.rowWidth,read(glyph,i));
+      }
     }
-    return prepared;
+    context.restore();return prepared;
   };
 })();

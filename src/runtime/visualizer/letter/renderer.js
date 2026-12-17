@@ -15,7 +15,7 @@
       this.line.style.fontFamily=state.playerUI.typography.font==='system'
         ?'"Noto Serif TC","PMingLiU",Georgia,serif':F.lyricFonts[state.playerUI.typography.font];
       this.line.style.setProperty('--letter-weight',state.playerUI.typography.weight);
-      this.line.style.setProperty('--letter-ink',state.settings.ink==='gold'?'#ffdfaa':'#fff9ee');
+      this.line.style.setProperty('--letter-ink',state.settings.ink==='gold'?'color-mix(in srgb,var(--lyric-accent) 55%,var(--lyric-fg))':'var(--lyric-fg)');
       this.rule=F.el('i',{class:'letter-rule','aria-hidden':'true'},this.line);
     }
     animate(line,state){

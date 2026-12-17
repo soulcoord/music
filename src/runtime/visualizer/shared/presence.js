@@ -1,15 +1,22 @@
 /* Time-driven presence keeps outgoing content alive; no per-line removal timers. */
 (() => {
   const F = Folia;
+  F.writeVisualStyle = (style, property, value) => {
+    if (property.startsWith('--')) {
+      if (style.getPropertyValue(property) !== value) style.setProperty(property, value);
+    } else if (style[property] !== value) style[property] = value;
+  };
+  const easeOut = t => 1 - (1 - t) ** 3;
   class LyricPresenceStage {
     constructor(root) { this.root = root; this.current = null; this.outgoing = []; this.prepared = null; }
-    activate(slot, now, hints, reduced = false) {
+    activate(slot, now, hints, reduced = false, time) {
       if (slot === this.current) return;
       const overlap = !!this.current;
       const instant = reduced || hints.lineTransitionMode === 'none';
+      const remaining = slot?.line && time != null ? Math.max(.04, slot.line.end - Math.max(time, slot.line.start)) : Infinity;
       if (this.current) {
         const old = this.current;
-        old.phase = 'outgoing'; old.exited = now; old.exitMs = instant ? 0 : (old.hints?.exitDuration ?? .28) * 1000;
+        old.phase = 'outgoing'; old.exited = now; old.exitMs = instant ? 0 : Math.min(old.hints?.exitDuration ?? .28, remaining * .32) * 1000;
         old.exitOpacity = old.opacity ?? 1; old.host.dataset.presence = 'outgoing'; old.host.setAttribute('aria-hidden', 'true'); old.host.inert = true;
         old.host.querySelectorAll('.current').forEach(node => node.classList.remove('current'));
         old.host.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
@@ -17,35 +24,45 @@
       }
       this.current = slot;
       if (slot) {
-        slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : hints.enterDuration * 1000;
-        slot.phase = slot.enterMs ? 'entering' : 'active'; slot.host.hidden = false; slot.host.inert = false;
-        slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
+        slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : Math.min(hints.enterDuration, remaining * .4) * 1000;
+        slot.phase = slot.enterMs ? 'entering' : 'active';
+        if (!slot.enterMs) { slot.opacity = 1; slot.host.style.opacity = '1'; } slot.host.hidden = false; slot.host.inert = false;
+        slot.host.style.transition = 'none'; slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
       }
-      while (this.outgoing.length > 2) this.remove(this.outgoing.shift());
+      while (this.outgoing.length > 1) this.remove(this.outgoing.shift());
       if (instant) { this.outgoing.forEach(item => this.remove(item)); this.outgoing = []; }
     }
     remove(slot) { slot.view?.dispose(); slot.host.remove(); }
     tick(now, reduced = false) {
       const current = this.current;
-      if (current) {
-        const t = current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
-        const eased = 1 - (1 - t) ** 3;
+      if (current && current.phase !== 'active') {
+        const t = !reduced && current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
+        const eased = easeOut(t);
         current.opacity = eased;
-        current.host.style.opacity = String(eased);
-        current.host.style.filter = reduced || t === 1 ? 'none' : `blur(${(1 - eased) * 7}px)`;
-        current.host.style.transform = t === 1 ? 'none' : `translateY(${(1 - eased) * 12}px) scale(${.94 + eased * .06})`;
+        F.writeVisualStyle(current.host.style, 'opacity', String(Math.round(eased * 100) / 100));
+        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 8).toFixed(1)}px)`);
         if (t === 1) { current.phase = 'active'; current.host.dataset.presence = 'active'; }
       }
-      this.outgoing = this.outgoing.filter(slot => {
+      if (this.outgoing.length) this.outgoing = this.outgoing.filter(slot => {
         const t = reduced || !slot.exitMs ? 1 : F.clamp((now - slot.exited) / slot.exitMs);
         if (t >= 1) { this.remove(slot); return false; }
-        slot.host.style.opacity = String(slot.exitOpacity * (1 - t));
-        slot.host.style.filter = `blur(${t * 9}px)`;
-        slot.host.style.transform = `translateY(${-t * 8}px) scale(${1 + t * .035})`;
+        const eased = t * t * (3 - 2 * t);
+        F.writeVisualStyle(slot.host.style, 'opacity', String(Math.round(slot.exitOpacity * (1 - eased) * 100) / 100));
+        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 5).toFixed(1)}px)`);
         return true;
       });
     }
-    clear() { if (this.current) this.remove(this.current); this.outgoing.forEach(slot => this.remove(slot)); if (this.prepared) this.remove(this.prepared); this.current = this.prepared = null; this.outgoing = []; }
+    clearInactive() {
+      this.outgoing.forEach(slot => this.remove(slot));
+      if (this.prepared) this.remove(this.prepared);
+      this.outgoing = [];
+      this.prepared = null;
+    }
+    clear() {
+      this.clearInactive();
+      if (this.current) this.remove(this.current);
+      this.current = null;
+    }
   }
   class SpringValue {
     constructor(value = 0) { this.value = value; this.velocity = 0; }

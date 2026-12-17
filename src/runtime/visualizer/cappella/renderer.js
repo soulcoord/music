@@ -7,6 +7,7 @@
       const role=(line,index)=> /duet|group|合唱/i.test(line.speaker) || line.duet ? 'duet' : line.speaker ? speakers.indexOf(line.speaker) % 2 ? 'right' : 'left' : index % 2 ? 'right' : 'left';
       const side=role(line,index);
       this.line.dataset.role = side;
+      this.line.dataset.voice = side === 'duet' ? 'duet' : side === 'right' ? 'B' : 'A';
       const rail = F.el('div', { class: 'cappella-conversation' }, this.root);
       for (let i = Math.max(0, index - 2); i < index; i++) {
         const previous = state.lines[i], row = F.el('div', { class: 'cappella-history', text: previous.text }, rail);
@@ -14,7 +15,7 @@
       }
       rail.append(this.line);
       const equalizer=F.el('span',{class:'voice-meter','aria-hidden':'true'},this.line);
-      this.bars=Array.from({length:13},()=>F.el('i',{},equalizer));
+      this.bars=Array.from({length:9},()=>F.el('i',{},equalizer));
       const avatar = F.el('div', { class: 'cappella-avatar', 'aria-hidden': 'true' }, this.line);
       const custom = F.assets?.items.find(item => item.type === (side === 'right' ? 'roleB' : 'roleA'));
       if (state.settings.avatarSource === 'custom' && custom) F.el('img', { src: custom.source, alt: '' }, avatar);
@@ -31,9 +32,9 @@
       const a=s.audio,p=Folia.stagePulse(s),t=Folia.lineFraction(s,line);
       const bands=[a.bass,a.lowMid,a.mid,a.highMid,a.treble];
       this.bars.forEach((bar,i)=>{
-        const v=s.reduced||s.paused?.28:Math.min(1,(bands[i%5]||0)+p*.48);
-        bar.style.transform='scaleY('+(.15+v*(.48+.37*Math.sin(i*1.86+t*17)))+')';
-        bar.style.opacity=i/13<t?1:.38;
+        const v=s.reduced||s.paused?.2:Math.min(1,(bands[i%5]||0)*.7+p*.3);
+        bar.style.transform='scaleY('+(.18+v*(.34+.2*Math.sin(i*1.4+t*7)))+')';
+        bar.style.opacity=i/9<t?.9:.35;
       });
     }
   }

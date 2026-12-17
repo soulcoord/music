@@ -27,21 +27,21 @@
       const primary = state.theme.primary, accent = state.theme.accent, canvasColor = state.theme.canvas;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const pulse=F.stagePulse(state),progress=F.lineFraction(state,line);
-      const dark='#171926',paper='#fff0cb';
+      const dark='#171926',paper='#f4f1ea',sec=state.theme.secondary||primary,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
       const fill=c.createLinearGradient(0,0,w,h*split);
-      fill.addColorStop(0,'#ffb467');fill.addColorStop(1,F.rgb(primary));
-      c.fillStyle=mode==='gradient'?fill:mode==='mono'?paper:'#ffab70';c.fillRect(0,0,w,h*split);
-      c.fillStyle=mode==='mono'?dark:'#172c48';c.fillRect(0,h*split,w,h*(1-split));
+      fill.addColorStop(0,F.rgb(mix(accent,sec,.35)));fill.addColorStop(1,F.rgb(primary));
+      c.fillStyle=mode==='gradient'?fill:mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.12));c.fillRect(0,0,w,h*split);
+      c.fillStyle=mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8));c.fillRect(0,h*split,w,h*(1-split));
       c.save();c.beginPath();c.rect(0,0,w,h*split);c.clip();
       const r=Math.min(w*.285,h*.31)*(1+.06*pulse);
       const x=w*(.79+(state.reduced?0:(progress-.5)*.08)),y=h*split;
       for(let i=0;i<6;i++){
         c.beginPath();c.arc(x,y,r*(1-i*.14),0,7);
-        c.fillStyle=i%2?paper:mode==='mono'?dark:i===0?F.rgb(primary):'#dc4d3f';c.fill();
+        c.fillStyle=i%2?paper:mode==='mono'?dark:i===0?F.rgb(primary):F.rgb(mix(sec,[40,20,20],.25));c.fill();
       }
       c.restore();
       c.save();c.beginPath();c.rect(0,h*split,w,h*(1-split));c.clip();
-      c.strokeStyle=mode==='mono'?paper:'#72d8d9';c.lineWidth=Math.max(2,h*.006);
+      c.strokeStyle=mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.4));c.lineWidth=Math.max(2,h*.006);
       for(let i=0;i<12;i++){
         c.beginPath();c.arc(w*.06,h*split,r*(.32+i*.065),0,Math.PI*.5);c.stroke();
       }
@@ -59,10 +59,10 @@
         const width=w*.6,side=lower?w*.64:w*.36;
         c.save();c.translate(side+(1-ease)*(lower?-1:1)*w*.07,baseY);
         const opts={x:0,y:0,width,height:h*.112,size:Math.min(w*.11,h*.1)*state.playerUI.typography.lyricScale*state.settings.lyricScale,
-          color:lower?paper:dark,minimumOpacity:.76,glow:lower?'#ff785c':'#ffedd7',
+          color:lower?paper:dark,minimumOpacity:.76,glow:lower?F.rgb(accent,.5):'rgba(244,241,234,.5)',
           font:F.lyricFonts[state.playerUI.typography.font],weight:panel.emphasis?800:state.playerUI.typography.weight};
         const fit=F.prepareTimedText(c,panel,opts);
-        c.fillStyle=lower?(mode==='mono'?dark:'#172c48'):mode==='mono'?paper:'#ffddab';
+        c.fillStyle=lower?(mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8))):mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.72));
         const band=Math.max(...fit.glyphs.map(g=>g.rowWidth),0)+fit.size*.42;
         c.fillRect(-band/2,-fit.lineHeight*fit.rows.length*.5,band,fit.lineHeight*fit.rows.length);
         F.drawTimedText(c,panel,state.lyricRuntime.time,opts);c.restore();
