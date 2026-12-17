@@ -17,9 +17,11 @@ import requests
 
 MUSIC_API = "https://flac.music.hi.cn/ajax.php"
 PORT = 8765
-VERSION = 14
+VERSION = 15
 BUILD = 'listening-room-1.0'
 ROOT = Path(os.environ.get("PLAYER_ROOT", Path.cwd())).resolve()
+SEARCH_RETRY_DELAYS = (0, .35, .65)
+SEARCH_UNAVAILABLE = '線上音樂搜尋暫時不穩，請稍後再試'
 
 session = requests.Session()
 session.headers.update({
@@ -122,6 +124,39 @@ def find_hd_artwork(title, author):
 
 # Browser aborted the request (tab closed, fetch cancelled): not an error.
 CLIENT_GONE = (BrokenPipeError, ConnectionAbortedError, ConnectionResetError)
+
+
+def request_music(action, data, timeout=10):
+    response = requests.post(MUSIC_API, params={'act': action}, data=data, timeout=timeout)
+    response.raise_for_status()
+    result = response.json()
+    if not isinstance(result, dict) or 'code' not in result:
+        raise ValueError('Malformed upstream response')
+    return result
+
+
+def search_music(data):
+    for delay in SEARCH_RETRY_DELAYS:
+        if delay:
+            time.sleep(delay)
+        try:
+            result = request_music('search', data, timeout=(3, 7))
+            if result['code'] != 0:
+                raise ValueError(f"Upstream search code: {result['code']}")
+            payload = result.get('data')
+            if not isinstance(payload, dict) or not isinstance(payload.get('list'), list):
+                raise ValueError('Malformed upstream search results')
+            if not payload['list'] and float(payload.get('total') or 0) > 0:
+                raise ValueError('Upstream search returned an empty list with a positive total')
+            return result
+        except requests.HTTPError as error:
+            print('[music search]', error)
+            if error.response is None or not 500 <= error.response.status_code < 600:
+                break
+        except (requests.RequestException, TypeError, ValueError) as error:
+            print('[music search]', type(error).__name__, str(error))
+    return None
+
 
 class Handler(SimpleHTTPRequestHandler):
     def stream_audio(self, url):
@@ -246,15 +281,18 @@ class Handler(SimpleHTTPRequestHandler):
             self.close_connection = True
             self.jsonout({'code': -1, 'msg': 'Invalid request'}, 400)
             return
+        allowed = ('keyword', 'page', 'size') if action == 'search' else (('id',) if action == 'album' else (('songid', 'time', 'sign') if action == 'getLyric' else ('songid', 'format', 'bitrate', 'time', 'sign')))
+        data = {key: values.get(key, [''])[0] for key in allowed}
+        data['platform'] = 'kuwo'
+        if action == 'search':
+            result = search_music(data)
+            if result is None:
+                self.jsonout({'code': -1, 'msg': SEARCH_UNAVAILABLE}, 503)
+            else:
+                self.jsonout(result)
+            return
         try:
-            allowed = ('keyword', 'page', 'size') if action == 'search' else (('id',) if action == 'album' else (('songid', 'time', 'sign') if action == 'getLyric' else ('songid', 'format', 'bitrate', 'time', 'sign')))
-            data = {key: values.get(key, [''])[0] for key in allowed}
-            data['platform'] = 'kuwo'
-            response = requests.post(MUSIC_API, params={'act': action}, data=data, timeout=10)
-            response.raise_for_status()
-            result = response.json()
-            if not isinstance(result, dict) or 'code' not in result:
-                raise ValueError('Malformed upstream response')
+            result = request_music(action, data)
         except Exception as error:
             print('[music bridge]', type(error).__name__, str(error))
             self.jsonout({'code': -1, 'msg': 'Music service unavailable'}, 502)

@@ -1,9 +1,10 @@
 import http.client
+import json
 import sys
 import threading
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src import bridge
@@ -39,10 +40,59 @@ class BridgeTests(unittest.TestCase):
         post.assert_not_called()
 
     @patch.object(bridge.requests, 'post')
-    def test_upstream_failure_then_recovery(self, post):
+    def test_upstream_failure_then_recovery_for_album(self, post):
         post.side_effect = [bridge.requests.Timeout(), Mock(json=lambda: []), Mock(json=lambda: {'code': 0})]
         for status in (502, 502, 200):
-            self.assertEqual(self.request('/api/music/search', 3)[0], status)
+            self.assertEqual(self.request('/api/music/album', 3)[0], status)
+
+    @patch.object(bridge.time, 'sleep')
+    @patch.object(bridge.requests, 'post')
+    def test_search_recovers_from_upstream_error_or_false_empty(self, post, sleep):
+        success = {'code': 0, 'data': {'total': 1, 'list': [{'id': '123'}]}}
+        for failure in (
+            {'code': -1, 'msg': '搜索失败,请重试'},
+            {'code': 0, 'data': {'total': 3287, 'list': []}},
+        ):
+            with self.subTest(failure=failure):
+                post.reset_mock()
+                sleep.reset_mock()
+                post.side_effect = [Mock(json=lambda: failure), Mock(json=lambda: success)]
+                status, _, body = self.request('/api/music/search', 3)
+                self.assertEqual(status, 200)
+                self.assertEqual(json.loads(body), success)
+                self.assertEqual(post.call_count, 2)
+                self.assertEqual(post.call_args_list[0], post.call_args_list[1])
+                sleep.assert_called_once_with(.35)
+
+    @patch.object(bridge.time, 'sleep')
+    @patch.object(bridge.requests, 'post')
+    def test_search_returns_clear_error_after_three_attempts(self, post, sleep):
+        for failures in (
+            [bridge.requests.Timeout(), bridge.requests.ConnectionError(), bridge.requests.Timeout()],
+            [Mock(json=lambda: {'code': 0, 'data': {'total': 3287, 'list': []}})] * 3,
+        ):
+            with self.subTest(failures=failures):
+                post.reset_mock()
+                sleep.reset_mock()
+                post.side_effect = failures
+                status, _, body = self.request('/api/music/search', 3)
+                self.assertEqual(status, 503)
+                self.assertEqual(json.loads(body), {
+                    'code': -1, 'msg': '線上音樂搜尋暫時不穩，請稍後再試',
+                })
+                self.assertEqual(post.call_count, 3)
+                self.assertEqual(sleep.call_args_list, [call(.35), call(.65)])
+
+    @patch.object(bridge.time, 'sleep')
+    @patch.object(bridge.requests, 'post')
+    def test_search_accepts_genuine_empty_results(self, post, sleep):
+        result = {'code': 0, 'data': {'total': 0, 'list': []}}
+        post.return_value.json.return_value = result
+        status, _, body = self.request('/api/music/search', 3)
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), result)
+        post.assert_called_once()
+        sleep.assert_not_called()
 
     @patch.object(bridge.requests, 'get')
     def test_audio_ranges(self, get):

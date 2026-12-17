@@ -9,5 +9,5 @@ window.Folia = (() => {
   const el=(tag,attrs={},parent)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='text')n.textContent=v;else if(k==='class')n.className=v;else n.setAttribute(k,v);}parent?.append(n);return n;};
   const fmt=t=>{t=Math.max(0,Math.floor(Number.isFinite(t)?t:0));return `${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;};
   const bus=new EventTarget();
-  return {clamp,lerp,hash,random,store,el,fmt,bus,emit:(name,detail)=>bus.dispatchEvent(new CustomEvent(name,{detail})),on:(name,fn)=>bus.addEventListener(name,e=>fn(e.detail)),visualizers:new Map(),version:14,build:'listening-room-1.0'};
+  return {clamp,lerp,hash,random,store,el,fmt,bus,emit:(name,detail)=>bus.dispatchEvent(new CustomEvent(name,{detail})),on:(name,fn)=>bus.addEventListener(name,e=>fn(e.detail)),visualizers:new Map(),version:15,build:'listening-room-1.0'};
 })();

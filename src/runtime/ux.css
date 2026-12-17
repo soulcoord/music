@@ -25,3 +25,4 @@ body.overlay-open .folia-nav,body.bravais-open .folia-nav,body.lattice-open .fol
 body[data-main-space=player] .music-main-nav{transition:opacity .32s}
 body[data-main-space=player][data-ui=immersive] .music-main-nav:not(:focus-within){opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){body[data-main-space=player] .music-main-nav{transition:none}}
+.folia-search-retry{margin-inline-start:12px;padding:4px 8px;border:1px solid currentColor;border-radius:6px;cursor:pointer}

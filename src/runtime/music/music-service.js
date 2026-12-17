@@ -1,20 +1,23 @@
 ﻿(() => {
   class MusicError extends Error { constructor(code,message,cause){super(message);this.code=code;this.recoverable=true;this.cause=cause;} }
   const fail=(code,message,cause)=>new MusicError(code,message,cause);
-  const C={timeout:10000,searchTTL:5*60e3,albumTTL:24*60*60e3,artistTTL:6*60*60e3};
+  const C={timeout:10000,searchTimeout:35000,searchTTL:5*60e3,albumTTL:24*60*60e3,artistTTL:6*60*60e3};
   const names={search:'SEARCH',album:'ALBUM',getUrl:'RESOLVE',getLyric:'LYRICS'};
+  const searchUnavailable='線上音樂搜尋暫時不穩，請再試一次';
   const display=value=>typeof value==='object'&&value?String(value.name||''):String(value||'');
   const norm=s=>display(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
   async function musicApi(action,fields,signal){
     const controller=new AbortController();let timedOut=false;
-    const timer=setTimeout(()=>{timedOut=true;controller.abort();},C.timeout),abort=()=>controller.abort();
+    // The Bridge can spend up to three upstream attempts and two delays on a search.
+    const searching=action==='search';
+    const timer=setTimeout(()=>{timedOut=true;controller.abort();},searching?C.searchTimeout:C.timeout),abort=()=>controller.abort();
     if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
     try{
       const base=location.protocol.startsWith('http')&&['127.0.0.1','localhost'].includes(location.hostname)?location.origin:'http://127.0.0.1:8765';
       const response=await fetch(base+'/api/music/'+action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:new URLSearchParams({platform:'kuwo',...fields}),signal:controller.signal});
-      if(!response.ok)throw fail(names[action]+'_FAILED','音樂服務暫時無法使用');
-      const result=await response.json();if(result.code!==0)throw fail(names[action]+'_FAILED','音樂服務無法完成請求');return result.data;
-    }catch(error){if(timedOut)throw fail(names[action]+'_TIMEOUT','音樂服務逾時',error);if(error.name==='AbortError'||error instanceof MusicError)throw error;throw fail('NETWORK_ERROR','無法連線音樂服務，請確認本機 Bridge 已啟動',error);}
+      if(!response.ok)throw fail(names[action]+'_FAILED',searching?searchUnavailable:'音樂服務暫時無法使用');
+      const result=await response.json();if(result.code!==0)throw fail(names[action]+'_FAILED',searching?searchUnavailable:'音樂服務無法完成請求');return result.data;
+    }catch(error){if(timedOut)throw fail(names[action]+'_TIMEOUT',searching?searchUnavailable:'音樂服務逾時',error);if(error.name==='AbortError'||error instanceof MusicError)throw error;throw fail('NETWORK_ERROR','無法連線音樂服務，請確認本機 Bridge 已啟動',error);}
     finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
   }
   function normalize(raw){const artistId=String(raw.artist_id||''),albumId=String(raw.album_id||'0');return {id:'kuwo:'+String(raw.id),provider:'music-hi',platform:'kuwo',providerSongId:String(raw.id),title:raw.name||'',artist:{id:artistId,name:raw.artist||''},album:{id:albumId,name:raw.album_name||''},cover:raw.pic_url||'',duration:Number(raw.duration)||0,qualities:Array.isArray(raw.minfo)?raw.minfo.map(q=>({level:q.level||'',format:String(q.format||'').toLowerCase(),bitrate:Number(q.bitrate)||0,size:q.size||''})).filter(q=>q.format&&q.bitrate):[],resolver:{time:raw.time,sign:raw.sign}};}
@@ -23,7 +26,14 @@
     constructor(){this.cache=new Map();}
     read(key){const hit=this.cache.get(key);if(!hit)return null;if(hit.until<=Date.now()){this.cache.delete(key);return null;}return hit.value;}
     write(key,value,ttl){this.cache.set(key,{value,until:Date.now()+ttl});return value;}
-    async search(keyword,{page=1,size=20,signal,fresh=false}={}){const key=JSON.stringify(['search',keyword,page,size]),cached=!fresh&&this.read(key);if(cached)return cached;const data=await musicApi('search',{keyword,page,size},signal);return this.write(key,{songs:(data?.list||[]).map(normalize),total:Number(data?.total)||0},C.searchTTL);}
+    async search(keyword,{page=1,size=20,signal,fresh=false}={}){
+      const key=JSON.stringify(['search',keyword,page,size]),cached=!fresh&&this.read(key);
+      if(cached)return cached;
+      const data=await musicApi('search',{keyword,page,size},signal);
+      const total=Number(data?.total)||0;
+      if(!Array.isArray(data?.list)||(!data.list.length&&total>0))throw fail('SEARCH_FAILED',searchUnavailable);
+      return this.write(key,{songs:data.list.map(normalize),total},C.searchTTL);
+    }
     async album(id,{signal}={}){id=String(id||'0');if(id==='0')throw fail('ALBUM_FAILED','此歌曲沒有專輯');const key='album:'+id,cached=this.read(key);if(cached)return cached;const data=await musicApi('album',{id},signal),info=data?.info||{};return this.write(key,{id:'kuwo:'+id,providerAlbumId:id,platform:'kuwo',name:info.name||'',cover:info.pic_url||'',artist:{id:String(info.artist_id||''),name:info.artist||''},info:{description:info.description||''},total:Number(data?.total)||0,songs:(data?.list||[]).map(normalize)},C.albumTTL);}
     async artistCatalog(name,{artistId,signal}={}){
       const key=JSON.stringify(['artist',artistId||'',name]),cached=this.read(key);if(cached)return cached;
