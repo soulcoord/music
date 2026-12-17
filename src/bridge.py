@@ -119,6 +119,9 @@ def find_hd_artwork(title, author):
         return None
     return _apple_art_to_hd(best.get("artworkUrl100"))
 
+# Browser aborted the request (tab closed, fetch cancelled): not an error.
+CLIENT_GONE = (BrokenPipeError, ConnectionAbortedError, ConnectionResetError)
+
 class Handler(SimpleHTTPRequestHandler):
     def stream_audio(self, url):
         """Same-origin analysis transport. Preserve Range and validate redirects."""
@@ -184,13 +187,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def jsonout(self, obj, status=200):
         body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
         try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
             self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError):
+        except CLIENT_GONE:
+            self.close_connection = True
+
+    def handle(self):
+        try:
+            super().handle()
+        except CLIENT_GONE:
             self.close_connection = True
 
     def do_GET(self):
@@ -254,6 +263,10 @@ class Handler(SimpleHTTPRequestHandler):
 class FoliaServer(ThreadingHTTPServer):
     allow_reuse_address = False
     daemon_threads = True
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], CLIENT_GONE):
+            return
+        super().handle_error(request, client_address)
     def server_bind(self):
         if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)

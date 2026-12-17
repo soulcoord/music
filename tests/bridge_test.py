@@ -63,6 +63,18 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.request(path)[0], 502)
         self.assertEqual(self.request('/api/health')[0], 200)
 
+    def test_client_abort_is_silent(self):
+        for exc in (ConnectionAbortedError, BrokenPipeError, ConnectionResetError):
+            handler = bridge.Handler.__new__(bridge.Handler)
+            handler.wfile = Mock()
+            handler.wfile.write.side_effect = exc()
+            handler.send_response = handler.send_header = handler.end_headers = Mock()
+            handler.jsonout({'ok': True})
+            self.assertTrue(handler.close_connection)
+        with patch('http.server.SimpleHTTPRequestHandler.handle', side_effect=ConnectionAbortedError()):
+            handler = bridge.Handler.__new__(bridge.Handler)
+            handler.handle()
+
 
 if __name__ == '__main__':
     unittest.main()
