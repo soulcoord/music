@@ -1,12 +1,63 @@
 (() => {
   const F = Folia;
   const focus = [.5,.43];
-  const mirrorSites = [
-    [.03,.05],[.26,.14],[.53,.025],[.64,.155],[.94,.10],
-    [-.04,.38],[.19,.34],[.51,.43],[.79,.33],[1.02,.46],
-    [.13,.57],[.36,.73],[.68,.60],[.88,.73],
-    [-.02,.88],[.22,.91],[.52,.96],[.76,.87],[1.01,.91]
-  ];
+  const mirrorTransitionMs = 550;
+
+  function makeSites(seed, count) {
+    const random=F.random(seed);
+    const facet=(x,y,weight)=>({x,y,weight,glint:random(),depth:random(),angle:random()});
+    const sites=[facet(focus[0]+(random()-.5)*.12,focus[1]+(random()-.5)*.075,.013+random()*.012)];
+    // Give the focal pane room, then place the surrounding sites without tight clusters.
+    for(let i=1;i<count;i++){
+      let best=null,bestSpacing=-Infinity;
+      for(let attempt=0;attempt<70;attempt++){
+        const x=random()*1.06-.03,y=random()*1.06-.03;
+        const inFocus=Math.hypot((x-focus[0])/.255,(y-focus[1])/.15)<1;
+        const spacing=Math.min(...sites.map(site=>(site.x-x)**2+(site.y-y)**2))-(inFocus?2:0);
+        if(spacing>bestSpacing){best=[x,y];bestSpacing=spacing;}
+        if(spacing>.127**2)break;
+      }
+      sites.push(facet(...best,(random()-.5)*.010));
+    }
+    return sites;
+  }
+
+  function pairSites(from, to) {
+    const distance=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
+    const outer=to.slice(1);
+    const pairs=from.slice(1).flatMap((a,i)=>outer.map((b,j)=>({
+      i:i+1,j:j+1,distance:distance(a,b)
+    })));
+    pairs.sort((a,b)=>a.distance-b.distance);
+    const assigned=[to[0]],used=new Set([0]);
+    for(const {i,j} of pairs){
+      if(assigned[i]||used.has(j))continue;
+      assigned[i]=to[j];used.add(j);
+    }
+    // Shorten paths for the leftover pairs after the closest sites have been matched.
+    for(let pass=0;pass<3;pass++){
+      for(let i=1;i<assigned.length;i++){
+        for(let j=i+1;j<assigned.length;j++){
+          const a=assigned[i],b=assigned[j];
+          if(distance(from[i],b)+distance(from[j],a)<distance(from[i],a)+distance(from[j],b)){
+            assigned[i]=b;assigned[j]=a;
+          }
+        }
+      }
+    }
+    return assigned;
+  }
+
+  function interpolateSites(a,b,t) {
+    return a.map((site,i)=>{
+      const next=b[i],angleDelta=next.angle-site.angle;
+      return {
+        x:F.lerp(site.x,next.x,t),y:F.lerp(site.y,next.y,t),
+        weight:F.lerp(site.weight,next.weight,t),glint:F.lerp(site.glint,next.glint,t),
+        depth:F.lerp(site.depth,next.depth,t),angle:site.angle+(angleDelta-Math.round(angleDelta))*t
+      };
+    });
+  }
 
   function cutPolygon(points, normal, offset) {
     const result=[];
@@ -63,15 +114,15 @@
     init() {
       const gl=this.gl;
       const vertex=`attribute vec2 position;attribute vec4 facet;
-        attribute float bevel;
-        varying mediump vec2 point;varying mediump vec4 surface;varying mediump float rim;
-        void main(){point=position;surface=facet;rim=bevel;gl_Position=vec4(position.x*2.-1.,1.-position.y*2.,0.,1.);}`;
+        attribute vec2 optics;
+        varying mediump vec2 point,detail;varying mediump vec4 surface;
+        void main(){point=position;surface=facet;detail=optics;gl_Position=vec4(position.x*2.-1.,1.-position.y*2.,0.,1.);}`;
       const fragment=`precision mediump float;
-        varying vec2 point;varying vec4 surface;varying float rim;
+        varying vec2 point,detail;varying vec4 surface;
         uniform sampler2D image,previousImage;
         uniform vec2 center,textSpan;
         uniform vec3 tint,secondary,paper,spaceColor;
-        uniform float phase,pulse,exchange,settle,depth,mirrorY,layer,hasText;
+        uniform float phase,pulse,exchange,reshape,depth,mirrorY,layer,hasText;
 
         float lyric(vec2 coords,float softness,bool crossfade){
           if(any(lessThan(coords,vec2(0.)))||any(greaterThan(coords,vec2(1.))))return 0.;
@@ -88,11 +139,11 @@
           vec2 p=point,delta=p-surface.xy;
           float id=surface.z,farSide=surface.w;
           float protect=smoothstep(.70,1.25,length((p-center)/vec2(.49,.095)));
-          float tilt=sin(phase+id*6.283)*pulse;
+          float tilt=sin(phase+id*6.283)*pulse+reshape*.075;
           float sweep=exp(-abs(dot(p,vec2(.78,.49))-.64-.26*sin(phase+id*.48))*25.);
           if(layer>.5){
-            float edge=clamp(rim,0.,1.);
-            float silver=pow(edge,4.)*(.065+id*.24+sweep*.17+(1.-settle)*.12);
+            float edge=clamp(detail.x,0.,1.);
+            float silver=pow(edge,4.)*(.065+id*.24+sweep*.17+reshape*.12);
             vec3 facetColor=mix(tint,vec3(.79,.86,.94),.55);
             gl_FragColor=vec4(facetColor,protect*(silver+(1.-edge)*.08));
             return;
@@ -118,20 +169,20 @@
             }
 
             // Each polygon uses its own reflected sightline and recession.
-            float handed=id>.46?1.:-1.;
             float distanceFade=1.-smoothstep(.15,.59,length(surface.xy-center));
             vec2 pivot=surface.xy+vec2((id-.5)*.085,(id-.45)*.105);
             vec2 ray=p-pivot;
-            vec2 view=vec2(handed*(ray.x+ray.y*(id-.51)*.82),
-                           -ray.y+ray.x*(id-.48)*.49+tilt*ray.x*.08);
+            float angle=detail.y*6.283185+tilt*.09;
+            vec2 axis=vec2(cos(angle),sin(angle));
+            vec2 view=vec2(dot(ray,axis),dot(ray,vec2(axis.y,-axis.x)));
             float recession=.30+id*.31+distanceFade*.18+depth*.09;
             vec2 reflected=view/(textSpan*recession)+.5;
             float ink=lyric(reflected,.002+farSide*.003,true)*protect;
             float scatter=ink*(.095+distanceFade*.18+(1.-farSide)*.11);
             base=mix(base,mix(glass,paper,.53),scatter);
-            if(farSide>.44&&distance(p,center)>.19){
+            if(farSide>.31&&distance(p,center)>.19){
               float echo=lyric((view+vec2((id-.48)*.048,.056))/(textSpan*recession*.59)+.5,.006,true);
-              base=mix(base,mix(glass,paper,.47),echo*protect*.076);
+              base=mix(base,mix(glass,paper,.47),echo*protect*smoothstep(.31,.65,farSide)*.076);
             }
 
             // Unreflected text is sampled cleanly on a stationary focal plane.
@@ -143,39 +194,73 @@
       this.program=F.WebGLWorld.prototype.program.call({gl},vertex,fragment);
       this.buffer=gl.createBuffer();
       this.loc={};
-      for(const key of ['position','facet','bevel'])this.loc[key]=gl.getAttribLocation(this.program,key);
-      for(const key of ['image','previousImage','center','textSpan','tint','secondary','paper','spaceColor','phase','pulse','exchange','settle','depth','mirrorY','layer','hasText']){
+      for(const key of ['position','facet','optics'])this.loc[key]=gl.getAttribLocation(this.program,key);
+      for(const key of ['image','previousImage','center','textSpan','tint','secondary','paper','spaceColor','phase','pulse','exchange','reshape','depth','mirrorY','layer','hasText']){
         this.loc[key]=gl.getUniformLocation(this.program,key);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
-      for(const [name,size,offset] of [['position',2,0],['facet',4,8],['bevel',1,24]]){
-        gl.enableVertexAttribArray(this.loc[name]);gl.vertexAttribPointer(this.loc[name],size,gl.FLOAT,false,28,offset);
+      for(const [name,size,offset] of [['position',2,0],['facet',4,8],['optics',2,24]]){
+        gl.enableVertexAttribArray(this.loc[name]);gl.vertexAttribPointer(this.loc[name],size,gl.FLOAT,false,32,offset);
       }
       this.blank=gl.createTexture();
       this.bindTexture(this.blank,0);
       this.textureParameters();
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
       this.geometryKey='';
+      this.geometryCapacity=0;
     }
 
-    anchor(index) { return mirrorSites[index]; }
+    anchor(index) { return this.mirrorSites?.[index]; }
+
+    updateSites(state) {
+      const track=state.track;
+      const song=(track?.id||track?.title||'')+':'+state.revision;
+      const index=this.lastIndex, count=state.preview?11:19;
+      const changeSong=this.mirrorSong!==song||this.mirrorTarget?.length!==count;
+      const changeLine=index>=0&&index!==this.mirrorIndex;
+      this.mirrorSong=song;this.mirrorIndex=index;
+      const progress=this.mirrorSource?F.clamp((state.now-this.mirrorStarted)/mirrorTransitionMs):1;
+      const eased=progress*progress*(3-2*progress);
+      const current=progress===1?this.mirrorTarget:interpolateSites(this.mirrorSource,this.mirrorTarget,eased);
+
+      if(changeSong||(changeLine&&!state.reduced)){
+        const seed=Math.floor(Math.random()*0xffff_ffff);
+        const next=makeSites(seed,count);
+        const animate=current?.length===count&&!state.reduced&&!state.seek;
+        this.mirrorSource=animate?current:null;
+        this.mirrorTarget=animate?pairSites(current,next):next;
+        this.mirrorStarted=state.now;
+        this.mirrorSites=animate?current:next;
+        this.reshape=0;
+      }else if(state.reduced||state.seek||progress===1){
+        if(state.reduced)this.mirrorTarget=current;
+        this.mirrorSites=this.mirrorTarget;
+        this.mirrorSource=null;
+        this.reshape=0;
+      }else{
+        this.mirrorSites=current;
+        this.reshape=Math.sin(Math.PI*eased);
+      }
+    }
 
     prepareScene(state) {
-      const {width:w,height:h}=state,key=w+':'+h+':'+!!state.preview;
-      if(key===this.geometryKey)return;
+      const {width:w,height:h}=state,key=w+':'+h;
+      if(key===this.geometryKey&&this.uploadedSites===this.mirrorSites)return;
       const ratio=F.clamp(w/h,.72,1.55)**2;
-      const sites=mirrorSites.map((_,i)=>this.anchor(i)).filter((_,i)=>!state.preview||i%4!==0||i===16);
-      const panels=[],seams=[],random=F.random(36073);
-      for(const [x,y] of sites){
-        const facet=[x,y,random(),random()];
+      const sites=this.mirrorSites,panels=[],seams=[];
+      for(let index=0;index<sites.length;index++){
+        const {x,y,weight,glint,depth,angle}=this.anchor(index);
+        const facet=[x,y,glint,depth];
         let polygon=[[0,0],[1,0],[1,1],[0,1]];
-        for(const [otherX,otherY] of sites){
-          if(otherX===x&&otherY===y)continue;
+        for(let other=0;other<sites.length;other++){
+          if(other===index)continue;
+          const {x:otherX,y:otherY,weight:otherWeight}=sites[other];
           polygon=cutPolygon(polygon,[(otherX-x)*ratio,otherY-y],
-            ((otherX**2-x**2)*ratio+otherY**2-y**2)/2);
+            ((otherX**2-x**2)*ratio+otherY**2-y**2+weight-otherWeight)/2);
+          if(!polygon.length)break;
         }
         if(polygon.length<3)continue;
-        const vertex=(target,point,rim=0)=>target.push(...point,...facet,rim);
+        const vertex=(target,point,rim=0)=>target.push(...point,...facet,rim,angle);
         for(let i=1;i<polygon.length-1;i++){
           vertex(panels,polygon[0]);vertex(panels,polygon[i]);vertex(panels,polygon[i+1]);
         }
@@ -192,8 +277,15 @@
       }
       const gl=this.gl;
       gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
-      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...panels,...seams]),gl.STATIC_DRAW);
-      this.panelVertices=panels.length/7;this.seamVertices=seams.length/7;this.geometryKey=key;
+      const data=new Float32Array(panels.length+seams.length);
+      data.set(panels);data.set(seams,panels.length);
+      if(this.geometryCapacity<data.byteLength){
+        this.geometryCapacity=2**Math.ceil(Math.log2(data.byteLength));
+        gl.bufferData(gl.ARRAY_BUFFER,this.geometryCapacity,gl.DYNAMIC_DRAW);
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
+      this.panelVertices=panels.length/8;this.seamVertices=seams.length/8;this.geometryKey=key;
+      this.uploadedSites=sites;
     }
 
     bindTexture(texture, unit) {
@@ -262,8 +354,9 @@
       if(label!==this.label){this.label=label;this.canvas.setAttribute('aria-label',label);}
       const gl=this.gl,dpr=F.lyricDpr(state,1.3),w=Math.round(state.width*dpr),h=Math.round(state.height*dpr);
       if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
-      this.prepareScene(state);
       this.lastIndex=runtime.visualLineIndex??runtime.activeLineIndex;
+      this.updateSites(state);
+      this.prepareScene(state);
 
       const entry=line?this.prepareText(line,state,dpr):null;
       const snap=state.reduced||state.seek||!entry;
@@ -291,7 +384,7 @@
       gl.uniform1f(this.loc.pulse,state.reduced||state.preview?0:F.stagePulse(state)*.72+.16);
       gl.uniform1f(this.loc.depth,(state.settings.depth??1)/2.5);
       gl.uniform1f(this.loc.exchange,this.previousEntry?exchange:1);
-      gl.uniform1f(this.loc.settle,exchange);
+      gl.uniform1f(this.loc.reshape,this.reshape);
       gl.uniform1f(this.loc.hasText,entry?1:0);
       gl.uniform2f(this.loc.center,...focus);
       gl.uniform2f(this.loc.textSpan,.91,.27);
