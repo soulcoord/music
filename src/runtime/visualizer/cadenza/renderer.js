@@ -25,7 +25,7 @@
       this.field={w:W,h:H};
       let seed=0;for(const ch of line.text||'')seed=(seed*31+ch.charCodeAt(0))>>>0;
       const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
-      const base=Math.min(62,state.width*.079)*state.playerUI.typography.lyricScale*state.settings.lyricScale;
+      const base=Math.min(86,state.width*.095)*state.playerUI.typography.lyricScale*state.settings.lyricScale;
       this.measure ||= document.createElement('canvas').getContext('2d');
       const font=F.lyricFonts[state.playerUI.typography.font]||F.lyricFonts.system;
       this.measure.font=`800 100px ${font}`;
@@ -67,6 +67,7 @@
     decorate(line,state){
       this.line.classList.add('cadenza-cloud');
       const {w,h}=this.field;
+      this.line.style.fontFamily=F.poemFont(state);
       this.line.style.width=w+'px';this.line.style.height=h+'px';
       const duration=Math.max(.001,line.end-line.start);
       const timed=line.words.length&&this.words.some(({word})=>!word.lineTimed&&Number.isFinite(word.start));
@@ -93,23 +94,20 @@
     animate(line,s){
       if(!line)return;
       const time=s.lyricRuntime.time,reduced=s.reduced;
-      const lastStart=this.onsets.at(-1)??line.start;
-      const fadeDuration=Math.min(.48,Math.max(.05,(line.end-lastStart)*.60));
-      const fade=reduced?1:smooth((line.end-time)/fadeDuration);
       F.writeVisualStyle(this.line.style,'--cadenza-cover',coverInk(s.theme));
       for(let i=0;i<this.words.length;i++){
         const {root}=this.words[i],start=this.onsets[i],next=this.onsets[i+1];
         const age=time-start;
         const interval=Math.max(.015,(next??line.end)-start);
-        const entry=reduced?1:smooth(age/Math.min(.26,interval*.58));
+        const entry=age<0?0:reduced?1:smooth(age/Math.min(.34,interval*.62));
         const settle=next===undefined?0:reduced?Number(time>=next):smooth((time-next)/.19);
-        const opacity=age<0?0:entry*fade*F.lerp(1,this.emphasis[i]?.80:.67,settle);
+        const opacity=(.34+.66*entry)*F.lerp(1,this.emphasis[i]?.84:.72,settle);
         const phase=age<0?'waiting':next!==undefined&&time>=next?'held':'focus';
         if(root.dataset.cadenzaPhase!==phase)root.dataset.cadenzaPhase=phase;
         F.writeVisualStyle(root.style,'opacity',opacity.toFixed(3));
-        F.writeVisualStyle(root.style,'scale',F.lerp(.91,1,entry).toFixed(3));
-        F.writeVisualStyle(root.style,'filter',entry===1||age<0?'none':`blur(${((1-entry)*2.3).toFixed(2)}px)`);
-        F.writeVisualStyle(root.style,'--cloud-dy',`${((1-entry)*5).toFixed(2)}px`);
+        F.writeVisualStyle(root.style,'scale',(F.lerp(.96,1.035,entry)-settle*.035).toFixed(3));
+        F.writeVisualStyle(root.style,'filter','none');
+        F.writeVisualStyle(root.style,'--cloud-dy',`${((1-entry)*2).toFixed(2)}px`);
       }
     }
     fit(){}

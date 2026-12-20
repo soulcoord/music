@@ -2,10 +2,19 @@
 (() => {
   const F = Folia;
   // Sample the existing playback and analyser clocks. No independent animation timer.
-  F.stagePulse=s=>s.reduced||s.paused?0:F.clamp(
+  F.stagePulse=s=>s.smoothedPulse??(s.reduced||s.paused?0:F.clamp(
     ((s.audio?.bass||0)*.55+(s.audio?.beat||0)*.68+(s.audio?.mid||0)*.24)*
-    ({calm:.45,chaotic:1.4}[s.playerUI.animationIntensity]||1));
+    ({calm:.45,chaotic:1.4}[s.playerUI.animationIntensity]||1)));
   F.lineFraction=(s,line)=>line?F.clamp((s.lyricRuntime.time-line.start)/Math.max(.001,line.end-line.start)):0;
+  // Decorative ink is clipped to the lyric composition and released with its slot.
+  F.lyricSheet=(host,s,width,height,cap=1.35)=>{
+    const d=F.lyricDpr(s,cap),canvas=F.el('canvas',{class:'verse-ink','aria-hidden':'true',
+      width:Math.max(1,Math.round(width*d)),height:Math.max(1,Math.round(height*d))},host);
+    const c=canvas.getContext('2d');
+    c.scale(d,d);
+    return c;
+  };
+  F.poemFont=s=>s.playerUI.typography.font==='system'?'Georgia,"Noto Serif TC","PMingLiU",serif':F.lyricFonts[s.playerUI.typography.font];
   class SingleLineRenderer {
     constructor(root, leaf = false) {
       this.root = root; this.key = ''; this.words = []; this.nodes = [];
@@ -150,6 +159,13 @@
         this.view = new definition.Renderer(host);
         this.layer = { view: this.view, host };
         this.crossfade.start(previous, this.layer, state);
+      }
+      // Filter only decorative energy. Lyric timing always uses the original clock.
+      if(state.mode!=='lumiere'){
+        const target=F.stagePulse(state),previous=this.layer.pulse??target;
+        const response=1-Math.exp(-Math.min(.1,state.dt||.016)/(target>previous?.13:.31));
+        this.layer.pulse=state.reduced||state.seek||state.paused?target:F.lerp(previous,target,response);
+        state={...state,smoothedPulse:this.layer.pulse};
       }
       this.view.update(state);
       this.crossfade.tick(state);

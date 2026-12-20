@@ -16,7 +16,7 @@
           "bufferSubData": 0
         },
         "cpuMedianMs": 0,
-        "cpuP95Ms": 0.10000000894069672
+        "cpuP95Ms": 0.10000002384185791
       },
       "lumiere": {
         "steadyFrameCalls": {
@@ -25,8 +25,8 @@
           "bufferData": 0,
           "bufferSubData": 0
         },
-        "cpuMedianMs": 0,
-        "cpuP95Ms": 0.09999999403953552
+        "cpuMedianMs": 0.10000002384185791,
+        "cpuP95Ms": 0.20000004768371582
       }
     }
   },

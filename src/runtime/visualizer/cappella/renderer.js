@@ -7,6 +7,7 @@
       const role=(line,index)=> /duet|group|合唱/i.test(line.speaker) || line.duet ? 'duet' : line.speaker ? speakers.indexOf(line.speaker) % 2 ? 'right' : 'left' : index % 2 ? 'right' : 'left';
       const side=role(line,index);
       this.line.dataset.role = side;
+      if(state.width<600)this.line.style.fontSize=Math.min(30,state.width*.58/Math.min(line.text.length,10))*state.playerUI.typography.lyricScale*state.settings.lyricScale+'px';
       this.line.dataset.voice = side === 'duet' ? 'duet' : side === 'right' ? 'B' : 'A';
       const rail = F.el('div', { class: 'cappella-conversation' }, this.root);
       for (let i = Math.max(0, index - 2); i < index; i++) {
@@ -14,8 +15,9 @@
         row.dataset.role = role(previous,i);
       }
       rail.append(this.line);
+      rail.dataset.side=side;
       const equalizer=F.el('span',{class:'voice-meter','aria-hidden':'true'},this.line);
-      this.bars=Array.from({length:9},()=>F.el('i',{},equalizer));
+      this.bars=Array.from({length:25},()=>F.el('i',{},equalizer));
       const avatar = F.el('div', { class: 'cappella-avatar', 'aria-hidden': 'true' }, this.line);
       const custom = F.assets?.items.find(item => item.type === (side === 'right' ? 'roleB' : 'roleA'));
       if (state.settings.avatarSource === 'custom' && custom) F.el('img', { src: custom.source, alt: '' }, avatar);
@@ -34,7 +36,7 @@
       this.bars.forEach((bar,i)=>{
         const v=s.reduced||s.paused?.2:Math.min(1,(bands[i%5]||0)*.7+p*.3);
         bar.style.transform='scaleY('+(.18+v*(.34+.2*Math.sin(i*1.4+t*7)))+')';
-        bar.style.opacity=i/9<t?.9:.35;
+        bar.style.opacity=.4+.45*Folia.clamp((t-i/25)*5+.5);
       });
     }
   }

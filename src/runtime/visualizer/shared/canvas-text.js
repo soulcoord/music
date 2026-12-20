@@ -32,6 +32,29 @@
     });
     const prepared={...fit,glyphs,font,weight,rowsMetrics:rows,maxWidth:Math.max(0,...rows.map(row=>row.width)),uniform:!line.words.length};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
   };
+  F.timedFragments=(line,phrases)=>{
+      let wordOffset=0,phraseOffset=0;
+      const words=line.words.map(word=>{
+        const match=line.text.indexOf(word.text,wordOffset),from=match<0?wordOffset:match;
+        wordOffset=from+word.text.length;
+        return {word,from,to:wordOffset};
+      });
+      return phrases.map(text=>{
+        const from=phraseOffset,to=from+text.length;
+        phraseOffset=to;
+        const timed=[];
+        for(const span of words){
+          if(span.to<=from||span.from>=to)continue;
+          if(span.from>=from&&span.to<=to){timed.push(span.word);continue;}
+          const start=Math.max(from,span.from)-span.from,end=Math.min(to,span.to)-span.from;
+          const windows=F.prepareWordGlow(span.word).windows;
+          const first=F.graphemes(span.word.text.slice(0,start)).length;
+          const last=F.graphemes(span.word.text.slice(0,end)).length-1;
+          timed.push({text:span.word.text.slice(start,end),start:windows[first].start,end:windows[last].end});
+        }
+        return {text,words:timed,start:line.start,end:line.end};
+      });
+  };
   F.lyricPalette=theme=>{
     const {accent=[176,198,210], primary=accent, secondary=accent,
       lyricActive=[244,245,240], canvas=[9,13,18]}=theme||{};

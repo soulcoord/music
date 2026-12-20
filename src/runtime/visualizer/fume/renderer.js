@@ -7,7 +7,7 @@
       return state.lines.map((line, index) => {
         const typography = state.playerUI.typography;
         const options = { size: 128 * typography.lyricScale * state.settings.lyricScale, weight: typography.weight,
-          font: F.lyricFonts[typography.font], width: 1200, height: 600, maxLines: 5 };
+          font: F.poemFont(state), width: 1200 / Math.max(1,state.settings.zoom), height: 600 / Math.max(1,state.settings.zoom), maxLines: 5 };
         const fit = F.TextLayout.fit(context, line.text, options.width, options.height, options);
         const block = { line, index, y, fit, options, height: fit.rows.length * fit.lineHeight };
         y += block.height + 96;
@@ -20,7 +20,7 @@
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; }
       const c = this.context, runtime = state.lyricRuntime, index = runtime.visualLineIndex ?? runtime.activeLineIndex;
       const typography = state.playerUI.typography;
-      const key = [state.revision, state.settings.lyricScale, typography.font, typography.weight, typography.lyricScale].join(':');
+      const key = [state.revision, state.settings.zoom, state.settings.lyricScale, typography.font, typography.weight, typography.lyricScale].join(':');
       if (key !== this.key) { this.key = key; this.blocks = this.compile(state, c); this.camera = null; }
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const block = this.blocks[index];
@@ -35,32 +35,32 @@
       if (this.camera == null || snap || jump) this.camera = target;
       else this.camera = F.lerp(this.camera, target, 1 - Math.exp(-(state.dt || .016) * (6 + 2 / Math.max(1, duration))));
 
-      const scale = Math.min(w / 1550, h / 1160) * state.settings.zoom;
+      const zoom=Math.max(1,state.settings.zoom);
+      const scale = Math.min(w / 1630, h / 1370) * state.settings.zoom;
       if (!scale) return;
       const palette = F.lyricPalette(state.theme), accent = F.rgb(palette.accent), paper = F.rgb(palette.lyricActive);
-      const left = w * .5 - 680 * scale;
-      c.fillStyle = F.rgb(palette.accent, .2); c.fillRect(left, h * .11, 1, h * .58);
-      c.fillStyle = accent; c.fillRect(left - 1, h * .4 + (block.y - this.camera) * scale, 3, scale * block.height * ink);
-      c.save(); c.beginPath(); c.rect(0, h * .105, w, h * .59); c.clip();
-      c.translate(w * .5, h * .4); c.scale(scale, scale); c.translate(-600, -this.camera);
+      c.save();c.beginPath();c.rect(0,h*.082,w,h*.625);c.clip();
+      c.translate(w*.5,h*.398);c.rotate(-.015);c.scale(scale,scale);c.translate(-532/zoom,-this.camera);
       for (let j = Math.max(0, index - 8); j <= Math.min(index + 8, this.blocks.length - 1); j++) {
         const item = this.blocks[j], mid = item.y + item.height * .5, focus = j === index;
         const depth = F.clamp(1 - Math.abs(mid - this.camera) * scale / (h * .36));
         if (!focus && depth === 0) continue;
         const layout = item.layout ??= F.prepareTimedText(c, item.line, { ...item.options, fit: item.fit });
-        c.globalAlpha = focus ? 1 : depth * (j < index ? state.settings.textHold + .18 : .32);
-        if (focus) {
-          if (!state.preview) {
-            const wash = c.createLinearGradient(-24, 0, 1200, 0);
-            wash.addColorStop(0, F.rgb(palette.accent, .14));
-            wash.addColorStop(.58, F.rgb(palette.secondary, .05));
-            wash.addColorStop(1, F.rgb(palette.secondary, 0));
-            c.fillStyle = wash; c.fillRect(-24, item.y - 12, 1224, item.height + 24);
-          }
-          c.fillStyle = F.rgb(palette.accent, .55); c.fillRect(0, item.y + item.height + 12, layout.maxWidth * ink, 3);
+        c.save();
+        c.globalAlpha=focus?1:depth*(j<index?state.settings.textHold+.23:.46);
+        c.font='italic '+48/zoom+'px Georgia';c.fillStyle=focus?'#ffd68e':paper;
+        c.fillText(String(j+1).padStart(2,'0'),-186/zoom,mid+11);
+        if(focus){
+          const wash=c.createLinearGradient(-82/zoom,0,1280/zoom,0);
+          wash.addColorStop(0,'#d0b38f30');wash.addColorStop(.63,'#f0d2a420');wash.addColorStop(1,'#ead3b000');
+          c.fillStyle=wash;c.fillRect(-76/zoom,item.y-14,1356/zoom,item.height+28);
+          c.fillStyle='#ffe4bd';c.fillRect(-76/zoom,item.y+item.height+10,layout.maxWidth*ink,1.8);
         }
-        F.drawTimedText(c, item.line, runtime.time, { y: mid, prepared: layout, align: 'left',
-          color: paper, timed: focus && !state.reduced, glow: accent, glowBlur: state.preview ? 0 : 6, minimumOpacity: .66 });
+        c.translate(focus?0:Math.min(1,Math.abs(mid-this.camera)/480)*92,mid);
+        
+        F.drawTimedText(c,item.line,runtime.time,{prepared:layout,align:'left',color:focus?'#fff8dc':paper,
+          timed:focus&&!state.reduced,glow:accent,glowBlur:state.preview?0:5,minimumOpacity:.72});
+        c.restore();
       }
       c.restore();
     }

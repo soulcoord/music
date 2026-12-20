@@ -3,12 +3,12 @@ import base64
 import io
 import os
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parents[1]
 temp = Path(os.environ["TEMP"])
-names = "流光 心象 群唱 回環 微境 浮名 繪光 莫奈 雲階 時計 商籟 靜止 凝彩 傾訴".split()
-ids = "classic cadenza cappella claddagh diorama fume lumiere monet partita pendolo sonnet still tempera tilt".split()
+names = "流光 心象 群唱 回環 微境 浮名 繪光 莫奈 雲階 時計 商籟 靜止 凝彩 傾訴 月箋".split()
+ids = "classic cadenza cappella claddagh diorama fume lumiere monet partita pendolo sonnet still tempera tilt letter".split()
 
 def image(label, width, mode):
     with Image.open(temp / f"folia-modes-{label}-{width}" / f"{mode}.png") as im:
@@ -18,7 +18,7 @@ def image(label, width, mode):
 
 html = """<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Folia · 14 種沉浸模式實測</title>
+<title>Folia · 15 種沉浸模式實測</title>
 <style>
 body{background:#121117;color:#fff7e6;font:16px system-ui;margin:3vh auto;width:min(96%,1500px)}
 header,nav,main{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
@@ -29,11 +29,11 @@ nav{margin:14px 0}figure{margin:0;width:calc(50% - 4px)}img{width:100%;display:b
 .mobile figure{max-width:min(390px,31vh)}
 figcaption,p{text-align:center;color:#cec3c9;font-size:14px;padding:8px}
 @media(max-width:740px){main:not(.mobile) figure{width:100%}button{font-size:14px}}
-</style><header><h1>Folia　沉浸模式對照</h1><div><button aria-pressed="true">桌面</button> <button aria-pressed="false">手機</button></div></header>
+</style><header><h1>Folia　歌詞排版對照</h1><div><button aria-pressed="true">桌面</button> <button aria-pressed="false">手機</button></div></header>
 <nav aria-label="歌詞模式"></nav><main>
 <figure><figcaption>改版前</figcaption><img alt="改版前"></figure>
 <figure><figcaption>改版後</figcaption><img alt="改版後"></figure></main>
-<p>同一組模擬音訊與逐字歌詞　／　潛影　／　00:23.1　／　← → 切換模式</p>
+<p>繪光沿用原版　／　同一組模擬音訊與逐字歌詞　／　潛影　／　00:23.1　／　← → 切換模式</p>
 <script>
 const data=DATASET;
 let mode=0,screen=0;
@@ -54,6 +54,16 @@ render();
 </script></html>"""
 if __name__ == "__main__":
     import json
+    # Contact sheet of the actual browser captures, with mode names outside the frames.
+    sheet = Image.new("RGB", (1600, 5*390+32), "#100f14")
+    pen = ImageDraw.Draw(sheet)
+    font = ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts/msjh.ttc"), 24)
+    for i,(name,mode) in enumerate(zip(names,ids)):
+        x,y = 24+(i%3)*524, 22+(i//3)*390
+        with Image.open(temp / "folia-modes-after-1200" / f"{mode}.png") as capture:
+            sheet.paste(capture.resize((504,319), Image.Resampling.LANCZOS),(x,y))
+        pen.text((x+4,y+329),f"{i+1:02}    {name}",font=font,fill="#f4d6ac")
+    sheet.save(root/"docs/lyric-overview.jpg",quality=94,subsampling=0)
     data = {name: [[image(label, width, mode) for label in ("before", "after")]
                    for width in (1200, 390)] for name, mode in zip(names, ids)}
     (root / "docs/modes-comparison.html").write_text(html.replace("DATASET", json.dumps(data)), encoding="utf-8")

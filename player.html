@@ -739,10 +739,6 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 /* ===== Layout ===== */
 .folia-main-lyrics:is([data-style=classic],[data-style=cadenza],[data-style=partita],[data-style=tilt],[data-style=still],[data-style=letter]){top:var(--lyric-top)}
 .folia-lyrics .folia-active-line,.folia-lyrics .folia-glow-word[data-state=active]{text-shadow:var(--lyric-halo)}
-.classic-ribbon,.style-preview-stage .classic-ribbon{position:absolute;inset:auto auto -1.17em 50%;translate:-50%;width:min(105%,13em);height:1.3em;pointer-events:none}
-.classic-breathing .folia-glow-word[data-state=active] .folia-word-body{color:var(--lyric-fg);font-weight:800;text-shadow:0 0 calc(2px + 5px * var(--pulse)) var(--lyric-accent-soft)!important}
-.classic-breathing .folia-glow-word[data-state=passed]{color:var(--lyric-fg-dim)}
-.classic-breathing .folia-glow-word[data-state=active]::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.045em;background:linear-gradient(90deg,transparent,var(--lyric-accent-line),transparent);transform:scaleX(var(--word-progress));transform-origin:left}
 .cadenza-cloud{max-width:none;text-shadow:none}
 .cadenza-cloud::before{content:"";position:absolute;inset:4% -5%;pointer-events:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--cadenza-cover) 5%,transparent),transparent)}
 .cadenza-cloud .folia-glow-word[data-cadenza-ink]{max-width:none;white-space:pre;z-index:1;color:#fff;line-height:1.25;opacity:0;text-shadow:none;transition:none;translate:-50% calc(-50% + var(--cloud-dy,0px))}
@@ -751,16 +747,11 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 .cadenza-cloud .folia-glow-word[data-cadenza-ink] .folia-word-body{text-shadow:none}
 .cadenza-cloud .folia-grapheme-body{opacity:1!important}
 .motion-reduced .cadenza-cloud .folia-glow-word{transform:translate3d(var(--word-x,0px),var(--word-y,0px),0)}
-.claddagh-dial{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
-.claddagh-ring-line{will-change:transform,opacity,filter;transform-origin:50% 50%}
-.claddagh-ring-line.current .folia-glow-word{filter:none}
-@media (prefers-reduced-motion:reduce){.claddagh-ring-line{will-change:auto;filter:none!important}}
-.claddagh-ring-stage .claddagh-ellipse{rotate:13deg;border-color:var(--lyric-accent-soft);opacity:.35}
-.claddagh-ring-stage .claddagh-axis{rotate:13deg;background:linear-gradient(90deg,transparent,var(--lyric-accent-soft),transparent)}
-.claddagh-ring-line{color:var(--lyric-fg-muted)}
-.claddagh-ring-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo);z-index:2}
-.claddagh-ring-line:not(.current) .folia-glow-word{opacity:.78;filter:none}
-.claddagh-ring-line:not(.current) .folia-grapheme-body{opacity:1!important}
+.claddagh-ring-stage .claddagh-ring-line{position:absolute;inset:0;display:block;width:100%;max-width:none;line-height:1;pointer-events:none}
+.claddagh-ring-stage.ring-wrapped .claddagh-ring-line:not(.current){display:none}
+.claddagh-ring-stage.ring-wrapped .current{inset:8% 7% auto;width:86%;height:65%;display:flex;flex-wrap:wrap;align-content:center;line-height:1.45;font-size:var(--reading-size)}
+.ring-wrapped .current .ring-letter{position:static;transform:none!important;opacity:1!important;color:var(--lyric-fg)!important}
+.claddagh-ring-line .ring-letter{position:absolute;left:0;top:0;white-space:pre;transform-origin:center;transition:none;text-shadow:0 1px 5px #0a101a66}
 .folia-main-lyrics[data-style=cappella]{height:76%;top:var(--lyric-top)}
 .cappella-conversation{gap:clamp(20px,3.6vh,40px)}
 .cappella-conversation .cappella-bubble{--voice:var(--lyric-voice-a);--shift:0px;align-self:flex-start;margin:0 0 0 60px;translate:var(--shift) 0;padding:.58em .85em .78em;background:linear-gradient(120deg,color-mix(in srgb,var(--voice) 22%,rgb(var(--theme-surface,24 31 39)/.92)),color-mix(in srgb,var(--voice) 12%,rgb(var(--theme-surface,24 31 39)/.94)));border:1px solid color-mix(in srgb,var(--voice) 38%,transparent);border-bottom-left-radius:4px;color:var(--lyric-on-block);text-shadow:none;animation:cappella-in-left .46s var(--ease-panel,cubic-bezier(.22,.68,.2,1)) both}
@@ -792,22 +783,19 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 .partita-score{gap:.9em;flex-wrap:nowrap}
 .partita-score .partita-column:nth-child(n){position:relative;margin-top:var(--step);padding:.3em .06em .5em;border-inline:1px solid var(--lyric-accent-soft);color:var(--lyric-fg-dim)}
 .partita-column.sounding{background:linear-gradient(0deg,transparent,color-mix(in srgb,var(--lyric-accent) 16%,transparent),transparent);border-color:var(--lyric-accent-line)}
-.partita-column.sounding .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:800}
+.partita-column.sounding .folia-glow-word[data-state=active]{color:var(--lyric-fg);font-weight:600}
 .score-note{position:absolute;right:-.055em;top:var(--note);width:.11em;aspect-ratio:1;background:var(--lyric-accent);transform:translateY(-50%) rotate(45deg)}
 .partita-column::before{content:"";width:.18em;height:.18em;border:1px solid var(--lyric-accent-line);position:absolute;top:-.44em;transform:rotate(45deg)}
 .tilt-composition{max-width:min(82%,14em);gap:.18em;line-height:1.27;font-weight:900}
 .tilt-composition .tilt-segment{isolation:isolate;position:relative;padding:.15em .46em;color:var(--lyric-on-block);text-shadow:none;letter-spacing:.04em}
-.tilt-composition .tilt-segment::before{content:"";position:absolute;inset:0;z-index:-1;transform:skew(-14deg);background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 68%,#0d0f14) var(--sweep),color-mix(in srgb,rgb(var(--theme-primary,93 128 148)) 30%,#0d0f14) 0);box-shadow:-.1em .1em color-mix(in srgb,var(--lyric-accent) 70%,transparent)}
-.tilt-composition .tilt-segment.secondary::before{background:linear-gradient(90deg,color-mix(in srgb,rgb(var(--theme-secondary,169 168 152)) 62%,#0d0f14) var(--sweep),color-mix(in srgb,rgb(var(--theme-secondary,169 168 152)) 28%,#0d0f14) 0);box-shadow:.1em .1em color-mix(in srgb,var(--lyric-voice-b) 60%,transparent)}
 .tilt-composition .tilt-segment.secondary{font-size:.87em}
 .tilt-composition[data-scheme=default] .secondary{color:var(--lyric-on-block)}
-.tilt-composition .tilt-segment:not(:has(.folia-glow-word[data-state=active]))::before{filter:saturate(.8)}
 .tilt-segment .folia-glow-word[data-state=waiting],.partita-column .folia-glow-word[data-state=waiting]{opacity:.7!important;filter:none!important}
 .still-reading-stage{top:5%;height:72%;gap:1.1em;letter-spacing:.045em;background:none}
 .still-reading-stage .still-current{position:relative;color:var(--lyric-fg);font-size:1.06em;letter-spacing:.09em;line-height:1.45;max-width:19em}
 .still-current[data-long=true]{font-size:.74em}
 .still-current[data-verse]::before{content:attr(data-verse);position:absolute;bottom:calc(100% + .9em);left:50%;translate:-50%;white-space:nowrap;font:500 11px var(--lyric-font-sans);letter-spacing:.21em;color:var(--lyric-fg-muted)}
-.still-current[data-verse]::after{content:"◆";display:block;position:absolute;left:50%;translate:-50%;top:calc(100% + 1.25em);width:16em;font:10px var(--lyric-font-serif);color:var(--lyric-accent);background:linear-gradient(90deg,transparent,var(--lyric-accent-soft) 39%,transparent 40% 60%,var(--lyric-accent-soft) 61%,transparent) center/100% 1px no-repeat}
+.still-current[data-verse]::after{content:none}
 .still-context{opacity:.68;color:var(--lyric-fg-muted);font-size:.51em;max-width:96%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(max-width:700px){
  .folia-main-lyrics[data-style=monet]{height:77%}
@@ -825,25 +813,103 @@ body[data-main-space=home] .toast{font-size:13px;padding:10px 14px}
 
 :is(.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=waiting] .folia-grapheme-body{opacity:.8!important}
 :is(.partita-score,.tilt-composition,.cappella-bubble,.monet-rail) .folia-glow-word[data-state=passed] .folia-grapheme-body{opacity:1!important}
-.partita-column.sounding .folia-glow-word[data-state=active]{scale:1.14}
 .tilt-composition .tilt-segment:nth-child(odd){align-self:flex-start}
 .tilt-composition .tilt-segment:nth-child(3){margin-left:16%}
 .tilt-composition .tilt-segment:nth-child(2n){margin-right:8%}
 .tilt-composition .tilt-segment{max-width:92%}
 .tilt-composition .tilt-segment .folia-glow-word{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 .tilt-composition{width:min(100%,10em);align-content:stretch}
-.classic-breathing .folia-glow-word[data-state=waiting]{opacity:.45!important;filter:none!important;transform:translateY(4px)!important}
-.classic-breathing .folia-glow-word[data-state=waiting] .folia-grapheme-body{opacity:.85!important}
 @media(max-width:700px){.classic-breathing .folia-glow-word{margin-right:.14em}.classic-breathing{row-gap:.25em}}
 
 .pendolo-rail{top:17%;height:56%}
 .pendolo-rail-line{color:var(--lyric-fg-muted)}
-.pendolo-rail-line.current{color:var(--lyric-fg);font-weight:800;text-shadow:var(--lyric-halo)}
+.pendolo-rail-line.current{color:var(--lyric-fg);font-weight:600;text-shadow:var(--lyric-halo)}
 .pendolo-rail-line.current::after{content:"";position:absolute;bottom:2px;left:0;height:1px;width:70%;background:linear-gradient(90deg,var(--lyric-accent-line),transparent)}
 @media(max-width:700px){.pendolo-rail{left:7%;right:7%;top:40%;height:32%}.pendolo-rail-line{text-align:center}.pendolo-rail-line.current::after{left:15%;background:linear-gradient(90deg,transparent,var(--lyric-accent-line),transparent)}}
 
 @media(prefers-reduced-motion:reduce){.cappella-conversation .cappella-bubble{animation:none}.cappella-conversation .cappella-bubble{translate:0 0}}
 .reduced-motion .cappella-conversation .cappella-bubble{animation:none;translate:0 0}
+
+/* Type-led compositions. Art and text share the same measured host. */
+.folia-main-lyrics .verse-ink,.style-preview-stage .verse-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.folia-main-lyrics[data-style=classic] .classic-breathing{font-size:var(--beam-size);line-height:1.36;letter-spacing:.025em;color:var(--lyric-fg);text-shadow:0 2px 14px #130731}
+.classic-breathing .folia-glow-word[data-state=active] .folia-word-body{color:#fff3d5;text-shadow:0 0 .17em #ffd89b50}
+.cadenza-cloud .folia-glow-word[data-cadenza-phase=focus] .folia-word-body{color:#fff4df;text-shadow:0 0 .18em #ffdcad55}
+.cappella-conversation{gap:1.1em;width:min(96%,1080px);justify-content:center;isolation:isolate}
+.cappella-conversation .cappella-history{background:none;border-radius:0;margin:0;padding:.3em .8em;opacity:.8;font:500 clamp(16px,2.15vw,36px)/1.3 var(--lyric-font-serif);border-left:3px solid #a2d8cd}
+.cappella-conversation .cappella-history[data-role=right]{border-left:none;border-right:3px solid #f2c0b0;background:none}
+.cappella-conversation .cappella-bubble[data-role]{--voice:#a2d8cd;max-width:calc(100% - 68px);background:none;border:none;padding:.08em .1em .32em;font-size:calc(var(--main-font-size)*1.04);letter-spacing:-.04em;line-height:1.32;box-shadow:none;justify-content:flex-start}
+.cappella-conversation .cappella-bubble[data-role=right]{--voice:#f2c0b0;justify-content:flex-end}
+.cappella-conversation .cappella-bubble[data-role=duet]{--voice:#ffe28e;justify-content:center}
+.cappella-conversation .cappella-bubble .folia-glow-word[data-state=active]{color:var(--voice);text-shadow:0 0 .25em color-mix(in srgb,var(--voice) 44%,transparent)}
+.cappella-bubble .cappella-avatar{border-radius:min(var(--bubble-radius),50%);outline-color:var(--voice)}
+.cappella-bubble .voice-meter{width:100%;left:0;bottom:-.25em;height:.43em;gap:1%;justify-content:space-between;opacity:1}
+.cappella-bubble .voice-meter i{width:.74%;transition:transform .18s linear}
+.folia-main-lyrics .tilt-composition{font-size:var(--shout);width:min(100%,8em);max-width:94%;gap:.12em;line-height:1.03;letter-spacing:-.05em;--a:#ffdfc2;--b:#dbadb0}
+.tilt-composition[data-scheme=swap]{--a:#dbadb0;--b:#ffdfc2}
+.tilt-composition[data-scheme=accentAll]{--a:var(--lyric-accent);--b:var(--lyric-accent)}
+.tilt-composition[data-scheme=primaryAll]{--a:var(--lyric-fg);--b:var(--lyric-fg)}
+.tilt-composition .tilt-segment:nth-child(n){padding:.08em .14em;font-weight:500;font-style:normal;letter-spacing:.025em;max-width:88%;color:var(--lyric-fg);transform:rotate(var(--segment-angle));text-shadow:var(--lyric-halo);transition:color .35s}
+.tilt-composition .tilt-segment:nth-child(n)::before{content:"";position:absolute;bottom:-.04em;left:5%;height:1px;width:calc(.9 * var(--sweep));background:linear-gradient(90deg,transparent,var(--b))}
+.tilt-composition .tilt-segment.hot{color:var(--a)}
+.tilt-composition .tilt-segment .folia-glow-word{color:inherit;margin:0}
+.motion-reduced .tilt-character{animation:none!important}
+@media(max-width:700px){.cappella-conversation .cappella-bubble[data-role]{font-size:calc(var(--main-font-size)*.87)}.cappella-conversation{gap:2em}}
+
+.folia-main-lyrics[data-style=partita]{isolation:isolate}
+.partita-score{gap:.74em;text-shadow:0 2px 9px #082229!important}
+.partita-score .partita-column:nth-child(n){border:none;color:#fffae3;line-height:1.12}
+.partita-score .partita-column.sounding{background:linear-gradient(0deg,transparent,#0c253d69,transparent)}
+.partita-score .partita-column.sounding .folia-glow-word[data-state=active]{color:#ffe1a1;text-shadow:0 0 .35em #ffa85b80}
+.partita-column .score-note{background:#ff855e;box-shadow:0 0 .15em #ff9269}
+.score-sun{position:absolute;left:15%;top:10%;width:min(20%,19vh);aspect-ratio:1;background:linear-gradient(#ffdf98,#f25333 80%,#ff553300);border-radius:50%;z-index:-2;box-shadow:0 0 70px #ff652428}
+.letter-seal,.letter-moon{position:absolute;pointer-events:none}
+.letter-seal{writing-mode:vertical-rl;right:0;top:115%;font:500 .38em/1.25 "DFKai-SB",serif;letter-spacing:.12em;background:#bb3e2a;color:#fff0d8;border:2px double #ffac7b;padding:.11em .035em;rotate:4deg;text-shadow:none}
+.letter-upright .letter-seal{right:124%;top:auto;bottom:0}
+.letter-moon{left:50%;bottom:120%;width:2.1em;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fffce8,#ffbf7e 80%);mask-image:radial-gradient(circle at var(--phase) 28%,transparent 43%,black 44%)}
+.letter-upright .letter-moon{left:0;bottom:auto;top:-.64em;width:3.4em;opacity:.7;z-index:-1}
+[data-style=letter] .folia-active-line .folia-glow-word{color:#fff1cd;text-shadow:0 2px 8px #1e1210}
+[data-style=letter] .folia-active-line .folia-glow-word[data-state=active]{color:var(--letter-ink);text-shadow:0 0 .14em #ffc46a66}
+.still-reading-stage{isolation:isolate;gap:.69em;justify-content:center}
+.still-reading-stage .still-current{position:static;max-width:85%;text-wrap:balance;line-height:1.26;letter-spacing:.03em;font-weight:400;overflow-wrap:anywhere}
+.still-reading-stage .still-current[data-verse]::before{top:6%;bottom:auto;color:var(--lyric-fg);font:italic 16px Georgia}
+.still-reading-stage .still-context{font-size:.32em;font-weight:400;letter-spacing:.28em;opacity:.8}
+.still-reading-stage .still-context:first-child:after,.still-reading-stage .still-context:last-child:before{content:"";display:block;width:1px;height:1.45em;background:var(--lyric-accent-line);margin:.65em auto}
+[data-style=monet] .monet-print{top:14%;right:7%;height:83%;display:block;transform:none;border-radius:50% 50% 4% 4% / 42% 42% 4% 4%;overflow:hidden;box-shadow:0 0 0 5px #201a29,0 0 0 6px #ffe8bd77}
+[data-style=monet] .monet-print canvas:nth-child(n){display:block;position:static;translate:none;box-shadow:none;width:100%;height:79%}
+[data-style=monet] .monet-print canvas:last-child{height:22%;opacity:.85;mask-image:linear-gradient(#000,transparent)}
+[data-style=monet] .monet-rail{font-weight:500;line-height:1.36;letter-spacing:.08em;font-size:calc(var(--main-font-size)*1.21);color:#fff2dc}
+[data-style=monet] .monet-rail .folia-glow-word[data-state=active]{color:#ffd599}
+[data-style=monet] .monet-heading{top:13%;right:55%;border:0}
+.monet-heading strong{font-family:var(--lyric-font-serif)}
+@media(max-width:700px){[data-style=monet] .monet-print{width:71%;top:9%;height:49%;right:14.5%}[data-style=monet] .monet-heading{display:none}[data-style=monet] .monet-rail{top:66%;font-size:calc(var(--main-font-size)*.92)}.still-reading-stage .still-context{font-size:.48em}}
+
+.letter-upright .letter-moon{left:-.98em;top:-.34em;width:1.83em;opacity:.78}
+.folia-main-lyrics .tilt-composition{width:100%;align-content:stretch}
+.tilt-composition .tilt-segment:nth-child(n){line-height:1.12;flex:none}
+.tilt-composition .tilt-segment .folia-grapheme-body,.cappella-bubble .folia-grapheme-body,.partita-column .folia-grapheme-body,.monet-rail .folia-grapheme-body,.pendolo-rail-line .folia-grapheme-body,[data-style=letter] .folia-grapheme-body{opacity:1!important}
+.pendolo-rail-line.current{color:#ffebbd;text-shadow:0 2px 6px #191123,0 0 .25em #301526}
+.pendolo-rail-line.current .folia-glow-word[data-state=active]{color:white;text-shadow:0 0 .12em #ffc67d60}
+.pendolo-rail-line{line-height:1.28}
+.pendolo-rail-line{display:flex;flex-wrap:wrap}
+.still-reading-stage .still-context{flex:none}
+@media(max-width:700px){.pendolo-rail-line{justify-content:center}.letter-upright .letter-moon{left:-.84em;width:1.38em}}
+
+.classic-breathing.long-verse{max-width:89%;line-height:1.6}
+.classic-breathing .folia-grapheme-body{opacity:.93!important}
+@media(max-width:700px){.classic-breathing.long-verse .folia-glow-word{transform:none!important}.cappella-conversation .cappella-bubble[data-role]{padding-inline:0}.cappella-bubble .folia-glow-word{margin:0}}
+
+/* Keep the text baseline steady while the colour and emphasis move. */
+.folia-main-lyrics:not(.motion-reduced) .folia-word-body{transition:color .28s ease,text-shadow .32s ease}
+.folia-main-lyrics:not([data-style=classic]) .folia-glow-word,
+.pendolo-rail-line .folia-glow-word{scale:1;translate:none;filter:none}
+.folia-main-lyrics[data-style=classic] .classic-breathing{animation:none}
+.cappella-conversation .cappella-bubble[data-role]{animation:none;translate:none}
+.tilt-composition .tilt-segment .tilt-character{animation:none!important}
+.still-reading-stage .still-current[data-verse]::after{content:none}
+.partita-score .partita-column:nth-child(n){background:none}
+.partita-column .folia-glow-word,.pendolo-rail-line{font-weight:500!important}
+.motion-reduced .tilt-segment,.motion-reduced .voice-meter i{transition:none!important}
 
 </style>
 </head>
@@ -1624,7 +1690,7 @@ window.Folia = (() => {
       if (style.getPropertyValue(property) !== value) style.setProperty(property, value);
     } else if (style[property] !== value) style[property] = value;
   };
-  const easeOut = t => 1 - (1 - t) ** 3;
+  const dissolve = t => t*t*(3-2*t);
   class LyricPresenceStage {
     constructor(root) { this.root = root; this.current = null; this.outgoing = []; this.prepared = null; }
     activate(slot, now, hints, reduced = false, time) {
@@ -1643,6 +1709,10 @@ window.Folia = (() => {
       this.current = slot;
       if (slot) {
         slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : Math.min(hints.enterDuration, remaining * .4) * 1000;
+        // Match the fade lengths so the verse does not dim between adjacent lines.
+        const previous=this.outgoing.at(-1);
+        if(previous&&previous.exitMs&&slot.enterMs&&!hints.enterDelay)
+          previous.exitMs=slot.enterMs=Math.min(previous.exitMs,slot.enterMs);
         slot.phase = slot.enterMs ? 'entering' : 'active';
         if (!slot.enterMs) { slot.opacity = 1; slot.host.style.opacity = '1'; } slot.host.hidden = false; slot.host.inert = false;
         slot.host.style.transition = 'none'; slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
@@ -1655,18 +1725,18 @@ window.Folia = (() => {
       const current = this.current;
       if (current && current.phase !== 'active') {
         const t = !reduced && current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
-        const eased = easeOut(t);
+        const eased = dissolve(t);
         current.opacity = eased;
-        F.writeVisualStyle(current.host.style, 'opacity', String(Math.round(eased * 100) / 100));
-        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 8).toFixed(1)}px)`);
+        F.writeVisualStyle(current.host.style, 'opacity', eased.toFixed(4));
+        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 4).toFixed(2)}px)`);
         if (t === 1) { current.phase = 'active'; current.host.dataset.presence = 'active'; }
       }
       if (this.outgoing.length) this.outgoing = this.outgoing.filter(slot => {
         const t = reduced || !slot.exitMs ? 1 : F.clamp((now - slot.exited) / slot.exitMs);
         if (t >= 1) { this.remove(slot); return false; }
         const eased = t * t * (3 - 2 * t);
-        F.writeVisualStyle(slot.host.style, 'opacity', String(Math.round(slot.exitOpacity * (1 - eased) * 100) / 100));
-        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 5).toFixed(1)}px)`);
+        F.writeVisualStyle(slot.host.style, 'opacity', (slot.exitOpacity * (1-eased)).toFixed(4));
+        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 3).toFixed(2)}px)`);
         return true;
       });
     }
@@ -4862,10 +4932,8 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.glyphGlows = this.preparedGlow.chars.map(text => F.el('span', { class: 'folia-grapheme-glow', text }, this.glow));
       this.glyphBodies = this.preparedGlow.chars.map(text => F.el('span', { class: 'folia-grapheme-body', text }, this.body));
       this.root.dataset.glowTiming = this.preparedGlow.timing;
-      const seed = F.hash(word.text + ':' + word.start);
-      this.entry = { x: Math.sin(seed) * 80, y: Math.cos(seed * .7) * 50, rotation: (seed % 2 ? 1 : -1) * 20 };
-      this.motion = { x: new F.SpringValue(this.entry.x), y: new F.SpringValue(this.entry.y), scale: new F.SpringValue(.5), rotation: new F.SpringValue(this.entry.rotation) };
-      this.opacity = 0; this.blur = 10; this.passedRotation = (seed % 71) - 35;
+      this.motion = { x: new F.SpringValue(), y: new F.SpringValue(3), scale: new F.SpringValue(1), rotation: new F.SpringValue() };
+      this.opacity = .53;
       this.layout(layout);
     }
     layout(layout) {
@@ -4889,6 +4957,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if (!profile.choreography) return;
       if (!this.choreographed) {
         this.root.classList.add('choreographed-word');
+        this.root.style.filter = 'none';
         this.root.style.scale = '1';
         this.root.style.translate = '0px 0px';
         this.choreographed = true;
@@ -4896,24 +4965,19 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const dt = profile.preparing ? 0 : profile.dt ?? .016, instant = profile.reduced || profile.seek || profile.wordRevealMode === 'instant';
       const waiting = state === 'waiting', passed = state === 'passed';
       const strength = profile.intensity === 'calm' ? .55 : profile.intensity === 'chaotic' ? 1.25 : 1;
-      const tail = passed ? F.clamp((time - this.word.end) / 5) : 0;
-      const targets = { x: waiting ? this.entry.x * strength : 0, y: waiting ? this.entry.y * strength : 0,
-        scale: waiting ? .5 : passed ? 1 : 1 + .3 * strength,
-        rotation: waiting ? this.entry.rotation * strength : this.passedRotation * tail * strength };
+      const targets = { x:0, y:waiting?3*strength:0,
+        scale:waiting||passed?1:1+.045*strength, rotation:0 };
       for (const key of ['x','y','scale','rotation']) {
         if (instant || profile.preparing) this.motion[key].snap(targets[key]);
-        else this.motion[key].step(targets[key], dt, profile.wordRevealMode === 'fast' ? 420 : 200, profile.wordRevealMode === 'fast' ? 32 : 20);
+        else this.motion[key].step(targets[key], dt, profile.wordRevealMode === 'fast' ? 324 : 144, profile.wordRevealMode === 'fast' ? 35 : 23);
       }
-      const targetOpacity = waiting ? .02 : passed ? .78 : 1, targetBlur = waiting ? 9 : 0;
-      this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .6 : .045)));
-      this.blur = instant || profile.preparing ? targetBlur : F.lerp(this.blur, targetBlur, 1 - Math.exp(-dt / .14));
+      const targetOpacity = waiting ? .53 : passed ? .82 : 1;
+      this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .32 : .105)));
       const config = this.config, motion = this.motion;
       const x = ((config.x || 0) + motion.x.value).toFixed(1), y = ((config.y || 0) + motion.y.value).toFixed(1);
       const rotation = ((config.rotation || 0) + motion.rotation.value).toFixed(1), scale = ((config.scale || 1) * motion.scale.value).toFixed(3);
       const transform = profile.reduced ? 'none' : `translate3d(${x}px,${y}px,${config.z || 0}px) rotate(${rotation}deg) scale(${scale})`;
-      const blur = profile.reduced || this.blur < .05 ? 'none' : `blur(${this.blur.toFixed(1)}px)`;
       if (transform !== this.transform) { this.root.style.transform = transform; this.transform = transform; }
-      if (blur !== this.filter) { this.root.style.filter = blur; this.filter = blur; }
       write(this.root.style, 'opacity', opacity(this.opacity));
     }
   }
@@ -4926,10 +4990,19 @@ audio.addEventListener('error',()=>updatePlayState(false));
 (() => {
   const F = Folia;
   // Sample the existing playback and analyser clocks. No independent animation timer.
-  F.stagePulse=s=>s.reduced||s.paused?0:F.clamp(
+  F.stagePulse=s=>s.smoothedPulse??(s.reduced||s.paused?0:F.clamp(
     ((s.audio?.bass||0)*.55+(s.audio?.beat||0)*.68+(s.audio?.mid||0)*.24)*
-    ({calm:.45,chaotic:1.4}[s.playerUI.animationIntensity]||1));
+    ({calm:.45,chaotic:1.4}[s.playerUI.animationIntensity]||1)));
   F.lineFraction=(s,line)=>line?F.clamp((s.lyricRuntime.time-line.start)/Math.max(.001,line.end-line.start)):0;
+  // Decorative ink is clipped to the lyric composition and released with its slot.
+  F.lyricSheet=(host,s,width,height,cap=1.35)=>{
+    const d=F.lyricDpr(s,cap),canvas=F.el('canvas',{class:'verse-ink','aria-hidden':'true',
+      width:Math.max(1,Math.round(width*d)),height:Math.max(1,Math.round(height*d))},host);
+    const c=canvas.getContext('2d');
+    c.scale(d,d);
+    return c;
+  };
+  F.poemFont=s=>s.playerUI.typography.font==='system'?'Georgia,"Noto Serif TC","PMingLiU",serif':F.lyricFonts[s.playerUI.typography.font];
   class SingleLineRenderer {
     constructor(root, leaf = false) {
       this.root = root; this.key = ''; this.words = []; this.nodes = [];
@@ -5075,6 +5148,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
         this.layer = { view: this.view, host };
         this.crossfade.start(previous, this.layer, state);
       }
+      // Filter only decorative energy. Lyric timing always uses the original clock.
+      if(state.mode!=='lumiere'){
+        const target=F.stagePulse(state),previous=this.layer.pulse??target;
+        const response=1-Math.exp(-Math.min(.1,state.dt||.016)/(target>previous?.13:.31));
+        this.layer.pulse=state.reduced||state.seek||state.paused?target:F.lerp(previous,target,response);
+        state={...state,smoothedPulse:this.layer.pulse};
+      }
       this.view.update(state);
       this.crossfade.tick(state);
       this.key = this.view.key; this.nodes = this.view.nodes;
@@ -5127,6 +5207,29 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
     });
     const prepared={...fit,glyphs,font,weight,rowsMetrics:rows,maxWidth:Math.max(0,...rows.map(row=>row.width)),uniform:!line.words.length};cached.set(key,prepared);if(cached.size>8)cached.delete(cached.keys().next().value);return prepared;
+  };
+  F.timedFragments=(line,phrases)=>{
+      let wordOffset=0,phraseOffset=0;
+      const words=line.words.map(word=>{
+        const match=line.text.indexOf(word.text,wordOffset),from=match<0?wordOffset:match;
+        wordOffset=from+word.text.length;
+        return {word,from,to:wordOffset};
+      });
+      return phrases.map(text=>{
+        const from=phraseOffset,to=from+text.length;
+        phraseOffset=to;
+        const timed=[];
+        for(const span of words){
+          if(span.to<=from||span.from>=to)continue;
+          if(span.from>=from&&span.to<=to){timed.push(span.word);continue;}
+          const start=Math.max(from,span.from)-span.from,end=Math.min(to,span.to)-span.from;
+          const windows=F.prepareWordGlow(span.word).windows;
+          const first=F.graphemes(span.word.text.slice(0,start)).length;
+          const last=F.graphemes(span.word.text.slice(0,end)).length-1;
+          timed.push({text:span.word.text.slice(start,end),start:windows[first].start,end:windows[last].end});
+        }
+        return {text,words:timed,start:line.start,end:line.end};
+      });
   };
   F.lyricPalette=theme=>{
     const {accent=[176,198,210], primary=accent, secondary=accent,
@@ -5204,7 +5307,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.field={w:W,h:H};
       let seed=0;for(const ch of line.text||'')seed=(seed*31+ch.charCodeAt(0))>>>0;
       const rnd=()=>(seed=(seed*1664525+1013904223)>>>0)/4294967296;
-      const base=Math.min(62,state.width*.079)*state.playerUI.typography.lyricScale*state.settings.lyricScale;
+      const base=Math.min(86,state.width*.095)*state.playerUI.typography.lyricScale*state.settings.lyricScale;
       this.measure ||= document.createElement('canvas').getContext('2d');
       const font=F.lyricFonts[state.playerUI.typography.font]||F.lyricFonts.system;
       this.measure.font=`800 100px ${font}`;
@@ -5246,6 +5349,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
     decorate(line,state){
       this.line.classList.add('cadenza-cloud');
       const {w,h}=this.field;
+      this.line.style.fontFamily=F.poemFont(state);
       this.line.style.width=w+'px';this.line.style.height=h+'px';
       const duration=Math.max(.001,line.end-line.start);
       const timed=line.words.length&&this.words.some(({word})=>!word.lineTimed&&Number.isFinite(word.start));
@@ -5272,23 +5376,20 @@ audio.addEventListener('error',()=>updatePlayState(false));
     animate(line,s){
       if(!line)return;
       const time=s.lyricRuntime.time,reduced=s.reduced;
-      const lastStart=this.onsets.at(-1)??line.start;
-      const fadeDuration=Math.min(.48,Math.max(.05,(line.end-lastStart)*.60));
-      const fade=reduced?1:smooth((line.end-time)/fadeDuration);
       F.writeVisualStyle(this.line.style,'--cadenza-cover',coverInk(s.theme));
       for(let i=0;i<this.words.length;i++){
         const {root}=this.words[i],start=this.onsets[i],next=this.onsets[i+1];
         const age=time-start;
         const interval=Math.max(.015,(next??line.end)-start);
-        const entry=reduced?1:smooth(age/Math.min(.26,interval*.58));
+        const entry=age<0?0:reduced?1:smooth(age/Math.min(.34,interval*.62));
         const settle=next===undefined?0:reduced?Number(time>=next):smooth((time-next)/.19);
-        const opacity=age<0?0:entry*fade*F.lerp(1,this.emphasis[i]?.80:.67,settle);
+        const opacity=(.34+.66*entry)*F.lerp(1,this.emphasis[i]?.84:.72,settle);
         const phase=age<0?'waiting':next!==undefined&&time>=next?'held':'focus';
         if(root.dataset.cadenzaPhase!==phase)root.dataset.cadenzaPhase=phase;
         F.writeVisualStyle(root.style,'opacity',opacity.toFixed(3));
-        F.writeVisualStyle(root.style,'scale',F.lerp(.91,1,entry).toFixed(3));
-        F.writeVisualStyle(root.style,'filter',entry===1||age<0?'none':`blur(${((1-entry)*2.3).toFixed(2)}px)`);
-        F.writeVisualStyle(root.style,'--cloud-dy',`${((1-entry)*5).toFixed(2)}px`);
+        F.writeVisualStyle(root.style,'scale',(F.lerp(.96,1.035,entry)-settle*.035).toFixed(3));
+        F.writeVisualStyle(root.style,'filter','none');
+        F.writeVisualStyle(root.style,'--cloud-dy',`${((1-entry)*2).toFixed(2)}px`);
       }
     }
     fit(){}
@@ -5307,6 +5408,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const role=(line,index)=> /duet|group|合唱/i.test(line.speaker) || line.duet ? 'duet' : line.speaker ? speakers.indexOf(line.speaker) % 2 ? 'right' : 'left' : index % 2 ? 'right' : 'left';
       const side=role(line,index);
       this.line.dataset.role = side;
+      if(state.width<600)this.line.style.fontSize=Math.min(30,state.width*.58/Math.min(line.text.length,10))*state.playerUI.typography.lyricScale*state.settings.lyricScale+'px';
       this.line.dataset.voice = side === 'duet' ? 'duet' : side === 'right' ? 'B' : 'A';
       const rail = F.el('div', { class: 'cappella-conversation' }, this.root);
       for (let i = Math.max(0, index - 2); i < index; i++) {
@@ -5314,8 +5416,9 @@ audio.addEventListener('error',()=>updatePlayState(false));
         row.dataset.role = role(previous,i);
       }
       rail.append(this.line);
+      rail.dataset.side=side;
       const equalizer=F.el('span',{class:'voice-meter','aria-hidden':'true'},this.line);
-      this.bars=Array.from({length:9},()=>F.el('i',{},equalizer));
+      this.bars=Array.from({length:25},()=>F.el('i',{},equalizer));
       const avatar = F.el('div', { class: 'cappella-avatar', 'aria-hidden': 'true' }, this.line);
       const custom = F.assets?.items.find(item => item.type === (side === 'right' ? 'roleB' : 'roleA'));
       if (state.settings.avatarSource === 'custom' && custom) F.el('img', { src: custom.source, alt: '' }, avatar);
@@ -5334,7 +5437,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.bars.forEach((bar,i)=>{
         const v=s.reduced||s.paused?.2:Math.min(1,(bands[i%5]||0)*.7+p*.3);
         bar.style.transform='scaleY('+(.18+v*(.34+.2*Math.sin(i*1.4+t*7)))+')';
-        bar.style.opacity=i/9<t?.9:.35;
+        bar.style.opacity=.4+.45*Folia.clamp((t-i/25)*5+.5);
       });
     }
   }
@@ -5344,100 +5447,163 @@ audio.addEventListener('error',()=>updatePlayState(false));
 </script>
 <script data-module="runtime/visualizer/claddagh/renderer.js">
 (() => {
-  const F = Folia;
-  class CladdaghVisualizer {
-    constructor(root) {
-      this.root = root; root.className = 'claddagh-ring-stage'; this.key = ''; this.rows = []; this.mounted = new Map(); this.nodes = []; this.angle = null; this.velocity = 0; this.rotationSpring=new F.SpringValue();
-      this.orbit = F.el('div', { class: 'claddagh-ellipse', 'aria-hidden': 'true' }, root);
-      this.dial=F.el('canvas',{'aria-hidden':'true',class:'claddagh-dial'},root);
-      this.axis = F.el('div', { class: 'claddagh-axis', 'aria-hidden': 'true' }, root);
+  const F=Folia;
+  const smooth=x=>{const t=F.clamp(x);return t*t*(3-2*t);};
+  const mix=(a,b,k)=>a.map((v,i)=>F.lerp(v,b[i],k));
+  const depth=a=>.34+.66*Math.exp(-.73*a*a);
+  // Two open bends. The centre passes in front and the tips recede in opposite
+  // directions. Sample by arc length in em to preserve spacing through each bend.
+  function orbit(rx,ry,size){
+    const steps=256,distances=[0],step=2.43/steps;
+    const slope=a=>ry*(.061-.136*Math.cos(1.84*a));
+    for(let i=1;i<=steps;i++){
+      const a=(i-.5)*step;
+      distances.push(distances[i-1]+step*Math.hypot(rx*Math.cos(a),slope(a))/(size*depth(a)*(1+.26*smooth((a-.84)/.62))));
     }
-    update(state) {
-      const focus = state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex, key = state.revision + ':' + focus;
-      this.root.hidden = !state.playerUI.showText;
-      if (key !== this.key) {
-        this.key = key;
-        if (this.revision !== state.revision) { this.mounted.forEach(item => item.row.remove()); this.mounted.clear(); this.revision = state.revision; }
-        for (let index = Math.max(0, focus - 4); index <= Math.min(state.lines.length - 1, focus + 4); index++) {
-          if (this.mounted.has(index)) continue;
-          const line = state.lines[index], row = F.el('div', { class: 'claddagh-ring-line', 'data-line-index': index }, this.root);
-          const words = F.segmentLyric(line).map(word => new F.GlowWord(word, row)); this.mounted.set(index, { index, line, row, words });
-        }
-        for (const [index, item] of this.mounted) if (Math.abs(index - focus) > 6) { item.row.remove(); this.mounted.delete(index); }
-        this.rows = [...this.mounted.values()];
-        this.nodes = this.rows.map(item => item.row);
+    const limit=distances[steps];
+    return {limit,point(distance){
+      const d=Math.abs(distance);
+      let lo=0,hi=steps;
+      while(hi-lo>1){
+        const mid=(hi+lo)>>1;
+        if(distances[mid]<d)lo=mid;else hi=mid;
       }
-      const target = focus * .7 * state.settings.arc, dt = Math.min(.033, state.dt || .016);
-      const jumped=this.lastTime!=null&&Math.abs(state.lyricRuntime.time-this.lastTime)>.5;this.lastTime=state.lyricRuntime.time;
-      if(this.angle===null||state.reduced||jumped)this.rotationSpring.snap(target);
-      this.angle=this.rotationSpring.step(target,dt,30,9);this.velocity=this.rotationSpring.velocity;
-      const w=state.width,h=state.height,rx=w*.38,ry=Math.min(h*.26,w*.33),cx=w*.5,cy=h*.375;
-      const dpr=F.lyricDpr(state,1.3);
-      if(this.dial.width!==Math.round(w*dpr)||this.dial.height!==Math.round(h*dpr)){
-        this.dial.width=Math.round(w*dpr);this.dial.height=Math.round(h*dpr);
-      }
-      const c=this.dial.getContext('2d'),pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
-      const rd=state.reduced,T=rd?0:state.lyricRuntime.time,bass=rd?0:state.audio.bass||0,mid=rd?0:state.audio.mid||0;
-      const frac=F.lineFraction(state,state.lines[focus]);
-      if(this.focusSeen!==focus||jumped){this.focusSeen=focus;this.focusAt=T;}
-      const snap=rd?0:F.clamp(1-(T-this.focusAt)/.9)**2;
-      c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.lineCap='round';
-      const breathe=1+bass*.035+pulse*.02,sway=rd?0:Math.sin(T*.13)*.045+(frac-.5)*.05;
-      // [rx scale, ry scale, tilt, spin rate, ticks, ink alpha]
-      const rings=[
-        [1.12,.66,.2+sway*.8,-.45,120,.5],
-        [1,1,-.15+sway,1,84,1],
-        [.78,1.18,-.62-sway*1.4,-1.5,60,.62],
-        [.52,.58,.5+sway*2,2.1,36,.48]];
-      const arcSeg=(rx2,ry2,a0,a1)=>{c.beginPath();c.ellipse(0,0,rx2,ry2,0,a0,a1);c.stroke();};
-      rings.forEach(([sx,sy,tilt,rate,ticks,ink],ri)=>{
-        const rxr=rx*sx*breathe,ryr=ry*sy*breathe,spin=this.angle*rate+T*.05*rate;
-        c.save();c.translate(cx,cy);c.rotate(tilt);
-        // back half recedes, front half is nearer and brighter
-        c.lineWidth=ri===1?1.4:1;
-        c.strokeStyle=F.rgb(ac,.12*ink);arcSeg(rxr,ryr,Math.PI,Math.PI*2);
-        c.strokeStyle=F.rgb(ri===1?fg:ac,(ri===1?.5:.3)*ink+mid*.1);arcSeg(rxr,ryr,0,Math.PI);
-        if(ri===2){c.setLineDash([2,9]);c.lineDashOffset=-spin*20;c.strokeStyle=F.rgb(fg,.22);arcSeg(rxr*1.04,ryr*1.04,0,Math.PI*2);c.setLineDash([]);}
-        for(let i=0;i<ticks;i++){
-          const a=i*Math.PI*2/ticks-spin,sn=Math.sin(a),front=(sn+1)/2,major=i%6===0;
-          const x=rxr*Math.cos(a),y=ryr*Math.sin(a),len=(major?7:3)*(.5+front*.8);
-          const al=(.1+front*.45)*ink*(major?1.5:1);
-          if(ri===1&&major){c.fillStyle=F.rgb(ac,Math.min(1,.2+front*.8));c.beginPath();c.arc(x,y,1.2+front*1.6,0,7);c.fill();}
-          else{const nx=Math.cos(a),ny=Math.sin(a);c.strokeStyle=F.rgb(fg,Math.min(.9,al));c.lineWidth=major?1.2:.8;c.beginPath();c.moveTo(x-nx*len*.5,y-ny*len*.5);c.lineTo(x+nx*len*.5,y+ny*len*.5);c.stroke();}
-        }
-        // orbiting satellite with a short comet trail
-        const sa=T*.35*rate+ri*1.9+(ri===1?frac*Math.PI*2:0),front=(Math.sin(sa)+1)/2;
-        c.strokeStyle=F.rgb(ac,(.25+front*.5)*ink);c.lineWidth=1.6;arcSeg(rxr,ryr,sa-.5,sa);
-        c.fillStyle=F.rgb(fg,.4+front*.55);c.beginPath();c.arc(rxr*Math.cos(sa),ryr*Math.sin(sa),(1.6+front*2)+(ri===1?pulse*2.5:0),0,7);c.fill();
-        c.restore();
-      });
-      // main ring: focal alignment at the front + line progress arc
-      c.save();c.translate(cx,cy);c.rotate(rings[1][2]);
-      const phase=Math.PI/2+(frac-.5)*1.5;
-      c.lineWidth=2.4;
-      for(let i=0;i<6;i++){c.strokeStyle=F.rgb(fg,(.14+(.8-i*.13)*.9)*(i?1:1));c.beginPath();c.ellipse(0,0,rx*breathe,ry*breathe,0,phase-.18*(i+1),phase-.18*i);c.stroke();}
-      c.lineWidth=1.2;c.strokeStyle=F.rgb(ac,.3+snap*.5);arcSeg(rx*breathe*1.035,ry*breathe*1.035,Math.PI/2-.42,Math.PI/2+.42);
-      c.fillStyle=F.rgb(fg,.95);c.beginPath();c.arc(rx*breathe*Math.cos(phase),ry*breathe*Math.sin(phase),3.6+pulse*3+snap*3,0,7);c.fill();
-      if(snap>.02){c.strokeStyle=F.rgb(ac,snap*.5);c.lineWidth=1.2;arcSeg(rx*(1+(1-snap)*.05),ry*(1+(1-snap)*.05),0,Math.PI*2);}
-      c.restore();
-      Object.assign(this.orbit.style, { width: rx * 2 + 'px', height: ry * 2 + 'px', left: cx - rx + 'px', top: cy - ry + 'px' });
-      this.axis.style.opacity = String(.2 + Math.min(.7, Math.max(state.audio.bass, state.audio.mid)));
-      for (const item of this.rows) {
-        const a = Math.PI / 2 + item.index * .7 * state.settings.arc - this.angle;
-        const depth=(Math.sin(a)+1)/2,active=item.index===focus,mix=Math.exp(-(((a-Math.PI/2)/.7)**2)*3);
-        item.row.classList.toggle('current', active);
-        const far=1-depth,blur=state.reduced?0:Math.min(2.6,far*1.9+(1-mix)*.5),dist=Math.abs(item.index-focus);
-        const tang=-Math.cos(a)*9+(active?-2:0);
-        Object.assign(item.row.style, { left:cx+Math.cos(a)*rx*.68+'px',top:cy+(Math.sin(a)-.46)*ry*.87-(1-mix)*ry*.25+'px',
-          transform:'translate(-50%,-50%) perspective(900px) rotateX('+(far*14*(1-mix))+'deg) rotate('+tang+'deg) scale('+(.36+depth*.2+mix*.5)+')',
-          opacity:dist>3?0:.22+depth*.14+mix*.64, zIndex:String(Math.round(depth*10)+(active?10:0)),
-          filter:blur>.15?'blur('+blur.toFixed(2)+'px)':'none', fontSize: Math.min(50, Math.max(26, state.width * .043)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px', fontFamily: F.lyricFonts[state.playerUI.typography.font] });
-        item.words.forEach(word => word.update(state.lyricRuntime.time,{reduced:state.reduced}));
-      }
-    }
-    dispose() { this.root.replaceChildren(); }
+      const a=Math.sign(distance)*step*(lo+(d-distances[lo])/(distances[hi]-distances[lo]));
+      return {x:rx*Math.sin(a),y:ry*(.061*a-.074*Math.sin(1.84*a)),z:depth(a),
+        tilt:Math.atan2(slope(a),Math.hypot(rx*Math.cos(a),ry*.105))*.82};
+    }};
   }
-  Folia.visualizerRenderers.set('claddagh', CladdaghVisualizer);
+
+  function palette(theme,dark){
+    const {primary,accent,secondary,lyricActive,canvas}=F.lyricPalette(theme);
+    const paper=dark?canvas:lyricActive;
+    const readable=colour=>{
+      let result=colour;
+      for(let i=0;i<8&&(dark?F.luminance(result)>.15:F.luminance(result)<.38);i++)result=mix(result,paper,.18);
+      return result;
+    };
+    return {front:readable(mix(primary,paper,.51)),lit:readable(accent),
+      past:readable(primary),next:readable(secondary)};
+  }
+
+  class CladdaghVisualizer {
+    constructor(root){
+      this.root=root;root.className='claddagh-ring-stage';
+      this.mounted=new Map();this.nodes=[];this.key='';
+      this.measure=document.createElement('canvas').getContext('2d');
+    }
+    mount(line,index){
+      const row=F.el('div',{class:'claddagh-ring-line','data-line-index':index,'aria-label':line.text},this.root);
+      const glyphs=[];
+      let length=0;
+      for(const word of F.segmentLyric(line)){
+        for(const window of F.prepareWordGlow(word).windows){
+          const advance=this.measure.measureText(window.text).width/100+.12;
+          const node=F.el('span',{class:'ring-letter folia-word-body',text:window.text,'aria-hidden':'true'},row);
+          glyphs.push({node,window,word,at:length+advance*.5});
+          length+=advance;
+        }
+      }
+      const item={row,line,index,glyphs,length,span:length+1.18};
+      this.mounted.set(index,item);
+      return item;
+    }
+    layout(state,focus){
+      const w=state.width,h=state.height,arc=state.settings.arc;
+      const font=F.poemFont(state),weight=F.clamp(state.playerUI.typography.weight,400,650);
+      const size=Math.min(w*.095,h*.118)*F.clamp(state.settings.lyricScale*state.playerUI.typography.lyricScale,.65,1.32);
+      const style=[w,h,arc,size,font,weight,state.revision].join('|');
+      if(this.style!==style){
+        this.style=style;this.root.replaceChildren();this.mounted.clear();
+        this.measure.font=weight+' 100px '+font;
+        Object.assign(this.root.style,{fontFamily:font,fontSize:size+'px',fontWeight:weight});
+        this.rx=w*.416;
+        this.ry=Math.min(w*1.47,h)*(.76+.24*arc);
+        this.path=orbit(this.rx,this.ry,size);
+        this.key='';
+      }
+      const key=state.revision+':'+focus;
+      if(key===this.key)return;
+      this.key=key;
+      const keep=new Set();
+      const add=(index,offset)=>{
+        const item=this.mounted.get(index)||this.mount(state.lines[index],index);
+        keep.add(index);item.offset=offset;item.row.classList.toggle('current',focus===index);
+        item.row.setAttribute('aria-hidden',String(focus!==index));
+        return item;
+      };
+      const current=add(focus,0);
+      for(const sign of [-1,1]){
+        let edge=current.span/2;
+        for(let i=focus+sign;i>=0&&i<state.lines.length&&edge<current.span/2+this.path.limit+2;i+=sign){
+          const item=add(i,0);
+          item.offset=sign*(edge+item.span/2);
+          edge+=item.span;
+        }
+      }
+      for(const [index,item] of this.mounted){
+        if(!keep.has(index)){item.row.remove();this.mounted.delete(index);}
+      }
+      this.nodes=Array.from(this.mounted.values(),item=>item.row);
+    }
+    // Neighbours share the same position and speed at a line boundary.
+    travel(index,time,lines){
+      const duration=i=>Math.max(.025,(lines[i+1]?.start??lines[i].end)-lines[i].start);
+      const speed=i=>this.mounted.get(i).span/duration(i);
+      const rate=speed(index),span=this.mounted.get(index).span;
+      const joint=i=>this.mounted.has(i)?2*speed(i)/(rate+speed(i)):0;
+      const t=F.clamp((time-lines[index].start)/duration(index));
+      const u=1-t;
+      const phase=smooth(t)+t*u*(u*joint(index-1)-t*joint(index+1));
+      return span*(phase-.5);
+    }
+    update(state){
+      const runtime=state.lyricRuntime,focus=runtime.visualLineIndex??runtime.activeLineIndex;
+      this.root.hidden=!state.playerUI.showText||!state.lines.length||runtime.staticOnly;
+      if(this.root.hidden)return;
+      const index=Math.max(0,focus);
+      this.layout(state,index);
+      const current=this.mounted.get(index),time=runtime.time;
+      // A stationary line must remain readable even when longer than the visible path.
+      const wrap=state.reduced&&current.length>this.path.limit*1.3;
+      this.root.classList.toggle('ring-wrapped',wrap);
+      if(wrap){
+        this.root.style.setProperty('--reading-size',Math.min(state.width*.065,state.height*.082,Math.sqrt(state.width*state.height*.24/current.glyphs.length))+'px');
+        for(const {node} of current.glyphs)node.hidden=false;
+        return;
+      }
+      const shift=state.reduced?0:this.travel(index,time,state.lines);
+      const cx=state.width*.5,cy=state.height*.409,limit=this.path.limit;
+      const colours=palette(state.theme,this.root.closest('[data-contrast]')?.dataset.contrast==='dark');
+      for(const item of this.mounted.values()){
+        const delta=item.offset-shift,half=item.length*.5;
+        const emphasis=state.reduced?Number(item===current):smooth((item.span*.5+1.6-Math.abs(delta))/3.2);
+        for(const letter of item.glyphs){
+          const distance=delta+letter.at-half,el=letter.node;
+          if(Math.abs(distance)>=limit){
+            if(!el.hidden)el.hidden=true;
+            continue;
+          }
+          if(el.hidden)el.hidden=false;
+          const point=this.path.point(distance),z=point.z;
+          const x=cx+point.x,y=cy+point.y,tilt=point.tilt;
+          const duration=Math.max(.04,letter.word.end-letter.word.start);
+          const edge=Math.min(.16,duration*.35);
+          const singing=smooth((time-letter.word.start)/edge)*smooth((letter.word.end-time)/edge);
+          const glow=item!==current||focus<0?0:letter.word.lineTimed
+            ? .12*singing : .78*singing+.22*F.graphemeGlow(letter.window,time).glow;
+          const opacity=smooth((limit-Math.abs(distance))/4)*(.16+.27*z+emphasis*(.46+.11*glow));
+          const base=mix(colours.past,colours.next,smooth(.5+distance*.15));
+          const ink=mix(base,colours.front,emphasis*(.52+.4*z));
+          F.writeVisualStyle(el.style,'transform','translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%) rotate('+tilt.toFixed(4)+'rad) scale('+z.toFixed(4)+')');
+          F.writeVisualStyle(el.style,'opacity',opacity.toFixed(3));
+          F.writeVisualStyle(el.style,'color',F.rgb(mix(ink,colours.lit,glow)));
+        }
+      }
+    }
+    dispose(){this.mounted.clear();this.nodes=[];this.root.replaceChildren();}
+  }
+  F.visualizerRenderers.set('claddagh',CladdaghVisualizer);
 })();
 
 </script>
@@ -5446,44 +5612,35 @@ audio.addEventListener('error',()=>updatePlayState(false));
   class ClassicVisualizer extends Folia.SingleLineRenderer {
     layout(line, state, words) {
       const F=Folia,poses=F.createClassicLayout(line,state.playerUI.animationIntensity,words.length,state.settings);
-      this.measure ||= document.createElement('canvas').getContext('2d');
-      const typo=state.playerUI.typography,size=Math.min(72,Math.max(36,state.width*.06))*typo.lyricScale*(state.settings.lyricScale||1);
-      this.measure.font=`${typo.weight} ${size}px ${F.lyricFonts[typo.font]}`;
-      const widths=words.map(word=>this.measure.measureText(word.text).width),factor=state.playerUI.animationIntensity==='calm'?1.165:state.playerUI.animationIntensity==='chaotic'?1.375:1.3;
-      return poses.map((pose,index)=>{
-        const next=poses[index+1],currentOverflow=widths[index]*Math.max(0,pose.scale*factor-1)/2,nextOverflow=next?widths[index+1]*Math.max(0,next.scale*factor-1)/2:0;
-        return {...pose,margin:Math.max(.12,(currentOverflow+nextOverflow+Math.max(0,pose.x-(next?.x||0)))/size+.08)};
-      });
+      return poses.map(pose=>({...pose,x:0,y:pose.y*.12,rotation:pose.rotation*.13,scale:1,margin:.095}));
     }
     decorate(line, state) {
       this.line.classList.add('classic-breathing');
-      this.ribbon=Folia.el('canvas',{class:'classic-ribbon',width:800,height:90,'aria-hidden':'true'},this.line);
+      this.line.classList.toggle('long-verse',line.text.length>13);
+      this.light=Folia.lyricSheet(this.root,state,state.width,state.height*.7);
+      this.line.style.setProperty('--beam-size',Math.min(108,state.width*(Array.from(line.text).length<7?.083:.067),state.height*.135)*state.playerUI.typography.lyricScale*state.settings.lyricScale+'px');
       this.line.style.justifyContent = 'center';
       this.line.style.alignItems = state.playerUI.animationIntensity === 'calm' ? 'center' : ['flex-start', 'center', 'flex-end'][Math.floor(line.start * 2) % 3];
       this.line.style.perspective = state.playerUI.animationIntensity === 'chaotic' ? '650px' : '1000px';
     }
     animate(line,s){
       if(!line)return;
-      const F=Folia,p=F.lineFraction(s,line),energy=F.stagePulse(s),ac=s.theme.accent,fg=s.theme.foreground||ac;
-      const k=Math.floor(p*400)+':'+Math.round(energy*40);
-      if(this.sample===k)return;
-      this.sample=k;
-      const c=this.ribbon.getContext('2d');
-      c.clearRect(0,0,800,90);
-      const sweep=18+764*p;
-      for(let j=0;j<4;j++){
-        c.beginPath();
-        for(let x=0;x<=800;x+=4){
-          const d=(x-sweep)/100;
-          const wave=Math.sin(x*.016-p*12+j*.55)*(5+energy*9)+Math.cos(x*.035+j)*energy*4;
-          c.lineTo(x,45+wave*Math.sin(Math.PI*x/800)*(1-Math.exp(-d*d*2)));
-        }
-        const g=c.createLinearGradient(0,0,800,0);
-        g.addColorStop(0,F.rgb(ac,0));g.addColorStop(.32,F.rgb(ac,.8));g.addColorStop(.67,F.rgb(fg,.9));g.addColorStop(1,F.rgb(ac,0));
-        c.lineWidth=j===0?2.5:1.4;c.strokeStyle=g;c.globalAlpha=1-j*.21;c.stroke();
-      }
-      c.globalAlpha=1;c.fillStyle=F.rgb(fg,.95);c.shadowColor=F.rgb(ac,.5);c.shadowBlur=4;
-      c.beginPath();c.moveTo(sweep-20,45);c.lineTo(sweep,36);c.lineTo(sweep+20,45);c.lineTo(sweep,54);c.fill();c.shadowBlur=0;
+      const F=Folia,beat=F.stagePulse(s),c=this.light,w=s.width,h=s.height*.7;
+      const p=F.lineFraction(s,line),t=s.reduced?0:s.time;
+      if(this.time===t&&this.progress===p)return;
+      this.time=t;this.progress=p;c.clearRect(0,0,w,h);
+      const y=x=>h*(.66+.016*Math.sin(5*x/w+t*.62));
+      const gradient=c.createLinearGradient(0,0,w,0);
+      gradient.addColorStop(0,'#ffeac200');gradient.addColorStop(.5,'#ffedca9c');gradient.addColorStop(1,'#ffeac200');
+      c.beginPath();
+      for(let i=0;i<=80;i++)c.lineTo(w*i/80,y(w*i/80));
+      c.strokeStyle=gradient;c.stroke();
+      if(s.reduced)return;
+      const x=w*(.12+.76*p),r=Math.min(w,h)*.043;
+      const glow=c.createRadialGradient(x,y(x),0,x,y(x),r);
+      glow.addColorStop(0,'#fff7da');glow.addColorStop(.12,'#ffda95a1');glow.addColorStop(1,'#ffdf9f00');
+      c.save();c.globalAlpha=Math.sin(p*Math.PI)*(.74+.26*beat);
+      c.fillStyle=glow;c.fillRect(x-r,y(x)-r,2*r,2*r);c.restore();
     }
   }
   Folia.visualizerRenderers.set('classic', ClassicVisualizer);
@@ -5497,66 +5654,35 @@ audio.addEventListener('error',()=>updatePlayState(false));
   const LIGHT = [-.55,-.835];
   const FLOATS = 11;
 
-  function hull(points) {
-    points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-    const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
-    const lower=[],upper=[];
-    for(const p of points){while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p);}
-    for(let i=points.length-1;i>=0;i--){const p=points[i];while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p);}
-    upper.pop();lower.pop();
-    return lower.concat(upper);
+  // Broad inner faces leave space for a full glyph, with a little of its neighbours.
+  const faces=[
+    [[-1,-.18],[-.46,-.62],[.85,-.39],[.56,.53],[-.67,.4]],
+    [[-.93,-.47],[.35,-.64],[1,.03],[.46,.44],[-.7,.57]],
+    [[-.84,-.44],[.7,-.58],[1,.23],[-.23,.62],[-1,.09]],
+    [[-1,.14],[-.56,-.57],[.49,-.4],[.93,.29],[-.49,.57]]
+  ];
+  function makeShards(seed,state) {
+    const random=F.random(seed),portrait=state.width<state.height;
+    const places=portrait
+      ? [[.21,.21,.202,-.33],[.75,.16,.174,.26],[.27,.645,.168,.29],[.8,.61,.198,-.32]]
+      : [[.175,.19,.139,-.31],[.67,.143,.115,.21],[.884,.243,.096,-.38],[.32,.661,.129,.2],[.764,.648,.146,-.2]];
+    return places.map(([x,y,size,rot],i)=>({
+      x,y,tx:x,ty:y,homeX:x,homeY:y,vx:0,vy:0,size,rot,poly:faces[i%faces.length],
+      id:random(),depth:.35+random()*.45,ph:random()*Math.PI*2,sp:.15+random()*.12
+    }));
   }
 
-  // Sharp, irregular, convex shard outline normalised to a unit radius.
-  function shardOutline(random, elongation) {
-    const points=[],count=3+Math.floor(random()*3);
-    for(let i=0;i<count;i++){
-      const a=random()*Math.PI*2,r=.5+random()*.5;
-      points.push([Math.cos(a)*r,Math.sin(a)*r*elongation]);
-    }
-    points.push([1,(random()-.5)*elongation*.5],[-(.55+random()*.45),(random()-.5)*elongation]);
-    let poly=hull(points);
-    if(poly.length<3)poly=[[1,0],[-.6,elongation*.7],[-.4,-elongation*.6]];
-    const radius=Math.max(...poly.map(p=>Math.hypot(p[0],p[1])))||1;
-    return poly.map(p=>[p[0]/radius,p[1]/radius]);
+  // Coordinates are in the same raster used for the main text, including wrapped rows.
+  function reflectionTargets(layout,width,height){
+    const letters=layout.glyphs.filter(g=>/[\p{L}\p{N}]/u.test(g.text));
+    return (letters.length?letters:layout.glyphs.filter(g=>g.text.trim())).map(g=>[
+      .5+(g.x+g.advance*.5-g.rowWidth*.5)/width,.5+g.y/height
+    ]);
   }
-
-  const inCore=(x,y,pad=1)=>((x-focus[0])/(.45*pad))**2+((y-focus[1])/(.155*pad))**2<1;
-
-  function makeShards(seed, count, state) {
-    const random=F.random(seed),h=state.height||1,unit=Math.min(state.width||1,h)/h,ar=(state.width||1)/h;
-    const classes=[
-      {share:.32,depth:[.06,.28],size:[.022,.055],elong:[.5,.9]},
-      {share:.46,depth:[.34,.74],size:[.08,.2],elong:[.22,.55]},
-      {share:.22,depth:[.8,1],size:[.02,.05],elong:[.4,.8]}
-    ];
-    const shards=[];
-    for(const [ci,cls] of classes.entries()){
-      const n=ci===2?Math.round(count*cls.share):ci===1?Math.round(count*cls.share):Math.round(count*cls.share);
-      for(let k=0;k<n;k++){
-        const lerp=(range)=>range[0]+(range[1]-range[0])*random();
-        const shard={cls:ci,depth:lerp(cls.depth),size:lerp(cls.size)*unit,id:random(),poly:shardOutline(random,lerp(cls.elong)),
-          rot:random()*Math.PI*2,rotSpeed:(random()-.5)*(.05+.12*(1-ci*.25)),ax:random()*6.28,axSpeed:.12+random()*.25,
-          ph:random()*6.28,sp:.12+random()*.22,x:0,y:0,vx:0,vy:0,mirror:0,tilt:(random()-.5)*.34};
-        let best=null,bestScore=-1e9;
-        for(let t=0;t<80;t++){
-          const x=random()*1.08-.04,y=random()*1.1-.05;
-          if(inCore(x,y,1+shard.size*1.5))continue;
-          let gap=1e9;
-          for(const o of shards)gap=Math.min(gap,Math.hypot((x-o.x)*ar,y-o.y)-(shard.size+o.size)*1.1);
-          if(gap>0){best={x,y};break;}
-          if(gap>bestScore){bestScore=gap;best={x,y};}
-        }
-        best=best||{x:.1+random()*.8,y:random()<.5?.08:.92};
-        shard.x=shard.tx=best.x;shard.y=shard.ty=best.y;
-        shards.push(shard);
-      }
-    }
-    // Only a handful of mid-depth shards near the text catch a cropped reflection of it.
-    shards.filter(s=>s.cls===1&&Math.abs(s.y-focus[1])>.17&&Math.abs(s.y-focus[1])<.42&&s.x>.1&&s.x<.9)
-      .slice(0,4).forEach(s=>{s.mirror=1;});
-    shards.sort((a,b)=>a.depth-b.depth);
-    return shards;
+  function targetFor(entry,index,count){
+    const list=entry?.targets;
+    if(!list?.length)return [.5,.5];
+    return list[Math.floor((index+.5)*list.length/count)];
   }
 
   function balancedFit(context,text,width,height,target,font,weight) {
@@ -5605,7 +5731,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const fragment=`precision mediump float;
         varying vec2 point,detail;varying vec4 surface;varying vec3 more;
         uniform sampler2D image,previousImage;
-        uniform vec2 center,textSpan;
+        uniform vec2 center,textSpan;uniform vec4 glyphSpan;
         uniform vec3 tint,secondary,paper,spaceColor;
         uniform float phase,pulse,exchange,mirrorY,hasText,aspect,fade;
 
@@ -5637,14 +5763,14 @@ audio.addEventListener('error',()=>updatePlayState(false));
             if(hasText>.5){
               if(p.y>mirrorY){
                 float rel=p.y-mirrorY;
-                vec2 reflected=vec2(p.x-center.x,(mirrorY-p.y)/.72)/textSpan+.5;
-                float fadeOut=1.-smoothstep(0.,textSpan.y*.2,rel);
-                base=mix(base,mix(tint,paper,.6),lyric(reflected,.002,true)*fadeOut*fadeOut*.15);
+                vec2 reflected=vec2(p.x-center.x,mirrorY-center.y-.016-rel/.66)/textSpan+.5;
+                float fadeOut=1.-smoothstep(0.,textSpan.y*.37,rel);
+                base=mix(base,mix(tint,paper,.6),lyric(reflected,.002,true)*fadeOut*fadeOut*.21);
               }
-              float blur=(1.-exchange)*.007;
-              vec2 off=vec2(sin(p.y*46.+phase*2.)*.0045,0.)*(1.-exchange);
-              float hero=lyric((p-center+off)/textSpan+.5,blur,true);
-              base=mix(base,paper,hero*mix(.8,1.,exchange));
+              vec2 local=(p-center)/textSpan+.5;
+              float hero=lyric(local,(1.-exchange)*.003,true);
+              vec3 frost=mix(vec3(.79,.85,.89),paper,smoothstep(.1,.8,local.y));
+              base=mix(base,frost,hero);
             }
             gl_FragColor=vec4(base,1.);
             return;
@@ -5653,25 +5779,24 @@ audio.addEventListener('error',()=>updatePlayState(false));
           if(kind<1.5){
             vec2 uv=detail;
             float g=clamp(.5+dot(uv,vec2(.62,-.62))*.5,0.,1.);
-            vec3 glass=mix(tint,secondary,id);
-            vec3 col=mix(spaceColor*.5,glass*.34+vec3(.04,.055,.08),g);
+            vec3 glass=mix(vec3(.48,.59,.68),mix(tint,secondary,id),.18);
+            vec3 col=mix(spaceColor*.5,glass*.67+vec3(.04,.055,.08),g);
             float slide=sin(phase*.6+id*17.)*1.35,gate=smoothstep(.25,.9,sin(phase*.31+id*11.)*.5+.5);
             float sheen=exp(-pow((dot(uv,vec2(.78,.62))-slide)*3.4,2.))*gate;
             col+=mix(vec3(.62,.74,.9),glass,.35)*sheen*(.16+depth*.14);
-            float alpha=mix(.15,.42,depth)*(.5+.5*g)+sheen*.1*depth;
-            if(more.y>0.&&hasText>.5){
-              vec2 A=vec2(p.x*aspect,p.y),Q=vec2(aspect*(.5+(id-.5)*.2),more.y),d=vec2(cos(more.z),sin(more.z));
-              vec2 R=2.*(Q+d*dot(A-Q,d))-A;
-              vec2 rp=vec2(R.x/aspect+(id-.5)*.22,R.y);
-              vec2 cc=(rp-center)/textSpan+.5;
-              float ink=lyric(cc,.0025,true);
-              float ink2=lyric(cc+vec2(.004,0.),.0025,true);
-              float ink3=lyric(cc-vec2(.004,0.),.0025,true);
-              float edge=1.-smoothstep(.55,1.,length(uv));
-              float shimmer=.55+.45*sin(phase*.7+id*20.);
-              vec3 refl=vec3(ink3*.9+ink*.1,ink,ink2*.9+ink*.1);
-              col+=paper*refl*.3*edge*shimmer;
-              alpha+=ink*.16*edge*shimmer;
+            float alpha=mix(.14,.38,depth)*(.5+.5*g)+sheen*.1*depth;
+            if(hasText>.5){
+              // Local coordinates follow each moving facet. Mirror along its own vertical axis.
+              vec2 offset=vec2(-uv.x,uv.y)*mix(1.62,1.32,smoothstep(.6,1.3,aspect));
+              float ink=texture2D(image,clamp(surface.zw+offset*glyphSpan.xy,.001,.999)).a;
+              if(exchange<.999){
+                float oldInk=texture2D(previousImage,clamp(more.yz+offset*glyphSpan.zw,.001,.999)).a;
+                ink=mix(oldInk,ink,exchange);
+              }
+              float edge=1.-smoothstep(.48,1.,length(uv));
+              float reflection=ink*edge*(.76+.09*g);
+              col=mix(col,mix(paper,glass,.18),reflection);
+              alpha+=reflection*(1.-alpha)*.83;
             }
             gl_FragColor=vec4(col,alpha*fade);
             return;
@@ -5680,14 +5805,14 @@ audio.addEventListener('error',()=>updatePlayState(false));
           float core=pow(rim,2.3)*lit,hair=pow(rim,5.)*.08;
           vec3 spec=mix(vec3(.74,.86,1.),paper,.5*lit);
           spec=mix(spec,mix(vec3(.45,.78,1.),vec3(1.,.8,.62),rim),.2*lit);
-          float a=(core*(.5+depth*.8)+hair*(.4+depth))*(1.+pulse*.6);
+          float a=(core*(.56+depth*.63)+hair*(.4+depth))*(1.+pulse*.18);
           gl_FragColor=vec4(spec,clamp(a,0.,1.)*fade);
         }`;
       this.program=F.WebGLWorld.prototype.program.call({gl},vertex,fragment);
-      this.buffer=gl.createBuffer();
+      this.mappedEntry=null;this.geometryKey=null;this.buffer=gl.createBuffer();
       this.loc={};
       for(const key of ['position','uv','facet','extra'])this.loc[key]=gl.getAttribLocation(this.program,key);
-      for(const key of ['image','previousImage','center','textSpan','tint','secondary','paper','spaceColor','phase','pulse','exchange','mirrorY','hasText','aspect','fade']){
+      for(const key of ['image','previousImage','center','textSpan','glyphSpan','tint','secondary','paper','spaceColor','phase','pulse','exchange','mirrorY','hasText','aspect','fade']){
         this.loc[key]=gl.getUniformLocation(this.program,key);
       }
       gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
@@ -5703,30 +5828,21 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
 
     // Regenerate on a new song, drift to fresh anchors on every new line.
+    anchor(shard,random) {
+      return [shard.homeX+(random()-.5)*.036,shard.homeY+(random()-.5)*.022];
+    }
     updateShards(state,dt) {
-      const track=state.track,song=(track?.id||track?.title||'')+':'+state.revision,count=state.preview?14:24;
-      const key=song+':'+state.width+':'+state.height;
+      const key=[state.track?.id,state.revision,state.width,state.height].join(':');
       const index=this.lastIndex;
-      if(this.songKey!==key||this.shards.length<count-3&&!state.preview){
+      if(this.songKey!==key){
         this.songKey=key;this.shardIndex=index;
-        this.shards=makeShards(Math.floor(Math.random()*0xffff_ffff),count,state);
-        this.fade=state.reduced?1:0;
+        this.shards=makeShards(F.hash(key),state);
+        this.fade=1;
       }else if(index>=0&&index!==this.shardIndex){
         this.shardIndex=index;
-        const ar=(state.width||1)/(state.height||1);
-        for(const s of this.shards){
-          for(let t=0;t<14;t++){
-            const x=F.clamp(s.x+(Math.random()-.5)*.2,-.04,1.04),y=F.clamp(s.y+(Math.random()-.5)*.2,-.05,1.05);
-            if(inCore(x,y,1+s.size*1.5))continue;
-            s.tx=x;s.ty=y;break;
-          }
-          s.tilt=F.clamp(s.tilt+(Math.random()-.5)*.14,-.2,.2);
-          const dx=(s.x-focus[0])*ar,dy=s.y-focus[1],len=Math.hypot(dx,dy)||1,push=.1*(.35+s.depth);
-          if(!state.reduced){s.vx+=dx/len*push/ar;s.vy+=dy/len*push;}
-        }
-        if(!state.reduced)this.kick=1;
+        const random=F.random(F.hash(key+':'+index));
+        for(const s of this.shards)[s.tx,s.ty]=this.anchor(s,random);
       }
-      this.fade=state.reduced?1:Math.min(1,this.fade+dt/.9);
       const reduced=state.reduced;
       for(const s of this.shards){
         if(reduced){s.x=s.tx;s.y=s.ty;s.vx=s.vy=0;continue;}
@@ -5738,27 +5854,30 @@ audio.addEventListener('error',()=>updatePlayState(false));
     buildGeometry(state,pulse) {
       const w=state.width,h=state.height,S=Math.min(w,h),d=this.data,t=this.clock,reduced=state.reduced;
       let n=0;
-      const push=(x,y,u,v,a,b,c,e,kind,my,tilt)=>{
+      const push=(x,y,u,v,a,b,c,e,kind,prevU,prevV)=>{
         if(n>=this.maxVertices)return;
-        const i=n*FLOATS;d[i]=x;d[i+1]=y;d[i+2]=u;d[i+3]=v;d[i+4]=a;d[i+5]=b;d[i+6]=c;d[i+7]=e;d[i+8]=kind;d[i+9]=my;d[i+10]=tilt;n++;
+        const i=n*FLOATS;d[i]=x;d[i+1]=y;d[i+2]=u;d[i+3]=v;d[i+4]=a;d[i+5]=b;d[i+6]=c;d[i+7]=e;d[i+8]=kind;d[i+9]=prevU;d[i+10]=prevV;n++;
       };
       for(const [x,y] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])push(x,y,0,0,0,0,0,0,0,0,0);
-      for(const s of this.shards){
-        const amp=.35+s.depth*.8,rt=reduced?0:t;
-        const cx=(s.x+(reduced?0:Math.sin(rt*s.sp+s.ph)*.011*amp))*w,cy=(s.y+(reduced?0:Math.cos(rt*s.sp*.83+s.ph*1.7)*.013*amp))*h;
-        const rot=s.rot+rt*s.rotSpeed,ax=Math.cos(s.ax+rt*s.axSpeed)*.5+.5,sx=.45+.55*ax;
-        const cr=Math.cos(rot),sr=Math.sin(rot),radius=s.size*S;
-        const pts=s.poly.map(([lx,ly])=>{
-          const px=lx*sx,py=ly+lx*(1-sx)*.18;
-          return [cx+(px*cr-py*sr)*radius,cy+(px*sr+py*cr)*radius];
+      for(const [index,s] of this.shards.entries()){
+        const amp=.4+s.depth*.55*state.settings.depth,rt=reduced?0:t;
+        const cx=(s.x+(reduced?0:Math.sin(rt*s.sp+s.ph)*.009*amp))*w;
+        const cy=(s.y+(reduced?0:Math.cos(rt*s.sp*.83+s.ph)*.008*amp))*h;
+        const rot=s.rot+(reduced?0:Math.sin(rt*.18+s.ph)*.09);
+        const cr=Math.cos(rot),sr=Math.sin(rot),radius=s.size*S*(1+.07*(state.settings.depth-1));
+        const sx=.92+.06*Math.cos(rt*s.sp+s.ph);
+        const pts=s.poly.map(([x,y])=>{
+          const px=x*sx,py=y+x*(1-sx)*.18;
+          return [cx+(px*cr-py*sr)*radius,cy+(px*sr+py*cr)*radius,x,y];
         });
-        let ccx=0,ccy=0;for(const p of pts){ccx+=p[0];ccy+=p[1];}ccx/=pts.length;ccy/=pts.length;
-        const mirrorY=s.mirror?(s.y+focus[1])/2:0,tilt=s.tilt;
+        const ccx=cx,ccy=cy;
+        const [u,v]=targetFor(this.activeEntry,index,this.shards.length);
+        const [oldU,oldV]=targetFor(this.previousEntry,index,this.shards.length);
         const bw=(1+s.depth*1.9)+pulse*.8;
         for(let i=0;i<pts.length;i++){
           const a=pts[i],b=pts[(i+1)%pts.length];
-          push(ccx/w,ccy/h,0,0,s.id,s.depth,0,0,1,mirrorY,tilt);
-          for(const p of [a,b])push(p[0]/w,p[1]/h,(p[0]-ccx)/radius,(p[1]-ccy)/radius,s.id,s.depth,0,0,1,mirrorY,tilt);
+          push(ccx/w,ccy/h,0,0,s.id,s.depth,u,v,1,oldU,oldV);
+          for(const p of [a,b])push(p[0]/w,p[1]/h,p[2],p[3],s.id,s.depth,u,v,1,oldU,oldV);
         }
         for(let i=0;i<pts.length;i++){
           const a=pts[i],b=pts[(i+1)%pts.length];
@@ -5796,15 +5915,15 @@ audio.addEventListener('error',()=>updatePlayState(false));
     prepareText(line,state,dpr) {
       const typo=state.playerUI.typography,w=state.width,h=state.height;
       const width=Math.max(1,Math.round(w*.91*dpr)),height=Math.max(1,Math.round(h*.27*dpr));
-      const size=Math.max(19,Math.min(66,w*.084,h*.115))*dpr*(typo.lyricScale||1)*(state.settings.lyricScale||1);
+      const size=Math.max(19,Math.min(90,w*.091,h*.12))*dpr*(typo.lyricScale||1)*(state.settings.lyricScale||1);
       let entry=this.textures.get(line);
       const key=[width,height,size,typo.font,typo.weight].join(':');
       if(entry?.key===key)return entry;
       if(entry)this.gl.deleteTexture(entry.texture);
-      const font=F.lyricFonts[typo.font]||F.lyricFonts.system,weight=typo.weight||700;
+      const font=F.poemFont(state),weight=typo.weight||600;
       const fit=balancedFit(this.context,line.text,width*.93,height*.91,size,font,weight);
       const layout=F.prepareTimedText(this.context,line,{width:width*.93,height:height*.91,size,font,weight,fit});
-      entry={key,layout,width,height,texture:this.gl.createTexture(),samples:new Uint8Array(layout.uniform?0:layout.glyphs.length).fill(255)};
+      entry={key,layout,width,height,targets:reflectionTargets(layout,width,height),texture:this.gl.createTexture(),samples:new Uint8Array(layout.uniform?0:layout.glyphs.length).fill(255)};
       this.textures.set(line,entry);
       for(const [cached,item] of this.textures){
         if(this.textures.size<=5)break;
@@ -5848,9 +5967,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const gl=this.gl,dpr=F.lyricDpr(state,1.3),w=Math.round(state.width*dpr),h=Math.round(state.height*dpr);
       if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;}
       this.lastIndex=runtime.visualLineIndex??runtime.activeLineIndex;
-      const dt=state.reduced?0:Math.min(.05,state.dt||.016);
-      this.clock+=dt;
-      this.updateShards(state,dt||.016);
+      const dt=state.reduced||state.paused?0:Math.min(.05,state.dt||.016);
+      const frame=state.reduced?0:state.time;
+      const geometryKey=[state.track?.id,state.revision,w,h,this.lastIndex,state.reduced,state.settings.depth,frame].join('/');
+      if(this.geometryKey!==geometryKey){
+        this.clock+=dt;
+        this.updateShards(state,dt);
+      }
 
       const entry=line?this.prepareText(line,state,dpr):null;
       const snap=state.reduced||state.seek||!entry;
@@ -5860,7 +5983,8 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
       if(snap)this.previousEntry=null;
       const elapsed=state.now-(this.entered??-Infinity);
-      const t=snap?1:F.clamp(elapsed/420),exchange=t*t*(3-2*t);
+      const duration=Math.min(380,F.renderHints(line).enterDuration*1000);
+      const t=snap||!duration?1:F.clamp(elapsed/duration),exchange=t*t*(3-2*t);
       if(t===1)this.previousEntry=null;
       const upcoming=runtime.upcomingLine;
       if(state.playerUI.showText&&!state.preview&&!state.seek&&F.shouldPreheatLine(upcoming,runtime.time)){
@@ -5869,7 +5993,12 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if(entry)this.drawText(line,entry,state,!!line.words.length&&!state.reduced);
 
       const pulse=state.reduced||state.preview?0:F.stagePulse(state)*.72+.16;
-      const vertices=this.buildGeometry(state,state.reduced?0:pulse);
+      if(this.geometryKey!==geometryKey||this.mappedEntry!==entry){
+        this.mappedEntry=entry;
+        this.vertices=this.buildGeometry(state,state.reduced?0:pulse);
+        this.geometryKey=geometryKey;
+      }
+      const vertices=this.vertices;
       gl.viewport(0,0,w,h);gl.useProgram(this.program);
       gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
       for(const [name,size,offset] of [['position',2,0],['uv',2,8],['facet',4,16],['extra',3,32]]){
@@ -5888,8 +6017,13 @@ audio.addEventListener('error',()=>updatePlayState(false));
       gl.uniform1f(this.loc.fade,this.fade);
       gl.uniform2f(this.loc.center,...focus);
       gl.uniform2f(this.loc.textSpan,.91,.27);
+      if(entry){
+        const prev=this.previousEntry||entry;
+        gl.uniform4f(this.loc.glyphSpan,entry.layout.size/entry.width,entry.layout.size/entry.height,
+          prev.layout.size/prev.width,prev.layout.size/prev.height);
+      }
       const inkHeight=entry?(entry.layout.size+(entry.layout.rows.length-1)*entry.layout.lineHeight)/h:0;
-      gl.uniform1f(this.loc.mirrorY,focus[1]+inkHeight*.86+.025);
+      gl.uniform1f(this.loc.mirrorY,focus[1]+inkHeight*.5+.016);
       this.bindTexture(entry?.texture||this.blank,0);gl.uniform1i(this.loc.image,0);
       this.bindTexture(this.previousEntry?.texture||this.blank,1);gl.uniform1i(this.loc.previousImage,1);
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -5920,7 +6054,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       return state.lines.map((line, index) => {
         const typography = state.playerUI.typography;
         const options = { size: 128 * typography.lyricScale * state.settings.lyricScale, weight: typography.weight,
-          font: F.lyricFonts[typography.font], width: 1200, height: 600, maxLines: 5 };
+          font: F.poemFont(state), width: 1200 / Math.max(1,state.settings.zoom), height: 600 / Math.max(1,state.settings.zoom), maxLines: 5 };
         const fit = F.TextLayout.fit(context, line.text, options.width, options.height, options);
         const block = { line, index, y, fit, options, height: fit.rows.length * fit.lineHeight };
         y += block.height + 96;
@@ -5933,7 +6067,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; }
       const c = this.context, runtime = state.lyricRuntime, index = runtime.visualLineIndex ?? runtime.activeLineIndex;
       const typography = state.playerUI.typography;
-      const key = [state.revision, state.settings.lyricScale, typography.font, typography.weight, typography.lyricScale].join(':');
+      const key = [state.revision, state.settings.zoom, state.settings.lyricScale, typography.font, typography.weight, typography.lyricScale].join(':');
       if (key !== this.key) { this.key = key; this.blocks = this.compile(state, c); this.camera = null; }
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const block = this.blocks[index];
@@ -5948,32 +6082,32 @@ audio.addEventListener('error',()=>updatePlayState(false));
       if (this.camera == null || snap || jump) this.camera = target;
       else this.camera = F.lerp(this.camera, target, 1 - Math.exp(-(state.dt || .016) * (6 + 2 / Math.max(1, duration))));
 
-      const scale = Math.min(w / 1550, h / 1160) * state.settings.zoom;
+      const zoom=Math.max(1,state.settings.zoom);
+      const scale = Math.min(w / 1630, h / 1370) * state.settings.zoom;
       if (!scale) return;
       const palette = F.lyricPalette(state.theme), accent = F.rgb(palette.accent), paper = F.rgb(palette.lyricActive);
-      const left = w * .5 - 680 * scale;
-      c.fillStyle = F.rgb(palette.accent, .2); c.fillRect(left, h * .11, 1, h * .58);
-      c.fillStyle = accent; c.fillRect(left - 1, h * .4 + (block.y - this.camera) * scale, 3, scale * block.height * ink);
-      c.save(); c.beginPath(); c.rect(0, h * .105, w, h * .59); c.clip();
-      c.translate(w * .5, h * .4); c.scale(scale, scale); c.translate(-600, -this.camera);
+      c.save();c.beginPath();c.rect(0,h*.082,w,h*.625);c.clip();
+      c.translate(w*.5,h*.398);c.rotate(-.015);c.scale(scale,scale);c.translate(-532/zoom,-this.camera);
       for (let j = Math.max(0, index - 8); j <= Math.min(index + 8, this.blocks.length - 1); j++) {
         const item = this.blocks[j], mid = item.y + item.height * .5, focus = j === index;
         const depth = F.clamp(1 - Math.abs(mid - this.camera) * scale / (h * .36));
         if (!focus && depth === 0) continue;
         const layout = item.layout ??= F.prepareTimedText(c, item.line, { ...item.options, fit: item.fit });
-        c.globalAlpha = focus ? 1 : depth * (j < index ? state.settings.textHold + .18 : .32);
-        if (focus) {
-          if (!state.preview) {
-            const wash = c.createLinearGradient(-24, 0, 1200, 0);
-            wash.addColorStop(0, F.rgb(palette.accent, .14));
-            wash.addColorStop(.58, F.rgb(palette.secondary, .05));
-            wash.addColorStop(1, F.rgb(palette.secondary, 0));
-            c.fillStyle = wash; c.fillRect(-24, item.y - 12, 1224, item.height + 24);
-          }
-          c.fillStyle = F.rgb(palette.accent, .55); c.fillRect(0, item.y + item.height + 12, layout.maxWidth * ink, 3);
+        c.save();
+        c.globalAlpha=focus?1:depth*(j<index?state.settings.textHold+.23:.46);
+        c.font='italic '+48/zoom+'px Georgia';c.fillStyle=focus?'#ffd68e':paper;
+        c.fillText(String(j+1).padStart(2,'0'),-186/zoom,mid+11);
+        if(focus){
+          const wash=c.createLinearGradient(-82/zoom,0,1280/zoom,0);
+          wash.addColorStop(0,'#d0b38f30');wash.addColorStop(.63,'#f0d2a420');wash.addColorStop(1,'#ead3b000');
+          c.fillStyle=wash;c.fillRect(-76/zoom,item.y-14,1356/zoom,item.height+28);
+          c.fillStyle='#ffe4bd';c.fillRect(-76/zoom,item.y+item.height+10,layout.maxWidth*ink,1.8);
         }
-        F.drawTimedText(c, item.line, runtime.time, { y: mid, prepared: layout, align: 'left',
-          color: paper, timed: focus && !state.reduced, glow: accent, glowBlur: state.preview ? 0 : 6, minimumOpacity: .66 });
+        c.translate(focus?0:Math.min(1,Math.abs(mid-this.camera)/480)*92,mid);
+        
+        F.drawTimedText(c,item.line,runtime.time,{prepared:layout,align:'left',color:focus?'#fff8dc':paper,
+          timed:focus&&!state.reduced,glow:accent,glowBlur:state.preview?0:5,minimumOpacity:.72});
+        c.restore();
       }
       c.restore();
     }
@@ -6311,35 +6445,68 @@ audio.addEventListener('error',()=>updatePlayState(false));
 </script>
 <script data-module="runtime/visualizer/monet/renderer.js">
 (() => {
+  const prints=new WeakMap();
   class MonetVisualizer extends Folia.SingleLineRenderer {
     decorate(line, state) {
-      this.line.classList.add('monet-rail');
+      this.line.classList.add('monet-rail');this.line.style.fontFamily=Folia.poemFont(state);
       const heading = Folia.el('header', { class: 'monet-heading' }, this.root);
       Folia.el('small', { text: Folia.musicName(state.track?.artist) || 'FOLIA' }, heading);
       Folia.el('strong', { text: state.track?.title || '' }, heading);
       Folia.el('small', { text: Folia.musicName(state.track?.album) }, heading);
       this.frame=Folia.el('div',{class:'monet-print','aria-hidden':'true'},this.root);
-      this.strips=[0,1,2].map(()=>Folia.el('canvas',{width:240,height:900},this.frame));
-      this.portrait=document.createElement('canvas');this.portrait.width=640;this.portrait.height=900;
+      this.painting=Folia.el('canvas',{width:700,height:820},this.frame);
+      this.water=Folia.el('canvas',{width:700,height:196},this.frame);
+
       Folia.el('span', { class: 'monet-decoration', text: '＋  /  ' + String(state.lyricRuntime.activeLineIndex + 1).padStart(2, '0'), 'aria-hidden': 'true' }, this.root);
     }
     animate(line, state) {
       this.root.style.setProperty('--portrait-width', state.settings.portrait * 100 + '%');
       if(line&&this.frame){
+        this.updatePrint(state);
         const k=Folia.lineFraction(state,line),pulse=Folia.stagePulse(state);
-        this.frame.style.setProperty('--travel',(state.reduced?0:Math.sin(k*Math.PI)*12+pulse*6)+'px');
+        this.painting.style.scale=state.reduced?'1':String(1+Math.sin(k*Math.PI)*.012+pulse*.003);
         this.line.style.setProperty('--painted',100*k+'%');
+        const stamp=state.reduced?0:Math.floor(state.time*60);
+        if(this.reflection!==stamp){
+          this.reflection=stamp;
+          const ctx=this.water.getContext('2d');
+          for(let y=0;y<196;y+=3){
+            const wave=Math.sin(y*.19+stamp*.021)*y*.032+Math.sin(y*1.27-stamp*.024)*8;
+            ctx.drawImage(this.painting,22+wave,816-y*1.6,656,4,0,y,700,3);
+          }
+        }
       }
-      if (!this.portrait || this.artRevision === Folia.artwork.revision && this.assetKey === Folia.assets?.items.find(item => item.type === 'monet')?.id) return;
-      const F = Folia, custom = F.assets?.items.find(item => item.type === 'monet'), image = custom && F.assets.images.get(custom.id), c = this.portrait.getContext('2d');
-      c.clearRect(0, 0, 640, 900);
-      if (image?.complete && image.naturalWidth) { const scale = Math.max(640 / image.width, 900 / image.height); c.drawImage(image, (640 - image.width * scale) / 2, 0, image.width * scale, image.height * scale); }
-      else F.artwork.draw(c, 0, 0, 640, 900, { crop: [.15, 0, .7, 1] });
-      this.strips.forEach((strip,i)=>{
-        const ctx=strip.getContext('2d');
-        ctx.clearRect(0,0,240,900);ctx.drawImage(this.portrait,640*i/3,0,640/3,900,0,0,240,900);
-      });
-      this.artRevision = F.artwork.revision; this.assetKey = custom?.id;
+    }
+    updatePrint(state){
+      const F=Folia,custom=F.assets?.items.find(item=>item.type==='monet');
+      const image=custom&&F.assets.images.get(custom.id);
+      const source=image?.complete&&image.naturalWidth?image:F.artwork;
+      const key=[F.artwork.revision,custom?.id,state.preview].join('|');
+      if(this.keyArt===key&&this.source===source)return;
+      this.source=source;this.keyArt=key;this.reflection=null;
+      const cached=prints.get(source),out=this.painting.getContext('2d');
+      out.clearRect(0,0,700,820);
+      if(cached?.key===key){out.drawImage(cached.canvas,0,0);return;}
+      const rand=F.random(815);
+      if(source!==F.artwork){
+        const scale=Math.max(700/image.width,820/image.height);
+        out.drawImage(image,(700-image.width*scale)/2,(820-image.height*scale)/2,image.width*scale,image.height*scale);
+      }else F.artwork.draw(out,0,0,700,820,{crop:[.08,0,.84,1]});
+      const sample=document.createElement('canvas');sample.width=70;sample.height=82;
+      const brush=sample.getContext('2d');brush.drawImage(this.painting,0,0,70,82);
+      let pixels;
+      try{pixels=brush.getImageData(0,0,70,82).data;}catch{pixels=null;}
+      if(pixels){
+        for(let i=0;i<(state.preview?2100:9500);i++){
+          const x=rand()*700,y=rand()*820,at=4*(Math.floor(x/10)+70*Math.floor(y/10));
+          const v=rand()*56-22,len=(1-i/12000)*25+6;
+          out.fillStyle='rgba('+(pixels[at]+v)+','+(pixels[at+1]+v)+','+(pixels[at+2]+v)+',.63)';
+          out.beginPath();out.ellipse(x,y,len,2+rand()*4,Math.sin(x*.011+y*.017)*.44+rand()*.55,0,7);out.fill();
+        }
+      }
+      const canvas=document.createElement('canvas');canvas.width=700;canvas.height=820;
+      canvas.getContext('2d').drawImage(this.painting,0,0);
+      prints.set(source,{key,canvas});
     }
   }
   Folia.visualizerRenderers.set('monet', MonetVisualizer);
@@ -6355,7 +6522,29 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const bucket = Math.min(count - 1, Math.floor(index*count/this.displayWords.length));
       return this.columns[bucket] ||= Folia.el('div', { class: 'partita-column' }, this.line);
     }
-    decorate(){
+    decorate(line,s){
+      const F=Folia,w=s.width,h=s.height*.7,c=F.lyricSheet(this.root,s,w,h),rand=F.random(517);
+      this.line.style.fontFamily=F.poemFont(s);
+      this.line.style.fontSize=Math.min(w/(this.columns.length*1.9+1),h*.16)*s.settings.lyricScale*s.playerUI.typography.lyricScale+'px';
+      this.sun=F.el('i',{class:'score-sun','aria-hidden':'true'},this.root);
+      for(let layer=0;layer<5;layer++){
+        const y=h*(.54+layer*.093),amp=h*(.18-layer*.02);
+        const ridge=x=>y+amp*(Math.sin(x*7+layer*2)+.27*Math.cos(x*24+layer)+.13*Math.sin(x*77+layer)+.046*Math.cos(x*194))-Math.abs(x-.5)*h*.31;
+        const wash=c.createLinearGradient(0,y-amp*1.65,0,y+amp);
+        wash.addColorStop(0,['#e5d7ac','#93dfd2','#478f98','#19596a','#052233'][layer]);wash.addColorStop(1,'#19384a00');
+        c.beginPath();c.moveTo(0,h);
+        for(let x=0;x<=w;x+=2)c.lineTo(x,ridge(x/w)+rand()*3);
+        c.lineTo(w,h);c.fillStyle=wash;c.fill();
+        for(let j=0;j<w*.32;j++){
+          const x=rand()*w,v=ridge(x/w);
+          c.fillStyle='rgba(206,236,218,'+rand()*.12+')';c.fillRect(x,v,1,rand()*h*.07);
+        }
+      }
+      c.strokeStyle='#ffdf95aa';
+      for(let i=0;i<10;i++){
+        const x=w*(.64+rand()*.28),y=h*(.1+rand()*.18),r=w*(.003+.007*rand());
+        c.beginPath();c.moveTo(x-r,y-r*.3);c.quadraticCurveTo(x,y-r*.4,x,y+r*.35);c.quadraticCurveTo(x+r*.35,y-r*.55,x+r,y-r*.52);c.stroke();
+      }
       this.line.classList.add('partita-score');
       this.columns.forEach((column,i)=>{
         column.style.setProperty('--step',(i%3)*.83+'em');
@@ -6366,12 +6555,22 @@ audio.addEventListener('error',()=>updatePlayState(false));
     }
     animate(line,s){
       if(!line)return;
+      this.sun.style.translate=s.reduced?'none':'0 '+(1-Folia.lineFraction(s,line))*8+'%';
       this.columns.forEach((col,i)=>{
         const p=Folia.lineFraction(s,col);
         col.style.setProperty('--note',p*100+'%');
         col.classList.toggle('sounding',p>0&&p<1);
-        col.style.translate=s.reduced?'none':'0 '+Math.sin(Folia.lineFraction(s,line)*4+i)*6+'px';
+        col.style.translate=s.reduced?'none':'0 '+Math.sin(s.time*.4+i)*2.5+'px';
       });
+    }
+    fit(s){
+      if(!this.line||this.fitKey===this.key)return;
+      this.fitKey=this.key;
+      let size=parseFloat(this.line.style.fontSize);
+      for(let n=0;n<16;n++){
+        if(this.line.scrollHeight<s.height*.53&&this.line.scrollWidth<=this.root.clientWidth*.93)break;
+        this.line.style.fontSize=(size*=.87)+'px';
+      }
     }
   }
   Folia.visualizerRenderers.set('partita', PartitaVisualizer);
@@ -6408,41 +6607,44 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const target = index * .28, dt = Math.min(.033, state.dt || .016);
       const jumped=this.lastTime!=null&&Math.abs(state.lyricRuntime.time-this.lastTime)>.5;this.lastTime=state.lyricRuntime.time;
       if(this.phase===null||state.reduced||jumped)this.wheelSpring.snap(target);
-      this.phase=this.wheelSpring.step(target,dt,46,7);this.velocity=this.wheelSpring.velocity;
+      this.phase=this.wheelSpring.step(target,dt,55,14.7);this.velocity=this.wheelSpring.velocity;
       const impulse = target - this.phase, w = state.width, h = state.height, radius = Math.min(w * (w<h?.21:.188), h * .235) * state.settings.radius;
-      const cx=w<h?w*.5:w*.252,cy=w<h?h*.235:h*.393,pulse=F.stagePulse(state),ac=state.theme.accent,fg=state.theme.foreground||ac;
+      const cx=w<h?w*.5:w*.252,cy=w<h?h*.235:h*.393,pulse=F.stagePulse(state),ac=[241,167,83],fg=[255,235,187];
       this.rail.hidden = !state.playerUI.showText;
       this.rows.forEach(item => {
         item.row.classList.toggle('current',item.index===index);
         const offset = item.index - this.phase / .28;
-        Object.assign(item.row.style, { top: 35 + offset * 19 + '%', opacity: .12+.88*Math.exp(-offset*offset*2), transform: `translateY(-50%) rotate(${offset * state.settings.arcAngle}deg)`, fontSize: Math.min(44, Math.max(24, w * .034)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px', fontFamily: F.lyricFonts[state.playerUI.typography.font] });
+        Object.assign(item.row.style, { top: 42 + offset * 29 + '%', opacity: Math.exp(-offset*offset*1.15), transform: `translateY(-50%) rotate(${offset * state.settings.arcAngle}deg)`, fontSize: Math.min(72,w<h?w*.092:w*.052,h*.091, w*(w<h?.8:.39)/Math.min(12,state.lines[item.index].text.length||1)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px', fontFamily:F.poemFont(state) });
         item.words.forEach(word => word.update(state.lyricRuntime.time,{reduced:state.reduced}));
       });
       const dpr = Math.min(1.5, state.dpr || 1);
       if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) { this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr); }
       const c = this.canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      const gear = (x, y, r, teeth, angle) => {
-        c.save(); c.translate(x, y); c.rotate(angle); const metal=c.createLinearGradient(-r,-r,r,r);
-        metal.addColorStop(0,F.rgb(ac,.45));metal.addColorStop(.3,F.rgb(fg,.8));metal.addColorStop(.58,F.rgb(ac,.6));metal.addColorStop(1,F.rgb(fg,.85));
-        c.strokeStyle=metal;c.lineWidth=Math.max(1,r*.009);
-        c.beginPath(); for (let n = 0; n <= teeth * 4; n++) { const a = n / (teeth * 4) * Math.PI * 2, rr = r * (n % 4 < 2 ? 1 : .94); const px = Math.cos(a) * rr, py = Math.sin(a) * rr; if (n === 0) c.moveTo(px, py); else c.lineTo(px, py); } c.closePath(); c.stroke();
-        c.beginPath(); c.arc(0, 0, r * .72, 0, Math.PI * 2); c.stroke();
-        for (let i = 0; i < 6; i++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(r * .18, 0); c.lineTo(r * .7, 0); c.stroke(); }
-        c.beginPath(); c.arc(0, 0, r * .12, 0, Math.PI * 2); c.stroke(); c.restore();
-      };
-      const angle=this.phase+(state.reduced?0:state.time*.085);
       c.save();c.translate(cx,cy);
       const dial=radius*1.14;
+      const enamel=c.createRadialGradient(0,0,0,0,0,dial);
+      enamel.addColorStop(0,'#254657');enamel.addColorStop(.68,'#0d1c2a');enamel.addColorStop(.87,'#162f3e');enamel.addColorStop(.89,'#071420');enamel.addColorStop(1,'#0b1829');
+      c.fillStyle=enamel;c.beginPath();c.arc(0,0,dial,0,7);c.fill();
+      c.strokeStyle='#f4cb89';c.lineWidth=radius*.007;
+      for(const r of [1.025,.759]){c.beginPath();c.arc(0,0,dial*r,0,7);c.stroke();}
+      c.font='600 '+dial*.108+'px Georgia';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffdda2';
+      for(const hour of ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']){
+        c.fillText(hour,0,-dial*.817);c.rotate(Math.PI/6);
+      }
       c.strokeStyle=F.rgb(ac,.4);c.beginPath();c.arc(0,0,dial,0,7);c.stroke();
       for(let i=0;i<60;i++){
         c.rotate(Math.PI/30);c.fillStyle=i%5?F.rgb(fg,.5):F.rgb(fg,.8);
         c.fillRect(-.7,-dial,1.4,dial*(i%5?.025:.067));
       }
-      c.rotate(-Math.PI/2);c.strokeStyle=F.rgb(ac,.95);c.shadowBlur=3+pulse*3;c.shadowColor=F.rgb(ac,.4);
+      c.rotate(-Math.PI/2);c.strokeStyle=F.rgb(ac,.95);c.shadowBlur=1+pulse;c.shadowColor=F.rgb(ac,.4);
       c.lineWidth=3;c.beginPath();c.arc(0,0,dial,0,Math.PI*2*F.lineFraction(state,state.lines[index]));c.stroke();c.restore();
-      gear(cx,cy,radius*.83,48,angle);gear(cx+radius*.9,cy+radius*.78,radius*.35,18,-angle*48/18);
-      gear(cx-radius*.88,cy-radius*.7,radius*.25,14,-angle*48/14);
-      const theta=(state.reduced?0:Math.sin(state.time*Math.PI)*.35+impulse)*state.settings.escapement;
+      c.save();c.translate(cx,cy);
+      for(const period of [60,3600]){
+        c.save();c.rotate(Math.PI*2*state.time/period);c.fillStyle=period===60?'#ff825d':'#fff4c7';
+        c.beginPath();c.moveTo(-radius*.028,0);c.lineTo(0,-radius*(period===60?1.02:.59));c.lineTo(radius*.028,0);c.fill();c.restore();
+      }
+      c.restore();
+      const theta=(state.reduced?0:Math.sin(state.time*Math.PI)*.18+impulse)*state.settings.escapement;
       c.save();c.translate(cx,cy);c.rotate(theta);
       c.strokeStyle=F.rgb(fg,.9);c.lineWidth=2;c.beginPath();c.moveTo(0,-radius*.23);c.lineTo(0,radius*.72);c.stroke();
       c.fillStyle=F.rgb(ac,.95);c.beginPath();c.arc(0,radius*.72,radius*.077,0,7);c.fill();c.restore();
@@ -6466,37 +6668,16 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const cacheKey=[state.revision,line.start,line.text].join('|');
       if(this.prepared.has(cacheKey))return this.prepared.get(cacheKey);
       const phrases = F.Storyboard.phrases(line.text, 4);
-      let wordOffset=0,phraseOffset=0;
-      const words=line.words.map(word=>{
-        const match=line.text.indexOf(word.text,wordOffset),from=match<0?wordOffset:match;
-        wordOffset=from+word.text.length;
-        return {word,from,to:wordOffset};
-      });
-      const result=phrases.map((text,index)=>{
-        const from=phraseOffset,to=from+text.length;
-        phraseOffset=to;
-        const timed=[];
-        for(const span of words){
-          if(span.to<=from||span.from>=to)continue;
-          if(span.from>=from&&span.to<=to){timed.push(span.word);continue;}
-          const start=Math.max(from,span.from)-span.from,end=Math.min(to,span.to)-span.from;
-          const windows=F.prepareWordGlow(span.word).windows;
-          const first=F.graphemes(span.word.text.slice(0,start)).length;
-          const last=F.graphemes(span.word.text.slice(0,end)).length-1;
-          timed.push({text:span.word.text.slice(start,end),start:windows[first].start,end:windows[last].end});
-        }
-        return {text,words:timed,start:line.start,end:line.end,x:index%2?.25:.128,
-          y:.424+(index-(phrases.length-1)/2)*.134,angle:-.055};
-      });
+      const result=F.timedFragments(line,phrases);
       this.prepared.set(cacheKey,result);if(this.prepared.size>4)this.prepared.delete(this.prepared.keys().next().value);return result;
     }
     update(state) {
       const w=state.width,h=state.height,dpr=F.lyricDpr(state),canvas=this.canvas;
       const pixelWidth=Math.round(w*dpr),pixelHeight=Math.round(h*dpr);
       if(canvas.width!==pixelWidth||canvas.height!==pixelHeight){canvas.width=pixelWidth;canvas.height=pixelHeight;}
-      const c=this.context,runtime=state.lyricRuntime,line=runtime.activeLine||runtime.renderLine||instrumental;
+      const c=this.context,runtime=state.lyricRuntime,line=runtime.activeLine||runtime.renderLine||runtime.recentCompletedLine||instrumental;
       const n=(runtime.visualLineIndex??runtime.activeLineIndex)+1;
-      const key=[state.revision,n,line.text].join(':');
+      const key=[state.revision,n-1,line.text].join(':');
       if(key!==this.key){
         this.previous=state.seek||state.reduced?null:this.fragments;
         this.fragments=this.prepare(line,state);this.entered=state.now;this.key=key;
@@ -6505,40 +6686,33 @@ audio.addEventListener('error',()=>updatePlayState(false));
       c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
       if(!state.preview&&!state.seek&&F.shouldPreheatLine(runtime.upcomingLine,runtime.time))this.prepare(runtime.upcomingLine,state);
       const duration=F.renderHints(line).enterDuration*1000,tuning=state.settings;
-      const t=this.previous&&duration?F.clamp((state.now-this.entered)/duration):1,ease=1-(1-t)**3;
+      const t=this.previous&&duration?F.clamp((state.now-this.entered)/duration):1,ease=t*t*(3-2*t);
       if(t===1)this.previous=null;
       const motion=state.reduced?0:tuning.motionScale*({calm:.3,normal:1,chaotic:1.5}[state.playerUI.animationIntensity]||1);
       const beat=state.preview?0:F.stagePulse(state),time=state.reduced?0:state.time;
-      const camera=1+Math.sin(time*.24)*.01*tuning.breathScale+beat*.014*tuning.cameraScale;
+      const camera=1+Math.sin(time*.24)*.01*tuning.breathScale+beat*.004*tuning.cameraScale;
       const parallax=state.preview?0:(state.pointer?.x||0)*motion*tuning.parallaxScale*12;
-      const palette=F.lyricPalette(state.theme),paper=F.rgb(palette.lyricActive),accent=F.rgb(palette.accent);
-      const ink=F.rgb(palette.canvas.map((value,i)=>Math.round(value*.65+palette.primary[i]*.1)));
+      const paper='#fff1dc',accent='#d7b290';
       c.save();c.translate(w/2,h*.4);c.scale(camera,camera);c.translate(-w/2,-h*.4);
       c.translate(Math.sin(time*.13)*6*motion*tuning.driftScale,Math.sin(time*.11)*3*motion*tuning.driftScale);
-      c.save();c.translate(parallax,0);
-      c.fillStyle=F.rgb(palette.primary,.82);c.fillRect(w*.08,h*.15,w*.36,h*.5);
-      c.beginPath();c.arc(w*.7,h*.32,Math.min(w*.205,h*.215)*(1+beat*.04),0,Math.PI*2);
-      c.fillStyle=F.rgb(palette.secondary,.88);c.fill();c.clip();
-      c.fillStyle=ink;c.globalAlpha=.58;
-      const stripes=state.preview?14:24,spacing=h*.31/stripes;
-      for(let i=0;i<stripes;i++)c.fillRect(w*.45,h*.31+(i+(time*.23)%1)*spacing,w*.52,h*.0015+i*.18);
-      c.restore();
-
-      c.textBaseline='middle';c.textAlign='center';c.font='900 '+Math.min(w*.32,h*.4)+'px Arial';
-      c.lineWidth=1;c.strokeStyle=F.rgb(palette.lyricActive,.48);
-      c.strokeText(String(Math.max(0,n)).padStart(2,'0'),w*.412,h*.42);
-      c.fillStyle=paper;c.font='500 '+Math.max(10,Math.min(14,w*.016))+'px monospace';c.textAlign='left';
-      c.fillText('SONNET   /   '+String(n).padStart(2,'0'),w*.08,h*.13);
-      c.fillStyle=accent;c.fillRect(w*.08,h*.69,w*.84*F.lineFraction(state,line),2);
-      c.textAlign='right';c.fillStyle=paper;c.fillText(F.fmt(state.time),w*.92,h*.68);
+      c.translate(parallax*.25,0);
+      c.textBaseline='middle';c.textAlign='center';c.fillStyle=paper;
+      c.font='italic '+Math.max(13,Math.min(25,w*.034))+'px Georgia';
+      c.fillText('Sonnet   ·   '+String(n).padStart(2,'0'),w*.5,h*.11);
+      c.strokeStyle='#edb88888';c.lineWidth=1;
+      for(const x of [.1,.67]){c.beginPath();c.moveTo(w*x,h*.11);c.lineTo(w*(x+.23),h*.11);c.stroke();}
+      for(let i=0;i<14;i++){
+        c.fillStyle=i<14*F.lineFraction(state,line)?paper:'#d5ae8350';
+        c.fillRect(w*(.37+i*.02),h*.697,w*.012,2);
+      }
 
       if(state.playerUI.showText){
         const typo=state.playerUI.typography;
-        const options={width:w*.655,height:h*.125,size:Math.min(w*.112,h*.105)*tuning.lyricScale*typo.lyricScale,
-          align:'left',font:F.lyricFonts[typo.font],weight:typo.weight,color:paper,minimumOpacity:.68,
+        const options={width:w*.79,height:h*Math.min(.175,.48/this.fragments.length),size:Math.min(w*.128,h*.114)*tuning.lyricScale*typo.lyricScale,
+          align:'center',font:F.poemFont(state),weight:Math.min(typo.weight,600),color:paper,minimumOpacity:.68,
           glow:accent,glowBlur:state.preview||state.reduced?0:Math.min(3,tuning.caScale+tuning.ghostScale)};
-        if(this.previous&&t<.45)this.paint(c,this.previous,state,options,{w,h,time,motion,shift:-t*.022,alpha:(1-t/.45)*.28,outgoing:true});
-        this.paint(c,this.fragments,state,options,{w,h,time,motion,shift:(1-ease)*.04,alpha:.7+.3*ease,outgoing:false});
+        if(this.previous&&t<1)this.paint(c,this.previous,state,options,{w,h,time,motion,shift:-ease*.012,alpha:1-ease,outgoing:true});
+        this.paint(c,this.fragments,state,options,{w,h,time,motion,shift:(1-ease)*.012,alpha:ease,outgoing:false});
       }
       c.restore();
     }
@@ -6548,17 +6722,18 @@ audio.addEventListener('error',()=>updatePlayState(false));
       for(let i=0;i<fragments.length;i++){
         const fragment=fragments[i],fit=F.prepareTimedText(c,fragment,options);
         c.save();
-        c.translate(w*(fragment.x+shift*motion*tuning.transitionMotionScale),
-          h*fragment.y+Math.sin(time*.35+i)*2*motion*tuning.mgSwimScale);
-        c.rotate(fragment.angle*motion);
+        const side=i%2?1:-1;
+        c.translate(w*(.5+side*(.061+shift*motion*tuning.transitionMotionScale)),
+          h*(.409+(i-(fragments.length-1)/2)*Math.min(.166,.48/fragments.length))+Math.sin(time*.35+i)*3*motion*tuning.mgSwimScale);
         const plateHeight=fit.lineHeight*fit.rows.length;
-        c.fillStyle=F.rgb(F.lyricPalette(state.theme).canvas,.96);
-        c.fillRect(-fit.size*.16,-plateHeight*.49,fit.maxWidth+fit.size*.32,plateHeight*.98);
+        c.shadowColor='#260410';c.shadowBlur=fit.size*.06;
+        c.fillStyle='#d5ae83a8';
+        c.fillRect(-fit.maxWidth*.52,plateHeight*.48,fit.maxWidth*1.04*F.lineFraction(state,fragment),1.35);
         const glowBlur=outgoing?Math.min(3,options.glowBlur*tuning.transitionBlurScale):options.glowBlur;
         F.drawTimedText(c,fragment,state.lyricRuntime.time,{...options,prepared:fit,timed:!outgoing&&!state.reduced,glowBlur});
         if(!outgoing&&shift&&motion&&!state.preview&&tuning.transitionGlitchScale){
           c.fillStyle=F.rgb(F.lyricPalette(state.theme).accent,Math.min(.5,shift*8*tuning.transitionGlitchScale));
-          c.fillRect(-fit.size*.16,plateHeight*.49-1,fit.maxWidth+fit.size*.32,1);
+          c.fillRect(-fit.maxWidth*.5,plateHeight*.49-1,fit.maxWidth+fit.size*.32,1);
         }
         c.restore();
       }
@@ -6590,7 +6765,14 @@ audio.addEventListener('error',()=>updatePlayState(false));
         }
         else F.el('div', { class: 'still-current', text: state.hasLyrics ? ' ' : state.track?.title || '♪' }, this.root);
       }
-      this.root.style.fontFamily = state.playerUI.typography.font==='system'?'Georgia, "Noto Serif TC", "PMingLiU", serif':F.lyricFonts[state.playerUI.typography.font]; this.root.style.fontSize = Math.min(54, Math.max(28, state.width * .045)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px';
+      this.root.style.fontFamily = state.playerUI.typography.font==='system'?'Georgia, "Noto Serif TC", "PMingLiU", serif':F.lyricFonts[state.playerUI.typography.font]; this.root.style.fontSize = Math.min(88, state.width*.086,state.height*.126) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px';
+      const stamp=[key,state.width,state.height,this.root.style.fontSize,state.playerUI.typography.font].join('/');
+      if(this.sized!==stamp&&this.nodes[1]){
+        this.sized=stamp;
+        const row=this.nodes[1];row.style.fontSize='';
+        let size=parseFloat(getComputedStyle(row).fontSize);
+        for(let i=0;i<16&&row.offsetHeight>state.height*.28;i++)row.style.fontSize=(size*=.88)+'px';
+      }
     }
     dispose() { this.root.replaceChildren(); }
   }
@@ -6607,48 +6789,40 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const cacheKey=[state.revision,line.start,line.text,state.settings.shots].join('|');
       if(this.prepared.has(cacheKey))return this.prepared.get(cacheKey);
       const random = F.random(F.hash(line.start + ':' + line.text)), split = .38 + random() * .095;
-      const phrases = state.settings.shots === 1 ? [line.text] : F.Storyboard.phrases(line.text, state.settings.shots); let cursor = 0;
-      const result={ split, panels: phrases.map((text, index) => {
-        const from = cursor; cursor += text.length; let wordCursor = 0;
-        const words = line.words.filter(word => { const start = wordCursor; wordCursor += word.text.length; return wordCursor > from && start < cursor; });
-        return { text, words, start: line.start, end: line.end, x: .1 + random() * .3, y: index % 2 ? split + .12 + random() * .16 : .15 + random() * .11, angle: (random() - .5) * .025, emphasis: random() > .5 };
-      }) };
+      const phrases = state.settings.shots === 1 ? [line.text] : F.Storyboard.phrases(line.text, state.settings.shots);
+      const result={split,panels:F.timedFragments(line,phrases)};
       this.prepared.set(cacheKey,result);if(this.prepared.size>4)this.prepared.delete(this.prepared.keys().next().value);return result;
     }
     update(state) {
       const w = state.width, h = state.height, dpr = Math.min(1.5, state.dpr || 1), canvas = this.canvas;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-      const c = canvas.getContext('2d'), line = state.lyricRuntime.activeLine || { text: state.track?.title || '♪', words: [], start: 0, end: Infinity };
+      const c = canvas.getContext('2d'), line = state.lyricRuntime.activeLine || state.lyricRuntime.renderLine || state.lyricRuntime.recentCompletedLine || { text: state.track?.title || '♪', words: [], start: 0, end: Infinity };
       const key = state.revision + ':' + (state.lyricRuntime.visualLineIndex ?? state.lyricRuntime.activeLineIndex) + ':' + line.text + ':' + state.settings.shots;
       if (key !== this.key) { this.old = this.program; this.program = this.compile(line, state); this.key = key; this.entered = state.now; }
       if(F.shouldPreheatLine(state.lyricRuntime.upcomingLine,state.lyricRuntime.time))this.compile(state.lyricRuntime.upcomingLine,state);
-      const hints=F.renderHints(line),duration=hints.lineTransitionMode==='normal'?hints.enterDuration*2000:hints.enterDuration*1000;
-      const t = state.reduced || !duration ? 1 : F.clamp((state.now - this.entered) / duration), ease = t * t * (3 - 2 * t);
+      const duration=Math.min(F.renderHints(line).enterDuration*1000,(line.end-line.start)*350);
+      const t = state.seek || state.reduced || !this.old || !duration ? 1 : F.clamp((state.now - this.entered) / duration), ease = t * t * (3 - 2 * t);
       const split = F.lerp(this.old?.split ?? this.program.split, this.program.split, ease), mode = state.settings.colorMode;
-      const primary = state.theme.primary, accent = state.theme.accent, canvasColor = state.theme.canvas;
+      const accent=state.theme.accent;
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      const pulse=F.stagePulse(state),progress=F.lineFraction(state,line);
-      const dark='#171926',paper='#f4f1ea',sec=state.theme.secondary||primary,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
-      const fill=c.createLinearGradient(0,0,w,h*split);
-      fill.addColorStop(0,F.rgb(mix(accent,sec,.35)));fill.addColorStop(1,F.rgb(primary));
-      c.fillStyle=mode==='gradient'?fill:mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.12));c.fillRect(0,0,w,h*split);
-      c.fillStyle=mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8));c.fillRect(0,h*split,w,h*(1-split));
-      c.save();c.beginPath();c.rect(0,0,w,h*split);c.clip();
-      const r=Math.min(w*.285,h*.31)*(1+.06*pulse);
-      const x=w*(.79+(state.reduced?0:(progress-.5)*.08)),y=h*split;
-      for(let i=0;i<6;i++){
-        c.beginPath();c.arc(x,y,r*(1-i*.14),0,7);
-        c.fillStyle=i%2?paper:mode==='mono'?dark:i===0?F.rgb(primary):F.rgb(mix(sec,[40,20,20],.25));c.fill();
+      const progress=F.lineFraction(state,line);
+      const dark='#213c44',paper='#fff4df',mono=mode==='mono';
+      const wash=c.createLinearGradient(0,0,w,h*split);
+      wash.addColorStop(0,mono?'#f2efe9':'#f4d5be');
+      wash.addColorStop(1,mono?'#dddcd9':mode==='gradient'?F.rgb(accent.map(v=>v*.27+174)):'#f8e8cf');
+      c.fillStyle=wash;c.fillRect(0,0,w,h);
+      const phase=state.reduced?0:state.time*.28;
+      const seam=x=>h*(split+.023*Math.sin(x*5+phase)+.008*Math.cos(x*9-phase));
+      const water=c.createLinearGradient(0,h*split,w,h);
+      water.addColorStop(0,mono?'#414242':'#41696e');water.addColorStop(1,mono?'#212125':'#142935');
+      c.beginPath();c.moveTo(0,h);
+      for(let j=0;j<=80;j++)c.lineTo(w*j/80,seam(j/80));
+      c.lineTo(w,h);c.fillStyle=water;c.fill();
+      if(state.settings.divider){
+        c.beginPath();c.moveTo(0,seam(0));
+        for(let j=0;j<=80;j++){const u=j*progress/80;c.lineTo(w*u,seam(u));}
+        c.strokeStyle=paper;c.lineWidth=state.settings.divider*.75;c.stroke();
       }
-      c.restore();
-      c.save();c.beginPath();c.rect(0,h*split,w,h*(1-split));c.clip();
-      c.strokeStyle=mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.4));c.lineWidth=Math.max(2,h*.006);
-      for(let i=0;i<12;i++){
-        c.beginPath();c.arc(w*.06,h*split,r*(.32+i*.065),0,Math.PI*.5);c.stroke();
-      }
-      c.restore();
-      c.fillStyle=dark;c.fillRect(0,h*split-state.settings.divider*.5,w,state.settings.divider);
-      c.fillStyle=paper;c.fillRect(0,h*split-state.settings.divider*.5,w*progress,state.settings.divider);
       for (const item of F.assets?.items.filter(item => item.type === 'pool') || []) {
         const image=F.assets.images.get(item.id);if(!image?.complete||!image.naturalWidth)continue;
         c.save();c.globalAlpha=item.opacity;const iw=w*.25*item.scale;c.drawImage(image,item.x*w,item.y*h,iw,iw*image.height/image.width);c.restore();
@@ -6657,15 +6831,12 @@ audio.addEventListener('error',()=>updatePlayState(false));
         const lower=index%2,rows=Math.ceil((program.panels.length-lower)/2),row=Math.floor(index/2);
         const y=lower?split+.139:(.095+split)*.5;
         const baseY=(y+(row-(rows-1)*.5)*.12)*h;
-        const width=w*.6,side=lower?w*.64:w*.36;
-        c.save();c.translate(side+(1-ease)*(lower?-1:1)*w*.07,baseY);
-        const opts={x:0,y:0,width,height:h*.112,size:Math.min(w*.11,h*.1)*state.playerUI.typography.lyricScale*state.settings.lyricScale,
-          color:lower?paper:dark,minimumOpacity:.76,glow:lower?F.rgb(accent,.5):'rgba(244,241,234,.5)',
-          font:F.lyricFonts[state.playerUI.typography.font],weight:panel.emphasis?800:state.playerUI.typography.weight};
+        const width=w*.68,side=lower?w*.602:w*.394;
+        c.save();c.translate(side+(outgoing?-ease:1-ease)*(lower?-1:1)*w*.018,baseY);
+        const opts={x:0,y:0,width,height:h*(rows>1?.108:.19),size:Math.min(w*.129,h*.112)*state.playerUI.typography.lyricScale*state.settings.lyricScale,
+          color:lower?paper:dark,minimumOpacity:.8,glowBlur:0,glow:lower?F.rgb(accent,.5):'rgba(244,241,234,.5)',
+          font:F.poemFont(state),weight:Math.min(600,state.playerUI.typography.weight)};
         const fit=F.prepareTimedText(c,panel,opts);
-        c.fillStyle=lower?(mode==='mono'?dark:F.rgb(mix(primary,[10,14,24],.8))):mode==='mono'?paper:F.rgb(mix(accent,[255,255,255],.72));
-        const band=Math.max(...fit.glyphs.map(g=>g.rowWidth),0)+fit.size*.42;
-        c.fillRect(-band/2,-fit.lineHeight*fit.rows.length*.5,band,fit.lineHeight*fit.rows.length);
         F.drawTimedText(c,panel,state.lyricRuntime.time,opts);c.restore();
       });c.restore();};
       if(t<1)paint(this.old,true);paint(this.program,false);
@@ -6690,22 +6861,37 @@ audio.addEventListener('error',()=>updatePlayState(false));
       }
       return this.segments[bucket];
     }
-    layout(line, state, words) { return words.map((word, index) => ({ y: (index % 2 ? 1 : -1) * state.settings.stagger * 3, margin: .06 })); }
+    fit(s){
+      if(!this.line||this.fitKey===this.key)return;
+      this.fitKey=this.key;
+      let size=parseFloat(this.line.style.getPropertyValue('--shout'));
+      for(let i=0;i<22;i++){
+        if(this.line.offsetHeight<s.height*.56&&this.line.scrollWidth<=s.width*.94)break;
+        this.line.style.fontSize=(size*=.912)+'px';
+      }
+    }
+    layout(line, state, words) { return words.map((word, index) => ({ y: (index % 2 ? 1 : -1) * state.settings.stagger * 1.2, margin: .06 })); }
     animate(line,state){
       if(!line)return;
       this.segments.forEach((rail,i)=>{
         const k=Folia.lineFraction(state,rail.timing);
         rail.style.setProperty('--sweep',(100*k).toFixed(1)+'%');
-        rail.style.translate=state.reduced?'none':(i%2?-1:1)*(1-k)*2+'% 0';
+        const hit=state.reduced?0:Math.sin(k*Math.PI);
+        rail.style.translate=state.reduced?'none':(i%2?-1:1)*(1-k)*2.8+'% 0';
+        rail.style.scale=1+hit*.018;
+        rail.classList.toggle('hot',k>0&&k<1);
       });
     }
     decorate(line, state) {
       this.segments.forEach((rail,i)=>{
         const tokens=this.words.filter(w=>w.root.parentNode===rail);
         rail.timing={start:tokens[0].word.start,end:tokens.at(-1).word.end};
-        rail.style.setProperty('--segment-angle',state.settings.angle*(i%2?1:.52)+'deg');
+        rail.style.setProperty('--segment-angle',state.settings.angle*(i%2?.58:.32)+'deg');
       });
-      this.line.classList.add('tilt-composition'); this.line.dataset.scheme = state.settings.colorScheme;
+      this.line.classList.add('tilt-composition');
+      this.line.style.setProperty('--shout',Math.min(state.width*.116,state.height*.145,124)*state.settings.lyricScale*state.playerUI.typography.lyricScale+'px');
+      this.line.style.fontFamily=Folia.poemFont(state);
+      this.line.dataset.scheme = state.settings.colorScheme;
       this.words.forEach(word => {
         word.glyphBodies.forEach((node, index) => { node.classList.add('tilt-character'); node.style.setProperty('--char-delay', index * .015 + 's'); });
       });
@@ -6731,14 +6917,17 @@ audio.addEventListener('error',()=>updatePlayState(false));
       this.line.classList.toggle('letter-upright',upright);
       this.line.style.letterSpacing=state.settings.tracking+'em';
       this.line.style.fontFamily=state.playerUI.typography.font==='system'
-        ?'"Noto Serif TC","PMingLiU",Georgia,serif':F.lyricFonts[state.playerUI.typography.font];
+        ?'"DFKai-SB","STKaiti","Noto Serif TC",serif':F.lyricFonts[state.playerUI.typography.font];
       this.line.style.setProperty('--letter-weight',state.playerUI.typography.weight);
       this.line.style.setProperty('--letter-ink',state.settings.ink==='gold'?'color-mix(in srgb,var(--lyric-accent) 55%,var(--lyric-fg))':'var(--lyric-fg)');
+      F.el('i',{class:'letter-seal','aria-hidden':'true',text:'月箋'},this.line);
+      this.lune=F.el('i',{class:'letter-moon','aria-hidden':'true'},this.line);
       this.rule=F.el('i',{class:'letter-rule','aria-hidden':'true'},this.line);
     }
     animate(line,state){
       if(!line||!this.rule)return;
       const progress=F.clamp((state.lyricRuntime.time-line.start)/Math.max(.001,line.end-line.start));
+      this.lune.style.setProperty('--phase',state.reduced?'38%':(33+progress*19)+'%');
       this.rule.style.setProperty('--mark',state.reduced?'50%':(progress*100).toFixed(2)+'%');
     }
     fit(state,fontSize){
@@ -6749,7 +6938,7 @@ audio.addEventListener('error',()=>updatePlayState(false));
       const upright=this.line.classList.contains('letter-upright');
       const w=state.width,h=state.height,portrait=w<h;
       const maxHeight=h*(upright?(portrait?.46:.53):portrait?.245:.32);
-      let size=Math.min(fontSize,h*.092,w*(portrait?.095:.051));
+      let size=Math.min(fontSize*1.34,h*.109,w*(portrait?.123:.066));
       this.line.style.fontSize=size+'px';
       for(let i=0;i<10;i++){
         const ratio=Math.min(maxHeight/Math.max(1,this.line.offsetHeight),this.root.clientWidth/Math.max(1,this.line.scrollWidth));

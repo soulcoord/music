@@ -12,10 +12,8 @@
       this.glyphGlows = this.preparedGlow.chars.map(text => F.el('span', { class: 'folia-grapheme-glow', text }, this.glow));
       this.glyphBodies = this.preparedGlow.chars.map(text => F.el('span', { class: 'folia-grapheme-body', text }, this.body));
       this.root.dataset.glowTiming = this.preparedGlow.timing;
-      const seed = F.hash(word.text + ':' + word.start);
-      this.entry = { x: Math.sin(seed) * 80, y: Math.cos(seed * .7) * 50, rotation: (seed % 2 ? 1 : -1) * 20 };
-      this.motion = { x: new F.SpringValue(this.entry.x), y: new F.SpringValue(this.entry.y), scale: new F.SpringValue(.5), rotation: new F.SpringValue(this.entry.rotation) };
-      this.opacity = 0; this.blur = 10; this.passedRotation = (seed % 71) - 35;
+      this.motion = { x: new F.SpringValue(), y: new F.SpringValue(3), scale: new F.SpringValue(1), rotation: new F.SpringValue() };
+      this.opacity = .53;
       this.layout(layout);
     }
     layout(layout) {
@@ -39,6 +37,7 @@
       if (!profile.choreography) return;
       if (!this.choreographed) {
         this.root.classList.add('choreographed-word');
+        this.root.style.filter = 'none';
         this.root.style.scale = '1';
         this.root.style.translate = '0px 0px';
         this.choreographed = true;
@@ -46,24 +45,19 @@
       const dt = profile.preparing ? 0 : profile.dt ?? .016, instant = profile.reduced || profile.seek || profile.wordRevealMode === 'instant';
       const waiting = state === 'waiting', passed = state === 'passed';
       const strength = profile.intensity === 'calm' ? .55 : profile.intensity === 'chaotic' ? 1.25 : 1;
-      const tail = passed ? F.clamp((time - this.word.end) / 5) : 0;
-      const targets = { x: waiting ? this.entry.x * strength : 0, y: waiting ? this.entry.y * strength : 0,
-        scale: waiting ? .5 : passed ? 1 : 1 + .3 * strength,
-        rotation: waiting ? this.entry.rotation * strength : this.passedRotation * tail * strength };
+      const targets = { x:0, y:waiting?3*strength:0,
+        scale:waiting||passed?1:1+.045*strength, rotation:0 };
       for (const key of ['x','y','scale','rotation']) {
         if (instant || profile.preparing) this.motion[key].snap(targets[key]);
-        else this.motion[key].step(targets[key], dt, profile.wordRevealMode === 'fast' ? 420 : 200, profile.wordRevealMode === 'fast' ? 32 : 20);
+        else this.motion[key].step(targets[key], dt, profile.wordRevealMode === 'fast' ? 324 : 144, profile.wordRevealMode === 'fast' ? 35 : 23);
       }
-      const targetOpacity = waiting ? .02 : passed ? .78 : 1, targetBlur = waiting ? 9 : 0;
-      this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .6 : .045)));
-      this.blur = instant || profile.preparing ? targetBlur : F.lerp(this.blur, targetBlur, 1 - Math.exp(-dt / .14));
+      const targetOpacity = waiting ? .53 : passed ? .82 : 1;
+      this.opacity = instant || profile.preparing ? targetOpacity : F.lerp(this.opacity, targetOpacity, 1 - Math.exp(-dt / (passed ? .32 : .105)));
       const config = this.config, motion = this.motion;
       const x = ((config.x || 0) + motion.x.value).toFixed(1), y = ((config.y || 0) + motion.y.value).toFixed(1);
       const rotation = ((config.rotation || 0) + motion.rotation.value).toFixed(1), scale = ((config.scale || 1) * motion.scale.value).toFixed(3);
       const transform = profile.reduced ? 'none' : `translate3d(${x}px,${y}px,${config.z || 0}px) rotate(${rotation}deg) scale(${scale})`;
-      const blur = profile.reduced || this.blur < .05 ? 'none' : `blur(${this.blur.toFixed(1)}px)`;
       if (transform !== this.transform) { this.root.style.transform = transform; this.transform = transform; }
-      if (blur !== this.filter) { this.root.style.filter = blur; this.filter = blur; }
       write(this.root.style, 'opacity', opacity(this.opacity));
     }
   }

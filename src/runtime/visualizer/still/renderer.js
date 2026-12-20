@@ -17,7 +17,14 @@
         }
         else F.el('div', { class: 'still-current', text: state.hasLyrics ? ' ' : state.track?.title || '♪' }, this.root);
       }
-      this.root.style.fontFamily = state.playerUI.typography.font==='system'?'Georgia, "Noto Serif TC", "PMingLiU", serif':F.lyricFonts[state.playerUI.typography.font]; this.root.style.fontSize = Math.min(54, Math.max(28, state.width * .045)) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px';
+      this.root.style.fontFamily = state.playerUI.typography.font==='system'?'Georgia, "Noto Serif TC", "PMingLiU", serif':F.lyricFonts[state.playerUI.typography.font]; this.root.style.fontSize = Math.min(88, state.width*.086,state.height*.126) * state.playerUI.typography.lyricScale * state.settings.lyricScale + 'px';
+      const stamp=[key,state.width,state.height,this.root.style.fontSize,state.playerUI.typography.font].join('/');
+      if(this.sized!==stamp&&this.nodes[1]){
+        this.sized=stamp;
+        const row=this.nodes[1];row.style.fontSize='';
+        let size=parseFloat(getComputedStyle(row).fontSize);
+        for(let i=0;i<16&&row.offsetHeight>state.height*.28;i++)row.style.fontSize=(size*=.88)+'px';
+      }
     }
     dispose() { this.root.replaceChildren(); }
   }

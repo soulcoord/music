@@ -8,7 +8,8 @@
 
 - 首頁可搜尋音樂或匯入本機檔案。一次選取音訊與同名 LRC／TXT 可自動配對。支援 UTF-8、有 BOM 的 UTF-16，UTF-8 解碼失敗時依序嘗試 Big5、GB18030。
 - 桌機從唱片下方控制播放，手機使用底部播放列。點擊同步歌詞可跳到該句，跳轉套用已設定的歌詞偏移。點封面或「沉浸模式」進入播放頁。
-- [14 種沉浸模式實測對照](docs/modes-comparison.html) 可離線查看桌面與手機截圖。使用左右鍵切換模式。重建對照時，在改版前、後的版本分別執行 `node tests/modes-browser.cjs before` 和 `node tests/modes-browser.cjs after`，再執行 `python tools/compare_modes.py`（需要 Playwright、Chrome 和 Pillow）。
+- [歌詞動態實錄](docs/lyric-reel.webm) 使用模擬節拍與逐字時間，影片無聲。[全部樣式總覽](docs/lyric-overview.jpg) 可快速查看排版。以 `node tests/modes-browser.cjs demo` 重錄。
+- [15 種沉浸模式實測對照](docs/modes-comparison.html) 可離線查看桌面與手機截圖。使用左右鍵切換模式。重建對照時，在改版前、後的版本分別執行 `node tests/modes-browser.cjs before` 和 `node tests/modes-browser.cjs after`，再執行 `python tools/compare_modes.py`（需要 Playwright、Chrome 和 Pillow）。
 - 歌單選擇只切換瀏覽內容。從 Library 切換「清單」、「方格」、「空間」。空間檢視使用下列海報牆操作。
 - 暫停、清空或切歌會取消未完成的播放請求。移除暫停中的歌曲後，下一首保持暫停。新匯入的本機歌詞依歌曲 ID 保存，舊資料仍依歌名與歌手讀取。
 

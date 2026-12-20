@@ -6,7 +6,7 @@
       if (style.getPropertyValue(property) !== value) style.setProperty(property, value);
     } else if (style[property] !== value) style[property] = value;
   };
-  const easeOut = t => 1 - (1 - t) ** 3;
+  const dissolve = t => t*t*(3-2*t);
   class LyricPresenceStage {
     constructor(root) { this.root = root; this.current = null; this.outgoing = []; this.prepared = null; }
     activate(slot, now, hints, reduced = false, time) {
@@ -25,6 +25,10 @@
       this.current = slot;
       if (slot) {
         slot.hints = hints; slot.entered = now + (overlap && !instant ? (hints.enterDelay || 0) * 1000 : 0); slot.enterMs = instant ? 0 : Math.min(hints.enterDuration, remaining * .4) * 1000;
+        // Match the fade lengths so the verse does not dim between adjacent lines.
+        const previous=this.outgoing.at(-1);
+        if(previous&&previous.exitMs&&slot.enterMs&&!hints.enterDelay)
+          previous.exitMs=slot.enterMs=Math.min(previous.exitMs,slot.enterMs);
         slot.phase = slot.enterMs ? 'entering' : 'active';
         if (!slot.enterMs) { slot.opacity = 1; slot.host.style.opacity = '1'; } slot.host.hidden = false; slot.host.inert = false;
         slot.host.style.transition = 'none'; slot.host.dataset.presence = slot.phase; slot.host.removeAttribute('aria-hidden');
@@ -37,18 +41,18 @@
       const current = this.current;
       if (current && current.phase !== 'active') {
         const t = !reduced && current.enterMs ? F.clamp((now - current.entered) / current.enterMs) : 1;
-        const eased = easeOut(t);
+        const eased = dissolve(t);
         current.opacity = eased;
-        F.writeVisualStyle(current.host.style, 'opacity', String(Math.round(eased * 100) / 100));
-        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 8).toFixed(1)}px)`);
+        F.writeVisualStyle(current.host.style, 'opacity', eased.toFixed(4));
+        F.writeVisualStyle(current.host.style, 'transform', t === 1 ? 'none' : `translateY(${((1 - eased) * 4).toFixed(2)}px)`);
         if (t === 1) { current.phase = 'active'; current.host.dataset.presence = 'active'; }
       }
       if (this.outgoing.length) this.outgoing = this.outgoing.filter(slot => {
         const t = reduced || !slot.exitMs ? 1 : F.clamp((now - slot.exited) / slot.exitMs);
         if (t >= 1) { this.remove(slot); return false; }
         const eased = t * t * (3 - 2 * t);
-        F.writeVisualStyle(slot.host.style, 'opacity', String(Math.round(slot.exitOpacity * (1 - eased) * 100) / 100));
-        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 5).toFixed(1)}px)`);
+        F.writeVisualStyle(slot.host.style, 'opacity', (slot.exitOpacity * (1-eased)).toFixed(4));
+        F.writeVisualStyle(slot.host.style, 'transform', `translateY(${(-eased * 3).toFixed(2)}px)`);
         return true;
       });
     }
