@@ -50,9 +50,9 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.join(process.env.TEMP,
    await page.evaluate(t=>audio.currentTime=t,second);
    await page.waitForFunction(t=>Folia.runtime.state.lyricRuntime.activeLineIndex===Math.floor(t/10),second);
    await capture(name);
-   assert.equal(await page.locator('#foliaActiveLine').evaluate(el=>el.classList.contains('letter-upright')),second===33);
+   assert.equal(await page.locator('#foliaActiveLine').evaluate(el=>el.classList.contains('letter-upright')),second!==12);
   }
-  assert.deepEqual(await page.locator('#foliaActiveLine .folia-glow-word').evaluateAll(nodes=>nodes.map(n=>n.dataset.state)),['passed','active','waiting']);
+  assert.deepEqual(await page.locator('#foliaActiveLine .folia-glow-word').evaluateAll(nodes=>nodes.map(n=>n.dataset.state)),['passed','active','waiting','waiting']);
   const hash=()=>page.evaluate(()=>Folia.backgroundEngine.tide.frame.toDataURL().slice(-3000));
   const before=await hash();await page.waitForTimeout(200);assert.equal(await hash(),before);
   await page.evaluate(()=>audio.play());

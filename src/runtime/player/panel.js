@@ -61,7 +61,7 @@
         const canvas = el('canvas', { width: 640, height: 440, 'aria-hidden': 'true' }, stage);
         const main = el('div', { class: 'preview-main', 'aria-hidden': 'true' }, stage);
         el('strong', { text: mode.name }, button);
-        const descriptions={letter:'短詩直書，長句橫排',cadenza:'流動的歌詞片段',cappella:'柔和的對話氣泡',claddagh:'環繞的文字',classic:'經典同步歌詞',diorama:'層次與景深',fume:'電影感文字',lumiere:'光與霧的變化',monet:'封面與詩句',partita:'多欄文字節奏',pendolo:'擺動的時間軌跡',sonnet:'細膩動態字句',still:'靜態沉浸畫面',tempera:'圖形與色彩',tilt:'傾斜的文字構圖'};
+        const descriptions={letter:'月下剪影，玉兔題詞',cadenza:'流動的歌詞片段',cappella:'柔和的對話氣泡',claddagh:'環繞的文字',classic:'經典同步歌詞',diorama:'層次與景深',fume:'電影感文字',lumiere:'光與霧的變化',monet:'封面與詩句',partita:'多欄文字節奏',pendolo:'擺動的時間軌跡',sonnet:'細膩動態字句',still:'靜態沉浸畫面',tempera:'圖形與色彩',tilt:'傾斜的文字構圖'};
         el('small', { class:'style-preview-description', text: descriptions[mode.id] || '歌詞視覺效果' }, button);
         const view = new mode.Renderer(main);
         this.previews.push({ mode, viewport, stage, canvas, view });

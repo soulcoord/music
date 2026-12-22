@@ -14,7 +14,7 @@
    let previous=0,now=1000,lastState;
    const step=(time,wallStep=16.6667)=>{
     now+=wallStep;
-    lastState={...F.runtime.state,now,dt:Math.min(.1,Math.max(.001,time-previous)),time,motionTime:time,mode:id,paused:false,reduced:false,playerUI:ui,settings:F.visualizers.get(id)?.values||{},lines:timeline.lines,revision:timeline.revision,hasLyrics:true,lyricRuntime:runtime.get(time)};
+    lastState={...F.runtime.state,now,dt:Math.min(.1,Math.max(.001,time-previous)),time,motionTime:time,mode:id,paused:false,reduced:false,seek:false,playerUI:ui,settings:F.visualizers.get(id)?.values||{},lines:timeline.lines,revision:timeline.revision,hasLyrics:true,lyricRuntime:runtime.get(time)};
     previous=time;view.update(lastState);return lastState;
    };
    const advance=(from,to)=>{for(let time=from;time<to-.001;time+=1/60)step(time);return step(to)};

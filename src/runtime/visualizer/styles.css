@@ -31,7 +31,7 @@
 }
 
 /* ===== Layout ===== */
-.folia-main-lyrics:is([data-style=classic],[data-style=cadenza],[data-style=partita],[data-style=tilt],[data-style=still],[data-style=letter]){top:var(--lyric-top)}
+.folia-main-lyrics:is([data-style=classic],[data-style=cadenza],[data-style=partita],[data-style=tilt],[data-style=still]){top:var(--lyric-top)}
 .folia-lyrics .folia-active-line,.folia-lyrics .folia-glow-word[data-state=active]{text-shadow:var(--lyric-halo)}
 .cadenza-cloud{max-width:none;text-shadow:none}
 .cadenza-cloud::before{content:"";position:absolute;inset:4% -5%;pointer-events:none;background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--cadenza-cover) 5%,transparent),transparent)}
@@ -157,13 +157,6 @@
 .partita-score .partita-column.sounding .folia-glow-word[data-state=active]{color:#ffe1a1;text-shadow:0 0 .35em #ffa85b80}
 .partita-column .score-note{background:#ff855e;box-shadow:0 0 .15em #ff9269}
 .score-sun{position:absolute;left:15%;top:10%;width:min(20%,19vh);aspect-ratio:1;background:linear-gradient(#ffdf98,#f25333 80%,#ff553300);border-radius:50%;z-index:-2;box-shadow:0 0 70px #ff652428}
-.letter-seal,.letter-moon{position:absolute;pointer-events:none}
-.letter-seal{writing-mode:vertical-rl;right:0;top:115%;font:500 .38em/1.25 "DFKai-SB",serif;letter-spacing:.12em;background:#bb3e2a;color:#fff0d8;border:2px double #ffac7b;padding:.11em .035em;rotate:4deg;text-shadow:none}
-.letter-upright .letter-seal{right:124%;top:auto;bottom:0}
-.letter-moon{left:50%;bottom:120%;width:2.1em;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 25%,#fffce8,#ffbf7e 80%);mask-image:radial-gradient(circle at var(--phase) 28%,transparent 43%,black 44%)}
-.letter-upright .letter-moon{left:0;bottom:auto;top:-.64em;width:3.4em;opacity:.7;z-index:-1}
-[data-style=letter] .folia-active-line .folia-glow-word{color:#fff1cd;text-shadow:0 2px 8px #1e1210}
-[data-style=letter] .folia-active-line .folia-glow-word[data-state=active]{color:var(--letter-ink);text-shadow:0 0 .14em #ffc46a66}
 .still-reading-stage{isolation:isolate;gap:.69em;justify-content:center}
 .still-reading-stage .still-current{position:static;max-width:85%;text-wrap:balance;line-height:1.26;letter-spacing:.03em;font-weight:400;overflow-wrap:anywhere}
 .still-reading-stage .still-current[data-verse]::before{top:6%;bottom:auto;color:var(--lyric-fg);font:italic 16px Georgia}
@@ -178,7 +171,6 @@
 .monet-heading strong{font-family:var(--lyric-font-serif)}
 @media(max-width:700px){[data-style=monet] .monet-print{width:71%;top:9%;height:49%;right:14.5%}[data-style=monet] .monet-heading{display:none}[data-style=monet] .monet-rail{top:66%;font-size:calc(var(--main-font-size)*.92)}.still-reading-stage .still-context{font-size:.48em}}
 
-.letter-upright .letter-moon{left:-.98em;top:-.34em;width:1.83em;opacity:.78}
 .folia-main-lyrics .tilt-composition{width:100%;align-content:stretch}
 .tilt-composition .tilt-segment:nth-child(n){line-height:1.12;flex:none}
 .tilt-composition .tilt-segment .folia-grapheme-body,.cappella-bubble .folia-grapheme-body,.partita-column .folia-grapheme-body,.monet-rail .folia-grapheme-body,.pendolo-rail-line .folia-grapheme-body,[data-style=letter] .folia-grapheme-body{opacity:1!important}
@@ -187,7 +179,7 @@
 .pendolo-rail-line{line-height:1.28}
 .pendolo-rail-line{display:flex;flex-wrap:wrap}
 .still-reading-stage .still-context{flex:none}
-@media(max-width:700px){.pendolo-rail-line{justify-content:center}.letter-upright .letter-moon{left:-.84em;width:1.38em}}
+@media(max-width:700px){.pendolo-rail-line{justify-content:center}}
 
 .classic-breathing.long-verse{max-width:89%;line-height:1.6}
 .classic-breathing .folia-grapheme-body{opacity:.93!important}
@@ -204,3 +196,24 @@
 .partita-score .partita-column:nth-child(n){background:none}
 .partita-column .folia-glow-word,.pendolo-rail-line{font-weight:500!important}
 .motion-reduced .tilt-segment,.motion-reduced .voice-meter i{transition:none!important}
+
+/* ===== Letter: verses beneath the moon ===== */
+@font-face{font-family:"Folia Brush";src:url("src/fonts/MasaFont-Bold.woff2") format("woff2");font-display:swap}
+.letter-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate}
+.letter-layer{position:absolute;inset:0;width:100%;height:100%;will-change:transform,opacity}
+.letter-sky{position:absolute;inset:0;--pale:#fff7e2;--deep:#0a1330}
+[data-ink=gold] .letter-sky{--pale:#ffd98c;--deep:#4a1c10}
+.letter-stage .letter-sky .letter-verse{filter:drop-shadow(0 2px 7px #040a1c99)}
+.letter-sky .letter-moonlit{position:relative;color:var(--pale);mask:50% 50%/170% 170% no-repeat no-clip}
+.letter-sky .letter-moonlit::after{content:attr(data-ink);position:absolute;inset:0;color:var(--deep);clip-path:var(--lune)}
+.letter-sky [data-timing=word] .folia-glow-word[data-state=active]{--pale:#ffc55f;--deep:#b52a1b}
+.letter-light{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.letter-table{position:absolute;inset:0;isolation:isolate}
+.letter-water{position:absolute;left:0;width:100%}
+.letter-stage .letter-verse{position:absolute;display:block;max-width:none;color:var(--pale);font-weight:400;line-height:1;text-align:center;text-shadow:none;transform-style:flat}
+.letter-verse .folia-glow-word{position:absolute;margin:0;line-height:1;white-space:pre;color:inherit;filter:none;translate:none;text-shadow:none!important;transition:opacity .3s,color .25s}
+.letter-verse .folia-word-body{display:inline-block;text-shadow:none!important;transition:none!important}
+.letter-verse .folia-word-glow{display:none}
+.letter-verse .folia-grapheme-body{opacity:1!important}
+.letter-verse .folia-glow-word[data-state=waiting]{opacity:.3;filter:none;translate:none}
+.letter-verse .folia-glow-word:is([data-state=active],[data-state=passed]){opacity:1;filter:none;translate:none}

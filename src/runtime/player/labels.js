@@ -1,7 +1,7 @@
 /* Presentation labels only: saved mode IDs, presets and option values stay stable. */
 (() => {
  const labels={
-  'Tide':'潮汐','Letter':'月箋','horizontal':'橫排','ivory':'象牙白','gold':'暖金',
+  'Tide':'潮汐','Letter':'月箋','horizontal':'橫排','ivory':'月白','gold':'泥金',
   'Player':'播放器','Player Panel':'播放器面板','Controls':'控制','Playground':'進階設定','Lyrics':'歌詞','Volume':'音量','Library':'音樂庫','Queue':'播放佇列','Search':'搜尋','Import music':'匯入音樂',
   'Visualizer Settings Playground':'視覺效果設定','Font':'字型','Font weight':'字重','Lyric scale':'歌詞大小','Subtitle scale':'字幕大小','Subtitle content':'字幕內容','Subtitle opacity':'字幕透明度','Lyric offset (seconds)':'歌詞時間偏移（秒）',
   'Show text':'顯示歌詞','Show subtitles':'顯示字幕','Subtitle soft background':'字幕柔和底色','Blur upcoming lyrics':'模糊即將播放的歌詞','Show harmony':'顯示和聲','Harmony soft background':'和聲柔和底色',
